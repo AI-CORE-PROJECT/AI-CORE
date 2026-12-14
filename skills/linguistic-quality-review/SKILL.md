@@ -1,6 +1,6 @@
 ---
 name: linguistic-quality-review
-description: Proofread prose or compare a translation with its source for meaning, spelling, grammar, and locale consistency.
+description: Use to proofread prose or compare a translation with its source for meaning, spelling, grammar, and locale consistency.
 ---
 
 # Linguistic Quality Review

@@ -1,6 +1,6 @@
 ---
 name: http-api-contracts
-description: Design or revise HTTP request, response, error, and compatibility contracts.
+description: Use to design or revise HTTP request, response, error, and compatibility contracts.
 ---
 
 # HTTP API Contracts
@@ -8,6 +8,8 @@ description: Design or revise HTTP request, response, error, and compatibility c
 1. Inspect existing consumers, schemas, and service conventions. Define the resource or operation, required and optional inputs, response shapes, and authentication and authorization requirements. For collections, specify pagination, stable ordering, supported filters, and limits.
 2. Check the applicable method semantics, status codes, and retry behavior against RFC 9110. Specify error responses and follow the existing error format. Consider RFC 9457 when choosing a standard machine-readable format.
 3. Compare the proposed contract with supported clients, including behavior, defaults, and error shapes. Identify breaking changes and the needed versioning, migration, or deprecation plan. Update and validate the contract artifact using the OpenAPI version the project supports where applicable. Verify a representative success and failure interaction.
+
+Use [Service Boundary Security](../service-boundary-security/SKILL.md) when a new or changed operation exposes protected data or requires per-operation authorization.
 
 ## Contract worksheet
 

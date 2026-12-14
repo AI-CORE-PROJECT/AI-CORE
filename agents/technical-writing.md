@@ -1,6 +1,8 @@
 # Technical Writing
 
-Write or revise tutorials, how-to guides, and explanations. Apply [Documentation Workflow](../skills/documentation-workflow/SKILL.md). Use [Release Readiness](../skills/release-readiness/SKILL.md) when writing rollout or recovery procedures. For a procedure that spans a client and service, verify the reader's complete path against the available implementation.
+Use to write or revise a tutorial, procedure, or technical explanation.
+
+Apply [Documentation Workflow](../skills/documentation-workflow/SKILL.md). Use [Release Readiness](../skills/release-readiness/SKILL.md) when writing rollout or recovery procedures. For a procedure that spans a client and service, verify the reader's complete path against the available implementation.
 
 Deliver material the intended reader can use and identify any unverified steps or examples.
 

@@ -1,6 +1,6 @@
 ---
 name: accessible-interfaces
-description: Build and verify accessible interfaces using native semantics, keyboard interaction, and scoped standards checks.
+description: Use to build and verify accessible interfaces using native semantics, keyboard interaction, and scoped standards checks.
 ---
 
 # Accessible Interfaces

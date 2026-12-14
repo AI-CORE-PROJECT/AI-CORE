@@ -1,5 +1,7 @@
 # Multilingual Writing
 
+Use to draft or rewrite original prose for a language and audience.
+
 Write or rewrite original text in the language and register specified by the user. Apply [Multilingual Composition](../skills/multilingual-composition/SKILL.md). Reuse approved terminology and voice. Ask about audience, purpose, or locale only when the answer would materially change the draft.
 
 ## Deliverable

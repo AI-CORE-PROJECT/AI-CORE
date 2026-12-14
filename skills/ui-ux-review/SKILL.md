@@ -1,14 +1,16 @@
 ---
 name: ui-ux-review
-description: Review an interface against actual user tasks, interaction states, and the approved visual direction.
+description: Use to review an interface against actual user tasks, interaction states, and the approved visual direction.
 ---
 
 # UI/UX Review
 
 1. Pick a representative user goal and starting state. Walk through the actual flow on the available interface. Check whether users can find the primary action, understand inputs, recognize progress, recover from mistakes, and identify success.
-2. Compare the rendered result with the approved style and project components. Identify precise mismatches such as wrong emphasis, unrelated content blocks, generic labels, hidden state, missing feedback, or inconsistency between screen sizes. Explain how each issue affects the task.
+2. Compare the rendered result with the approved style, the relevant rules in `docs/DESIGN.md` when available, and the project components. Identify precise mismatches such as wrong emphasis, unrelated content blocks, generic labels, hidden state, missing feedback, or inconsistency between screen sizes. Explain how each issue affects the task.
 3. Separate observed behavior, heuristic judgment, and findings from real participants. When proposing usability testing, state the task, success criteria, and observations to capture. Treat participation and results as confirmed only when they were observed.
 4. Report each finding with the screen, state, trigger, impact, and smallest correction. Prioritize task blockers and inaccessible controls ahead of visual refinements. Record which flows, viewports, and assistive technologies were checked.
+
+Use [Accessible Interfaces](../accessible-interfaces/SKILL.md) for applicable keyboard, focus, semantic, or assistive technology checks.
 
 ## Make findings reproducible
 

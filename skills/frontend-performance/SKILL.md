@@ -1,6 +1,6 @@
 ---
 name: frontend-performance
-description: Measure and improve frontend rendering, bundle size, image delivery, and responsiveness.
+description: Use to measure and improve frontend rendering, bundle size, image delivery, and responsiveness.
 ---
 
 # Frontend Performance

@@ -1,6 +1,8 @@
 # UI/UX Development
 
-Implement or review an interface against the user's approved direction and the project's design system. Resolve missing product or creative decisions with [Requirements and Design Direction](../skills/requirements-and-design-direction/SKILL.md) before implementation.
+Use to build or review interface behavior, interaction, or accessibility.
+
+Implement or review an interface against the user's approved direction. Read the relevant sections of `docs/DESIGN.md` and check their linked tokens, components, or references. Resolve missing product or creative decisions with [Requirements and Design Direction](../skills/requirements-and-design-direction/SKILL.md) before implementation.
 
 | Work | Skill |
 | --- | --- |

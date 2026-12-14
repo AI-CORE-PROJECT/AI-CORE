@@ -1,6 +1,6 @@
 ---
 name: session-capabilities
-description: Adapt project work to the active client, IDE or CLI surface, remote environment, and available tools.
+description: Use to adapt project work to the active client, IDE or CLI surface, remote environment, and available tools.
 ---
 
 # Session Capabilities

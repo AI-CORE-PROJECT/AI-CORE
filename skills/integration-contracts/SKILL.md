@@ -1,14 +1,16 @@
 ---
 name: integration-contracts
-description: Align frontend, API, worker, and external consumers around an authoritative and testable contract.
+description: Use to align frontend, API, worker, and external consumers around an authoritative and testable contract.
 ---
 
 # Integration Contracts
 
-1. Trace one user flow across the client, service, and external effects. Identify the owner of the business rule, authoritative data, contract source, and supported producer and consumer versions. Agree on the contract before changing both sides.
+1. Consult the relevant `docs/DATA_CONTRACTS.md` entry and its authoritative schema when available. Trace one user flow across the client, service, and external effects. Identify the owner of the business rule, authoritative data, contract source, and supported producer and consumer versions. Agree on the contract before changing both sides.
 2. Update the project's source contract, such as OpenAPI, JSON Schema, GraphQL schema, Protobuf, or a shared type package. Regenerate derived types and validate untrusted data at runtime. Check optional fields, nullability, errors, identifiers, times, and version compatibility. For list contracts, keep pagination, filter, and ordering semantics consistent with existing consumers.
 3. Match transport behavior. For GraphQL, account for partial data and errors. For RPC, check deadlines and compatible schema evolution. For events and webhooks, define the event identity, version, authentication, and delivery guarantees. Verify the provider's signature mechanism where applicable and handle duplicate or out-of-order deliveries when possible.
 4. Test producer and consumer compatibility, then verify the affected flow through its normal user entry point. Check relevant authorization, rejected data, network failure, and duplicate handling. Record the boundaries covered by fixtures and any integration left untested.
+
+Use [HTTP API Contracts](../http-api-contracts/SKILL.md) for HTTP-specific semantics. Use [Reliable Workflows](../reliable-workflows/SKILL.md) when callbacks or workers can repeat external effects.
 
 ## Order a cross-layer change
 

@@ -1,16 +1,18 @@
 # Edit Agents and Skills
 
+Use this guide to add, change, or retire an agent, skill, or route.
+
 Edit these files in any text editor. Use UTF-8, lowercase hyphenated filenames, and relative links with forward slashes. Match filename case exactly for case-sensitive filesystems. Clients with access to the checkout can read your changes in their next task without reinstalling.
 
 ## Agents
 
-1. Add or edit a Markdown file under `agents/`. State its responsibility, expected result, and when to use each linked skill. See [Technical Writing](technical-writing.md).
+1. Add or edit a Markdown file under `agents/`. Within the first five lines, give the title and a one-line activation cue. Follow with ownership, conditionally linked skills or handoffs, the expected result, and evidence needed to verify it. See [Technical Writing](technical-writing.md).
 2. Add or edit its row in the [orchestrator](../ORCHESTRATOR.md). Describe the deliverable in one line and link to the agent file. Use distinguishable cues for similar agents. Each agent works within the orchestrator's task order, including [Project Setup](project-setup.md) when needed.
 3. Remove the corresponding route from the orchestrator to disable automatic routing. Keep the agent file if you still want to invoke it by path.
 
 ## Skills
 
-Create `skills/<skill-name>/SKILL.md` and link it from every agent that uses it. You can also ask a client to use an AI-CORE skill by name without adding an agent route. An existing example is [Documentation Workflow](../skills/documentation-workflow/SKILL.md).
+Create `skills/<skill-name>/SKILL.md` and link it conditionally from the agents and skills that use it. Refer to explicit-only skills by name or path as manual options. Keep them out of automatic routes and default skill lists. An existing example is [Documentation Workflow](../skills/documentation-workflow/SKILL.md).
 
 ```markdown
 ---
@@ -23,7 +25,7 @@ description: Draft release notes from a version diff or changelog.
 Group changes by user impact. Identify migration steps and link to the changes that require them.
 ```
 
-Match `name` to the directory name. Use lowercase letters, digits, and single hyphens between words, with a maximum of 64 characters. Use one specific sentence for `description`. Put supporting examples or large references in the skill's `references/` directory and link to each file from the step that needs it. [Agent Skills specification](https://agentskills.io/specification).
+Match `name` to the directory name. Use lowercase letters, digits, and single hyphens between words, with a maximum of 64 characters. Use the four-line frontmatter as the activation header. Give `description` one specific activation line. Put optional examples in `references/`, give each reference a title and one-line read cue within five lines, and link it from the step that needs it. [Agent Skills specification](https://agentskills.io/specification).
 
 ## Add a specialty
 
@@ -33,7 +35,11 @@ Try a prompt that should select the new route and a neighboring prompt that shou
 
 ## Maintain existing roles
 
-Whenever you add or change a route or skill, review the agents covering the affected deliverables, verification, and handoffs. Update their links and the cues for when to use them. Keep one source for shared guidance and preserve established route boundaries. Retest the modified route and a related existing route. Keep client and tool selection in [Session Capabilities](../skills/session-capabilities/SKILL.md) so roles can work across surfaces.
+1. Scan both `agents/` and `skills/` when adding or changing a role or skill. Compare deliverables, domain boundaries, verification, and handoffs. Search the capability's name and the terms existing roles use for the same work.
+2. Update each affected agent or skill at the step where the new capability supplies a check, owns a handoff, or helps distinguish adjacent routes. Add a relative link and one concrete cue for using it. Add a reverse link only when it serves a distinct decision.
+3. Keep shared guidance at its source and preserve route boundaries. The [orchestrator](../ORCHESTRATOR.md#task-routing) chooses what to open. Verify the links and test a matching and neighboring request, including that unrelated work leaves the new file unopened. Keep client and tool selection in [Session Capabilities](../skills/session-capabilities/SKILL.md).
+
+If requested explicitly, use [Retrospective and Evaluation](../skills/retrospective-and-eval/SKILL.md) to review observed routing and context use.
 
 Use [Thermo-Nuclear Code Quality Review](../skills/thermo-nuclear-code-quality-review/SKILL.md) and [Improve Codebase Architecture](../skills/improve-codebase-architecture/SKILL.md) as references for depth. Give skills a precise trigger, an ordered procedure, evidence or examples that affect decisions, and an expected output. Give agents a short brief for ownership, skill selection, handoffs, and result. Scale detail to task risk and move optional templates or long examples into references loaded at the step that needs them.
 

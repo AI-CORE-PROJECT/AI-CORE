@@ -1,8 +1,10 @@
 # API Design
 
-Design or revise an HTTP contract using [HTTP API Contracts](../skills/http-api-contracts/SKILL.md). Use [Integration Contracts](../skills/integration-contracts/SKILL.md) when generated types or deployed consumers must stay compatible. Use [Service Boundary Security](../skills/service-boundary-security/SKILL.md) when defining protected operations.
+Use to design or revise an HTTP contract.
 
-Deliver the contract, compatibility decisions, error behavior, and verification plan for clients.
+Apply [HTTP API Contracts](../skills/http-api-contracts/SKILL.md). Use [Integration Contracts](../skills/integration-contracts/SKILL.md) when generated types or deployed consumers must stay compatible. Use [Service Boundary Security](../skills/service-boundary-security/SKILL.md) when defining protected operations.
+
+Use the relevant `docs/DATA_CONTRACTS.md` entry to locate the active API contract when available. Deliver the contract, compatibility decisions, error behavior, and verification plan for clients.
 
 ## Contract to deliver
 

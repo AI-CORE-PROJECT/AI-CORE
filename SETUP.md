@@ -26,9 +26,11 @@ Open a new session in a project outside this checkout and send an ordinary promp
 
 > Draft a three-step quick-start guide for this project's CLI in your reply. Leave the project files untouched.
 
-If your client shows tool activity, look for reads of the orchestrator and the Technical Writing agent and skill. In a new writable project, an ordinary project request also creates the shared `.project-docs/INDEX.md`. Later sessions use that index to find project documentation and change history.
+If your client shows tool activity, look for reads of the orchestrator and the Technical Writing agent and skill. On eligible work in a writable project, expect `docs/INDEX.md`, linked `docs/TECH_STACK.md`, `docs/DESIGN.md`, `docs/BUSINESS_RULES.md`, and `docs/DATA_CONTRACTS.md` references, plus `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, and missing short memory files. Expect `docs/OPERATIONS.md` for documented deployments and `docs/TESTING.md` for projects that need a separate testing guide. After adding or materially changing a feature, look for its page in `docs/features/` and its index link. When upgrading an existing project, check that prior documentation and its links are preserved.
 
 To check clarification, send “Improve the project” in a new session. Expect a focused question about what to improve and the desired result before setup or edits. Then give a precise task or an approved design. Expect the client to proceed using that direction.
+
+To check modes, try "Fix this typo" and expect focused verification in fast mode. Try "--fast, change the authorization policy" and expect standard safeguards and a question if scope is unclear. For a strict release change, look for the applicable security, delivery, and code or architecture checks. A request to commit reviewed changes or manage a branch uses [Git Workflow](agents/git-workflow.md). A request to review a concrete diff uses Code Review. Explicitly ask for a workflow retrospective to load the retrospective skill.
 
 ## Options and troubleshooting
 

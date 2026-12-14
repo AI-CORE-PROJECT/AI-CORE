@@ -1,6 +1,6 @@
 ---
 name: documentation-audit
-description: Audit technical documentation for correctness, broken procedures, structure, and accessible navigation.
+description: Use to audit technical documentation for correctness, broken procedures, structure, and accessible navigation.
 ---
 
 # Documentation Audit
@@ -8,6 +8,8 @@ description: Audit technical documentation for correctness, broken procedures, s
 1. Identify the intended reader, task, and supported versions. Compare commands, defaults, examples, and prerequisites with the authoritative source. Try the highest-impact procedure in a safe environment where possible.
 2. Inspect heading structure, meaningful link text, and formatting. Check for broken links, duplicate instructions that can drift, and missing success or recovery steps. Use applicable accessibility criteria for published web documentation.
 3. Prioritize errors that block tasks or lead to incorrect results. Cite the affected section, supporting evidence, and the smallest correction. Record which steps, versions, or environments remain unverified.
+
+Use [Technical Reference Documentation](../technical-reference-documentation/SKILL.md) when a finding depends on supported inputs, defaults, errors, or version-specific behavior.
 
 ## Sample high-risk content
 

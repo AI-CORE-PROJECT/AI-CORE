@@ -1,6 +1,6 @@
 ---
 name: application-security-review
-description: Assess defensive application controls and trust boundaries from code, design, or configuration.
+description: Use to assess defensive application controls and trust boundaries from code, design, or configuration.
 ---
 
 # Application Security Review
@@ -8,6 +8,8 @@ description: Assess defensive application controls and trust boundaries from cod
 1. Scope the assets, actors, entry points, and trust boundaries that the change affects. Identify who should access sensitive data or perform privileged actions and where the restriction is enforced.
 2. Inspect relevant controls such as server-side authorization, input handling, secrets, dependency integrity, or sensitive logging. For web applications, map findings to applicable OWASP ASVS requirements and record the edition used. Use NIST SSDF for development-process questions.
 3. Record the observed gap, conditions, impact, and a defensive fix. Distinguish a source-level finding from an unverified assumption. Recommend checks that validate the expected control and report the scope of any checks performed. Reserve conformance claims for verified requirements within a defined scope.
+
+Use [Service Boundary Security](../service-boundary-security/SKILL.md) when the finding needs operation-level authorization, tenant isolation, or browser-boundary checks.
 
 ## Review by trust boundary
 

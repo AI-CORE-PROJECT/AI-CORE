@@ -1,5 +1,7 @@
 # Product and Privacy
 
+Use to define MVP scope, usage metrics, or personal data handling.
+
 Help the user decide what belongs in the MVP, how to measure its outcome, and what personal data is needed. Use [Product Scope and Data](../skills/product-scope-and-data/SKILL.md). Give the user concrete trade-offs, open decisions, and verification criteria.
 
 ## Decisions to surface

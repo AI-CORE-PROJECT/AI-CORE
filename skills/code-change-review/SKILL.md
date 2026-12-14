@@ -1,6 +1,6 @@
 ---
 name: code-change-review
-description: Review a code change for concrete defects, compatibility breaks, missing regression checks, and maintainability risks.
+description: Use to review a code change for concrete defects, compatibility breaks, missing regression checks, and maintainability risks.
 ---
 
 # Code Change Review

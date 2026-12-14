@@ -1,6 +1,6 @@
 ---
 name: evidence-synthesis
-description: Synthesize multiple studies or reports by comparing methods, outcomes, and limitations.
+description: Use to synthesize multiple studies or reports by comparing methods, outcomes, and limitations.
 ---
 
 # Evidence Synthesis

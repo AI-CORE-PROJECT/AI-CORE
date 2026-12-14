@@ -1,11 +1,11 @@
 ---
 name: domain-and-persistence
-description: Model business invariants, state transitions, data constraints, indexes, and compatible migrations.
+description: Use to model business invariants, state transitions, data constraints, indexes, and compatible migrations.
 ---
 
 # Domain and Persistence
 
-1. Identify the authoritative record, permitted state transitions, write ownership, and invariants. Enforce shared invariants with constraints or atomic operations where the storage engine supports them. Test invalid transitions and competing writes that could violate a rule.
+1. Use `docs/BUSINESS_RULES.md` and `docs/DATA_CONTRACTS.md`, when available, to locate the relevant rules and models. Identify the authoritative record, permitted state transitions, write ownership, and invariants. Enforce shared invariants with constraints or atomic operations where the storage engine supports them. Test invalid transitions and competing writes that could violate a rule.
 2. Use the existing data store when it fits. If selecting storage, compare query shapes, relationships, consistency, volume, and operational cost. Consider relational storage for shared constraints, document storage for aggregate-oriented access, and vector indexes for similarity retrieval. Define the authoritative record and synchronization path for derived indexes.
 3. Choose keys and indexes based on identity, access patterns, and query plans. Check uniqueness, referential integrity, deletion behavior, and index costs against the target database version.
 4. Version migrations. Rehearse on representative old data. For incompatible or large changes, plan compatible schema expansion, bounded backfill, validation, and cleanup after old code is retired. Verify the mixed-version window and specify restore or roll-forward steps where data changes cannot be reversed safely.

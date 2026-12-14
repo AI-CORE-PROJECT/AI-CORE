@@ -1,6 +1,6 @@
 ---
 name: reliable-workflows
-description: Make concurrent writes, retries, queued jobs, and external side effects predictable.
+description: Use to make concurrent writes, retries, queued jobs, and external side effects predictable.
 ---
 
 # Reliable Workflows

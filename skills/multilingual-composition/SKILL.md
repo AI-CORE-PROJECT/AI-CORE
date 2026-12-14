@@ -1,6 +1,6 @@
 ---
 name: multilingual-composition
-description: Write or rewrite original prose in a requested language, locale, and voice with concrete content.
+description: Use to write or rewrite original prose in a requested language, locale, and voice with concrete content.
 ---
 
 # Multilingual Composition

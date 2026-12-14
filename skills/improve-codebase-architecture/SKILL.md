@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Find structural refactors that reduce coupling, hide implementation details, and make behavior easier to test.
+description: Use to find structural refactors that reduce coupling, hide implementation details, and make behavior easier to test.
 ---
 
 # Improve Codebase Architecture
@@ -11,7 +11,7 @@ Use this review when the requested outcome is a better module boundary or an evi
 
 Start from the user?s named module, problem, or change. If the area is open-ended, use recent changes and defect reports to identify a small set of code paths where repeated edits or failures justify an investigation. When Git history is unavailable, use provided diffs, existing tests, and documented entry points.
 
-Read the relevant architecture decisions and domain terms if the project records them. Confirm one representative flow from a normal caller through persistence, I/O, or other side effects. Trace only the code needed to explain the observed friction. An explicit decision to use an existing dependency or boundary remains a constraint until the user revisits it.
+Read the relevant boundary map in `docs/ARCHITECTURE.md`, architecture decisions, and domain terms when available. Confirm one representative flow from a normal caller through persistence, I/O, or other side effects. Trace only the code needed to explain the observed friction. An explicit decision to use an existing dependency or boundary remains a constraint until the user revisits it.
 
 ## 2. Find places where an interface can hide more work
 

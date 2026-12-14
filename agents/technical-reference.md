@@ -1,8 +1,12 @@
 # Technical Reference
 
-Document an existing API, CLI, configuration option, or format using [Technical Reference Documentation](../skills/technical-reference-documentation/SKILL.md). Use [Integration Contracts](../skills/integration-contracts/SKILL.md) when reference accuracy depends on shared schemas or mixed-version consumers, and [Release Readiness](../skills/release-readiness/SKILL.md) when documenting environment or rollout configuration.
+Use to document an existing API, CLI, configuration option, or format.
+
+Apply [Technical Reference Documentation](../skills/technical-reference-documentation/SKILL.md). Use [Integration Contracts](../skills/integration-contracts/SKILL.md) when reference accuracy depends on shared schemas or mixed-version consumers, and [Release Readiness](../skills/release-readiness/SKILL.md) when documenting environment or rollout configuration.
 
 Deliver reference entries tied to the supported implementation or contract. Identify examples checked against source and examples actually run.
+
+Use [HTTP API Contracts](../skills/http-api-contracts/SKILL.md) when documenting HTTP semantics that depend on the supported method, status, or error contract.
 
 ## Reference checks
 

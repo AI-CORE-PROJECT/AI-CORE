@@ -1,5 +1,7 @@
 # Architecture Report and Interfaces
 
+Read when presenting architecture findings or comparing candidate interfaces.
+
 ## Candidate record
 
 Use one record per proposed change. Order records by observed impact and confidence.

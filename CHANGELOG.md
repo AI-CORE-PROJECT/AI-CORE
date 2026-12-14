@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add a Git Workflow agent for branch management, scoped commits, and authorized pushes.
+- Generate architecture and development guides on setup, and add operations and testing guides when applicable.
+- Generate and maintain business rules and integration, data model, and persistence references under `docs/`.
+- Generate `docs/DESIGN.md` as the project visual design reference and consult it during UI implementation and review.
+- Record the application's primary technologies and verified versions in `docs/TECH_STACK.md` on first setup.
+- Generate project documentation under root-level `docs/`, keep one page per feature in `docs/features/`, and migrate legacy documentation without losing existing content.
+- Require conditional cross-links when adding agents or skills, and connect existing handoffs across review, delivery, integration, and documentation.
 - Add multilingual writing, translation and localization, and language review routes with checks for spelling, source fidelity, and protected tokens.
 - Scale testing to the consequences of a regression. Require coverage for core paths and material failures, and use focused checks for routine changes.
 - Integrate the supplied architecture and deep code-quality skills. Expand existing agent and skill briefs with workflows, worked checks, evidence, and deliverable criteria.

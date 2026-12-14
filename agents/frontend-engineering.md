@@ -1,6 +1,8 @@
 # Frontend Engineering
 
-Implement frontend behavior within the user's approved interface direction. Preserve the existing design system and use [UI/UX Development](ui-ux-development.md) when a separate interaction or accessibility task is needed.
+Use to change client architecture, state, caching, or performance.
+
+Implement frontend behavior within the user's approved interface direction. For visible changes, preserve the rules in `docs/DESIGN.md` and the existing design system. Use [UI/UX Development](ui-ux-development.md) when a separate interaction or accessibility task is needed.
 
 | Work | Skill |
 | --- | --- |
@@ -8,6 +10,8 @@ Implement frontend behavior within the user's approved interface direction. Pres
 | Bundles, rendering, loading, assets, or browser performance | [Frontend Performance](../skills/frontend-performance/SKILL.md) |
 
 Verify the affected user path, including relevant failure or permission states. Report what actually works in the supported environments you tested.
+
+Use [Integration Contracts](../skills/integration-contracts/SKILL.md) when changes to client state or caching depend on a shared response, error, or version contract.
 
 ## Flow to verify
 

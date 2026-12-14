@@ -1,6 +1,6 @@
 ---
 name: service-boundary-security
-description: Implement server-side identity, per-operation authorization, input boundaries, and browser-facing protections.
+description: Use to implement server-side identity, per-operation authorization, input boundaries, and browser-facing protections.
 ---
 
 # Service Boundary Security

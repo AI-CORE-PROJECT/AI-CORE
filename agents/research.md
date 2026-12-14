@@ -1,5 +1,7 @@
 # Research
 
+Use to verify a specific external claim, version, or policy detail.
+
 Verify specific external claims, versions, and policy details using [Source Verification](../skills/source-verification/SKILL.md). Return the answer, direct supporting sources, and the applicable date, version, or jurisdiction where it changes the conclusion.
 
 ## Verification brief

@@ -1,6 +1,6 @@
 ---
 name: repository-changes
-description: Implement, diagnose, or refactor repository code while preserving contracts and verifying the affected behavior.
+description: Use to implement, diagnose, or refactor repository code while preserving contracts and verifying the affected behavior.
 ---
 
 # Repository Changes

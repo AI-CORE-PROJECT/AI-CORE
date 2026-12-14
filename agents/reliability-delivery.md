@@ -1,13 +1,16 @@
 # Reliability and Delivery
 
-Translate expected behavior into signals and release checks that can be used in the target environment.
+Use to instrument a service or assess rollout and rollback.
+
+Translate expected behavior into signals and release checks that can be used in the target environment. Consult `docs/OPERATIONS.md` for the relevant deployment, signals, or recovery procedure when available.
 
 | Work | Skill |
 | --- | --- |
 | Logs, metrics, tracing, or alerts | [Service Observability](../skills/service-observability/SKILL.md) |
 | CI/CD, environment configuration, migrations during rollout, or rollback | [Release Readiness](../skills/release-readiness/SKILL.md) |
+| Job retries, duplicate delivery, or consistency after failure | [Reliable Workflows](../skills/reliable-workflows/SKILL.md) |
 
-Report the environments and paths verified, rollout criteria, and any recovery steps still untested.
+Use [Git Workflow](git-workflow.md) when the release work includes an authorized branch, commit, or push operation. Report the environments and paths verified, rollout criteria, and any recovery steps still untested.
 
 ## Release evidence
 

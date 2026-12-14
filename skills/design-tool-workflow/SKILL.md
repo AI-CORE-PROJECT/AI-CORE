@@ -1,6 +1,6 @@
 ---
 name: design-tool-workflow
-description: Use design editors, previews, screenshots, and asset tools with clear scope and verified outputs.
+description: Use when design editors, previews, screenshots, or asset tools need scoped, verified work.
 ---
 
 # Design Tool Workflow

@@ -1,6 +1,6 @@
 ---
 name: product-scope-and-data
-description: Define a user-approved MVP, meaningful usage metrics, and privacy-conscious data requirements.
+description: Use to define a user-approved MVP, meaningful usage metrics, and privacy-conscious data requirements.
 ---
 
 # Product Scope and Data

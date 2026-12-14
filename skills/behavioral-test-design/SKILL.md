@@ -1,6 +1,6 @@
 ---
 name: behavioral-test-design
-description: Turn acceptance criteria and failure risks into maintainable tests of observable behavior.
+description: Use to turn acceptance criteria and failure risks into maintainable tests of observable behavior.
 ---
 
 # Behavioral Test Design

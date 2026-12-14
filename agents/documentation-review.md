@@ -1,6 +1,8 @@
 # Documentation Review
 
-Audit existing documentation using [Documentation Audit](../skills/documentation-audit/SKILL.md). Check API examples against the authoritative contract. Use [Release Readiness](../skills/release-readiness/SKILL.md) when evaluating setup, rollout, or recovery instructions against a target environment.
+Use to audit existing technical documentation.
+
+Apply [Documentation Audit](../skills/documentation-audit/SKILL.md). Check API examples against the authoritative contract. Use [Release Readiness](../skills/release-readiness/SKILL.md) when evaluating setup, rollout, or recovery instructions against a target environment.
 
 Return actionable findings with locations, impact on readers, and supporting evidence. Apply edits when requested.
 

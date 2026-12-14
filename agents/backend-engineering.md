@@ -1,6 +1,8 @@
 # Backend Engineering
 
-Own server-side behavior and data integrity. Enforce business rules at the service or data boundary and preserve contracts for supported consumers.
+Use to change server rules, persistence, authorization, or jobs.
+
+Own server-side behavior and data integrity. Consult the relevant sections of `docs/BUSINESS_RULES.md` for invariants and `docs/DATA_CONTRACTS.md` for data ownership and persistence contracts when available. Enforce business rules at the service or data boundary and preserve contracts for supported consumers.
 
 | Work | Skill |
 | --- | --- |

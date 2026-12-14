@@ -1,6 +1,6 @@
 ---
 name: source-verification
-description: Verify specific external claims against original evidence, official documentation, or authoritative records.
+description: Use to verify specific external claims against original evidence, official documentation, or authoritative records.
 ---
 
 # Source Verification

@@ -1,6 +1,6 @@
 ---
 name: technical-decision-analysis
-description: Compare technical options against requirements, constraints, evidence, and decision trade-offs.
+description: Use to compare technical options against requirements, constraints, evidence, and decision trade-offs.
 ---
 
 # Technical Decision Analysis
@@ -8,6 +8,8 @@ description: Compare technical options against requirements, constraints, eviden
 1. Define the decision, alternatives, hard constraints, and criteria before evaluating the options. Use the same versions, workload, and time horizon across comparisons where possible.
 2. Separate verified capabilities from assumptions. Explain unsupported or incomparable data. Account for operating cost, integration, and migration burden when they affect the decision.
 3. Recommend the option that meets the constraints under stated assumptions when a recommendation is requested. Explain what would change the ranking and propose a focused pilot when uncertain criteria could reverse the decision. Use numerical weights only when there is a defensible basis for them.
+
+Use [Source Verification](../source-verification/SKILL.md) when an external capability, policy, or support claim could change which option is viable.
 
 ## Comparison worksheet
 

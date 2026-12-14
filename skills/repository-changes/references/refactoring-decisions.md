@@ -1,5 +1,7 @@
 # Refactoring Decisions
 
+Read when a refactor changes responsibility, compatibility, or verification.
+
 Identify the failure or maintenance cost before choosing a refactoring. Check the behavior through the normal entry point, including error paths and consumers, then rerun the relevant check after each meaningful step.
 
 | Signal | Evidence to look for | Change to consider |

@@ -1,6 +1,6 @@
 ---
 name: technical-reference-documentation
-description: Write reference entries for existing APIs, commands, configuration keys, and data formats.
+description: Use to write reference entries for existing APIs, commands, configuration keys, and data formats.
 ---
 
 # Technical Reference Documentation

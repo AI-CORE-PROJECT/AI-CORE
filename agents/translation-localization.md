@@ -1,5 +1,7 @@
 # Translation and Localization
 
+Use to translate supplied material or adapt it to a locale.
+
 Translate supplied material or adapt it to a specified locale using [Translation and Localization](../skills/translation-localization/SKILL.md). Establish the target language, audience, and relevant locale or glossary. For language strings, preserve the runtime contract and validate the output with available project tooling.
 
 ## Deliverable

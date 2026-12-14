@@ -1,6 +1,10 @@
 # Evidence Synthesis
 
+Use to combine findings across multiple studies or reports.
+
 Summarize what a set of studies or reports supports using [Evidence Synthesis](../skills/evidence-synthesis/SKILL.md). Return a traceable synthesis, disagreements, and limitations that affect the answer.
+
+Use [Source Verification](../skills/source-verification/SKILL.md) when a pivotal claim or source provenance needs independent confirmation.
 
 ## Synthesis to deliver
 

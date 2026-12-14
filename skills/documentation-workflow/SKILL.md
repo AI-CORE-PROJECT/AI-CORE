@@ -1,6 +1,6 @@
 ---
 name: documentation-workflow
-description: Write or revise tutorials, how-to guides, and technical explanations for a defined audience.
+description: Use to write or revise tutorials, how-to guides, and technical explanations for a defined audience.
 ---
 
 # Documentation Workflow

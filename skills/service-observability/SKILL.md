@@ -1,6 +1,6 @@
 ---
 name: service-observability
-description: Add or verify structured logs, actionable metrics, and trace correlation for service behavior.
+description: Use to add or verify structured logs, actionable metrics, and trace correlation for service behavior.
 ---
 
 # Service Observability

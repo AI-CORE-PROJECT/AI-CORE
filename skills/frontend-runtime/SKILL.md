@@ -1,6 +1,6 @@
 ---
 name: frontend-runtime
-description: Structure frontend modules, client state, server caching, and recovery from request failures.
+description: Use to structure frontend modules, client state, server caching, and recovery from request failures.
 ---
 
 # Frontend Runtime

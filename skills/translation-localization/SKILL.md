@@ -1,6 +1,6 @@
 ---
 name: translation-localization
-description: Translate or localize text while preserving meaning, terminology, format, and protected runtime tokens.
+description: Use to translate or localize text while preserving meaning, terminology, format, and protected runtime tokens.
 ---
 
 # Translation and Localization
