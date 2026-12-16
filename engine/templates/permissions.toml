@@ -1,0 +1,38 @@
+# For general actions, true allows in-scope work and false asks for approval.
+
+# Make reversible edits in the requested workspace.
+edit_workspace = true
+# Run local tests, builds, and linters.
+run_local_checks = true
+# Create a scoped local commit when the task calls for one.
+git_commit = true
+# Fetch from a verified project remote.
+git_fetch = false
+# Install dependencies already declared by the project.
+install_project_dependencies = false
+# Run project scripts outside the usual local checks.
+run_project_scripts = false
+# Make read-only network requests from commands to a named destination.
+network_requests = false
+
+# Push rules use the exact remote URL and branch.
+# true allows a normal push, false blocks it, and an unlisted branch needs approval.
+[git_push]
+
+# Example: remove the leading "# " from these three lines to add a rule.
+# [git_push."https://github.com/example/project.git"]
+# preview = true
+# main = false
+
+# High-impact actions always need approval for the exact action and target.
+# true allows asking for approval. false blocks the action.
+[restricted]
+destructive_actions = true
+deploy = true
+publish_artifacts = true
+edit_outside_workspace = true
+access_secrets = true
+
+# Override general settings for one exact project root.
+# [projects.'/path/to/project']
+# install_project_dependencies = true

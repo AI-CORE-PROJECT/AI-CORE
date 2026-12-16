@@ -1,0 +1,225 @@
+"""Exercise the platform launcher against isolated client profiles."""
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def verify(base):
+    windows = os.name == "nt"
+    user_dir = base / "user with spaces"
+    checkout = user_dir / ".ai-core"
+    launcher = "setup.cmd" if windows else "setup.sh"
+    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/permissions.toml"):
+        target = checkout / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+
+    entry = base / "workflow entry.md"
+    permissions = checkout / "permissions.toml"
+    profile_dirs = {name: user_dir / name for name in ("Codex", "Claude", "Copilot", "Gemini", "Kiro", "Vibe")}
+    profiles = {
+        "Codex": profile_dirs["Codex"] / "AGENTS.override.md",
+        "Claude": profile_dirs["Claude"] / "CLAUDE.md",
+        "Copilot": profile_dirs["Copilot"] / "copilot-instructions.md",
+        "Gemini": profile_dirs["Gemini"] / ".gemini" / "GEMINI.md",
+        "Kiro": profile_dirs["Kiro"] / "steering" / "ai-core.md",
+        "Vibe": profile_dirs["Vibe"] / "AGENTS.md",
+    }
+    env = {
+        **os.environ,
+        ("USERPROFILE" if windows else "HOME"): str(user_dir),
+        "CODEX_HOME": str(profile_dirs["Codex"]),
+        "CLAUDE_CONFIG_DIR": str(profile_dirs["Claude"]),
+        "COPILOT_HOME": str(profile_dirs["Copilot"]),
+        "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
+        "KIRO_HOME": str(profile_dirs["Kiro"]),
+        "VIBE_HOME": str(profile_dirs["Vibe"]),
+        "XDG_CONFIG_HOME": str(user_dir / ".config"),
+    }
+
+    def run(*options, status=0, source=checkout, response=""):
+        script = str(source / launcher)
+        command = ["cmd.exe", "/d", "/c", "call", script] if windows else ["sh", script]
+        result = subprocess.run(
+            [*command, *options, "-WorkflowFile", str(entry)],
+            cwd=base,
+            env=env,
+            capture_output=True,
+            input=response,
+            text=True,
+            errors="replace",
+            timeout=30,
+        )
+        if result.returncode != status:
+            raise RuntimeError(f"{options}: exit {result.returncode}\n{result.stdout}\n{result.stderr}")
+        return result.stdout if status == 0 else result.stdout + result.stderr
+
+    original = {
+        name: b"\xef\xbb\xbf# User settings\r\nCustom rule.\r\n" if name == "Codex" else b"# User settings"
+        for name in profiles
+    }
+    for name, profile in profiles.items():
+        profile.parent.mkdir(parents=True, exist_ok=True)
+        profile.write_bytes(original[name])
+    claude = profiles["Claude"]
+    claude.write_bytes(
+        original["Claude"]
+        + f"\n\n<!-- PROJECT-WORKFLOW:BEGIN -->\n{entry}\n<!-- PROJECT-WORKFLOW:END -->\n".encode()
+    )
+
+    before_install = {name: path.read_bytes() for name, path in profiles.items()}
+    for wrong_checkout in (base / ".ai-core", user_dir / "ai-core"):
+        shutil.copytree(checkout, wrong_checkout)
+        for options in (("-Client", "Codex"), ("-Mode", "Detect"), ("--doctor",), ("--uninstall",)):
+            report = run(*options, status=1, source=wrong_checkout)
+            assert f"AI-CORE must be cloned at {checkout}" in report, report
+        assert not entry.exists()
+        assert {name: path.read_bytes() for name, path in profiles.items()} == before_install
+
+    detected = run("-Mode", "Detect")
+    assert all(f"{name} |" in detected for name in profiles)
+    assert not entry.exists()
+    assert not permissions.exists()
+    entry.write_text(
+        f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
+        encoding="utf-8",
+    )
+    run("-Client", "Codex,Claude,Copilot,Gemini")
+    assert permissions.read_bytes() == (checkout / "engine/templates/permissions.toml").read_bytes()
+    permissions.unlink()
+    legacy = checkout / "permissions.json"
+    legacy_settings = json.dumps({
+        "edit_workspace": False,
+        "git_push": {"https://github.com/example/project.git": {"main": False, "preview": True}},
+        "_comments": {"example": "User notes"},
+    })
+    legacy.write_text(legacy_settings, encoding="utf-8")
+    assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
+    assert all(profiles[name].read_bytes() == original[name] for name in ("Kiro", "Vibe"))
+    run("-Client", "Kiro,Vibe")
+    migrated = permissions.read_text(encoding="utf-8")
+    assert "edit_workspace = false" in migrated
+    assert '[git_push."https://github.com/example/project.git"]\n"main" = false\n"preview" = true' in migrated
+    assert legacy.read_text(encoding="utf-8") == legacy_settings
+    customized = permissions.read_bytes() + b"\n# Personal note\n"
+    permissions.write_bytes(customized)
+    assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
+    installed = {name: path.read_bytes() for name, path in profiles.items()}
+    for content in installed.values():
+        assert content.count(b"# >>> AI-CORE START >>>") == 1
+        assert b"PROJECT-WORKFLOW:BEGIN" not in content
+    run("-Client", ",".join(profiles))
+    report = run("--doctor")
+    assert all(f"{name} block OK" in report for name in profiles), report
+    assert {name: path.read_bytes() for name, path in profiles.items()} == installed
+    assert permissions.read_bytes() == customized
+
+    gemini = profiles["Gemini"]
+    gemini.write_bytes(original["Gemini"])
+    report = run("--check", status=1)
+    assert "Doctor could not complete for Gemini" in report, report
+    assert gemini.read_bytes() == original["Gemini"]
+    gemini.write_bytes(installed["Gemini"])
+
+    resources = {
+        profile_dirs["Codex"] / "agents" / "scout.toml": "agents/local/Codex/scout.toml",
+        profile_dirs["Codex"] / "agents" / "reviewer.toml": "agents/local/Codex/reviewer.toml",
+        profile_dirs["Claude"] / "agents" / "engineering" / "scout.md": "agents/local/Claude/engineering/scout.md",
+        profile_dirs["Copilot"] / "agents" / "scout.agent.md": "agents/local/Copilot/scout.agent.md",
+        profile_dirs["Gemini"] / ".gemini" / "agents" / "scout.md": "agents/local/Gemini/scout.md",
+        profile_dirs["Kiro"] / "agents" / "scout.json": "agents/local/Kiro/scout.json",
+        profile_dirs["Kiro"] / "skills" / "audit" / "SKILL.md": "skills/local/Kiro/audit/SKILL.md",
+        profile_dirs["Vibe"] / "agents" / "scout.toml": "agents/local/Vibe/scout.toml",
+        profile_dirs["Vibe"] / "skills" / "audit" / "SKILL.md": "skills/local/Vibe/audit/SKILL.md",
+        user_dir / ".config" / "opencode" / "skills" / "audit" / "SKILL.md": "skills/local/OpenCode/audit/SKILL.md",
+        user_dir / ".agents" / "skills" / "audit" / "SKILL.md": "skills/local/Shared/audit/SKILL.md",
+        user_dir / ".agents" / "skills" / "audit" / "template.txt": "skills/local/Shared/audit/template.txt",
+    }
+    untouched = (
+        base / "project" / ".agents" / "skills" / "example" / "SKILL.md",
+        profile_dirs["Codex"] / "skills" / ".system" / "built-in" / "SKILL.md",
+        profile_dirs["Claude"] / "plugins" / "assets" / "skills" / "example" / "SKILL.md",
+        profile_dirs["Kiro"] / "steering" / "personal.md",
+        profile_dirs["Vibe"] / "agents" / "ask.toml",
+        profile_dirs["Vibe"] / "config.toml",
+        profile_dirs["Claude"] / "skills" / "scripted" / "SKILL.md",
+        profile_dirs["Claude"] / "skills" / "scripted" / "scripts" / "task.py",
+    )
+    for path in (*resources, *untouched):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(path.name, encoding="utf-8")
+    inventory = run("-Mode", "Inventory")
+    assert "Eligible | Codex | agents" in inventory, inventory
+    assert "Eligible | Shared | skills" in inventory, inventory
+    assert "Eligible | OpenCode | skills | Duplicate content" in inventory, inventory
+    assert "Name conflict" in inventory, inventory
+    assert "[REVIEW_REQUIRED]" in inventory, inventory
+    assert str(user_dir / ".config" / "opencode" / "skills") in inventory, inventory
+    assert not (checkout / "engine/migration-backups").exists()
+    report = run(response="no\n")
+    assert "WARNING - MOVE PERSONAL AGENTS AND SKILLS INTO AI-CORE" in report
+    assert str(checkout / "agents/local") in report
+    assert str(checkout / "skills/local") in report
+    assert all(path.is_file() for path in resources)
+    assert not (checkout / "agents/local").exists()
+    assert not (checkout / "skills/local").exists()
+
+    conflict = checkout / "agents/local/Codex/scout.toml"
+    conflict.parent.mkdir(parents=True)
+    conflict.write_text("existing", encoding="utf-8")
+    report = run("-Client", "Codex", "-SkipMigration", response="MOVE\n")
+    assert "WARNING - MOVE PERSONAL" not in report
+    assert all(path.is_file() for path in resources)
+    inventory = run("-Mode", "Inventory")
+    fingerprint = next(line.split()[-1] for line in inventory.splitlines() if line.startswith("Migration plan:"))
+    changed = profile_dirs["Vibe"] / "agents" / "scout.toml"
+    changed.write_text("changed", encoding="utf-8")
+    report = run("-Mode", "Migrate", "-MigrationApproval", fingerprint, status=1)
+    assert "Migration plan changed" in report
+    assert not (checkout / "engine/migration-backups").exists()
+    assert all(path.is_file() for path in resources)
+    changed.write_text(changed.name, encoding="utf-8")
+    run("-Mode", "Migrate", "-MigrationApproval", fingerprint)
+    backup_runs = list((checkout / "engine/migration-backups").iterdir())
+    assert len(backup_runs) == 1
+    assert (backup_runs[0] / "restore.json").is_file()
+    assert conflict.read_text(encoding="utf-8") == "existing"
+    for path, relative in resources.items():
+        if checkout / relative == conflict:
+            assert path.is_file()
+        else:
+            assert not path.exists()
+            assert (checkout / relative).read_text(encoding="utf-8") == path.name
+            assert (backup_runs[0] / relative).read_text(encoding="utf-8") == path.name
+    assert all(path.is_file() for path in untouched)
+    assert "WARNING - MOVE PERSONAL" not in run(response="MOVE\n")
+
+    manual = profile_dirs["Codex"] / "agents" / "manual.toml"
+    manual.write_text("manual", encoding="utf-8")
+    run("-Mode", "Migrate", "-Client", "Codex", response="MOVE\n")
+    assert not manual.exists()
+    assert (checkout / "agents/local/Codex/manual.toml").read_text(encoding="utf-8") == "manual"
+
+    run("--uninstall", "-Client", "Codex")
+    assert entry.is_file()
+    assert profiles["Codex"].read_bytes() == original["Codex"]
+    run("-Mode", "Remove")
+    assert not entry.exists()
+    assert {name: path.read_bytes() for name, path in profiles.items()} == original
+    assert permissions.read_bytes() == customized
+    assert (checkout / "skills/local/Shared/audit/SKILL.md").is_file()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="ai-core setup ") as temporary:
+        base = Path(temporary).resolve()
+        # A runner may put its temporary directory inside another checkout.
+        (base / ".git").mkdir()
+        verify(base)
+    print("Platform launcher passed detection, migration, install, doctor, and uninstall.")

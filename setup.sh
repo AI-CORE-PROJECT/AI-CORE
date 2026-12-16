@@ -8,4 +8,4 @@ if ! command -v pwsh >/dev/null 2>&1; then
 fi
 
 setup_dir=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
-exec pwsh -NoProfile -NonInteractive -File "$setup_dir/tools/setup.ps1" "$@"
+exec pwsh -NoProfile -NonInteractive -File "$setup_dir/engine/tools/setup.ps1" "$@"

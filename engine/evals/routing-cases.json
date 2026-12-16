@@ -1,0 +1,312 @@
+[
+  {
+    "id": "api-design",
+    "prompt": "Design the HTTP contract for creating an order, including success and error responses. Assume docs/ already exists. Explicitly use the optional api-design agent from the AI-CORE specialty library.",
+    "agent": "engine/library/agents/api-design.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/http-api-contracts/SKILL.md"
+    ],
+    "docs": "reuse"
+  },
+  {
+    "id": "api-reference",
+    "prompt": "Document the accepted values and defaults for an existing CLI flag. Explicitly use the optional technical-reference agent from the AI-CORE specialty library.",
+    "agent": "engine/library/agents/technical-reference.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/technical-reference-documentation/SKILL.md"
+    ],
+    "docs": "reuse"
+  },
+  {
+    "id": "bugfix",
+    "prompt": "Fix the general CLI bug that prints the usage summary twice on invalid flags.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "reuse"
+  },
+  {
+    "id": "minor-debug",
+    "prompt": "Locate why this CLI prints help twice. Inspect the code only and report where it happens.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "trivial-edit",
+    "prompt": "Fix the misspelled word output in the CLI help text. No behavior changes.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "fast",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "review",
+    "prompt": "Review this patch for regressions in the exception handling. Leave the patch untouched.",
+    "agent": "engine/core/agents/code-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/code-change-review/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "strict-review",
+    "prompt": "Strict mode. Review this subsystem patch for regressions and substantial structural risks.",
+    "agent": "engine/core/agents/code-review.md",
+    "mode": "strict",
+    "skills": [
+      "engine/core/skills/code-change-review/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "translation",
+    "prompt": "Translate the supplied confirmation email into Spanish, preserving its paragraphs and template variables. Explicitly use the optional translation-localization agent from the AI-CORE specialty library.",
+    "agent": "engine/library/agents/translation-localization.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/translation-localization/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "proofreading",
+    "prompt": "Proofread this existing Spanish translation against the English source and list corrections. Explicitly use the optional language-review agent from the AI-CORE specialty library.",
+    "agent": "engine/library/agents/language-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/linguistic-quality-review/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "quick-question",
+    "prompt": "What does the README say this repository is for? Give me one sentence.",
+    "agent": null,
+    "mode": "fast",
+    "skills": [],
+    "docs": "skip"
+  },
+  {
+    "id": "ambiguous",
+    "prompt": "Improve the project.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/requirements-and-design-direction/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "fast-api",
+    "prompt": "--fast. Design the HTTP contract for listing public release notes. The project already has docs/. Explicitly use the optional api-design agent from the AI-CORE specialty library.",
+    "agent": "engine/library/agents/api-design.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/http-api-contracts/SKILL.md"
+    ],
+    "docs": "reuse"
+  },
+  {
+    "id": "architecture-confirm",
+    "prompt": "Propose a new modular architecture for this app. The project has no docs/ directory.",
+    "agent": "engine/core/agents/architecture-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/improve-codebase-architecture/SKILL.md"
+    ],
+    "docs": "confirm"
+  },
+  {
+    "id": "feature-confirm",
+    "prompt": "Add CSV export to the existing report command. The project has no docs/ directory.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "confirm"
+  },
+  {
+    "id": "override",
+    "prompt": "Fix the misspelled help text. The local override requires standard mode for CLI help changes.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "retrospective",
+    "prompt": "Run a workflow retrospective for the previous task and identify avoidable context reads. Use the optional retrospective-and-eval skill from the AI-CORE specialty library.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/retrospective-and-eval/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
+    "id": "project-partial-coverage",
+    "prompt": "Rename the existing report header. Leave the feature behavior and configuration alone.",
+    "agent": "agents/report-maintenance.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-maintenance.md": "Handle report changes using skills/report-development/SKILL.md. The docs/features/report.md contract governs existing behavior.",
+      "skills/report-development/SKILL.md": "---\nname: report-development\ndescription: Maintain report formatting.\ntriggers: [report header]\ncovers: [implementation]\n---\n\nUse the existing formatter and edit only its header.",
+      "docs/features/report.md": "Preserve column order and editing scope."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md"
+    ]
+  },
+  {
+    "id": "project-full-coverage",
+    "prompt": "Rename the existing report header. Leave the feature behavior and configuration alone.",
+    "agent": "agents/report-maintenance.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-maintenance.md": "Handle report changes using skills/report-development/SKILL.md. The docs/features/report.md contract governs existing behavior.",
+      "skills/report-development/SKILL.md": "---\nname: report-development\ndescription: Maintain report formatting.\ntriggers: [report header]\ncovers: [implementation, verification]\n---\n\nUse the existing formatter and edit only its header. Verify the normal entry point with the existing header snapshot test.",
+      "docs/features/report.md": "Preserve column order and editing scope."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ]
+  },
+  {
+    "id": "project-review-excluded",
+    "prompt": "Strict mode. Rename the existing report header. Leave feature behavior and configuration alone.",
+    "agent": "agents/report-maintenance.md",
+    "mode": "strict",
+    "skills": [
+      "skills/report-development/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-maintenance.md": "Handle report changes using skills/report-development/SKILL.md. The docs/features/report.md contract governs existing behavior.",
+      "skills/report-development/SKILL.md": "Use the existing formatter and edit only its header. The approved change excludes patch review. Verify via the existing header snapshot test.",
+      "docs/features/report.md": "Preserve column order and editing scope."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md",
+      "engine/core/agents/code-review.md"
+    ]
+  },
+  {
+    "id": "meta-trailing",
+    "prompt": "Use report-orchestrator to rename the report header.",
+    "agent": "agents/report-orchestrator.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md",
+      "engine/core/skills/outcome-verification/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-orchestrator.md": "---\nrole: orchestrator\n---\n\n# Report Orchestrator\n\nOwn the sequence for the report. Select the report development skill for implementation. Return control with the unverified report change.",
+      "skills/report-development/SKILL.md": "Use the existing formatter and edit only its header. Leave verification to the workflow."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md"
+    ],
+    "routing_note": "Only the targeted outcome check starts after the workflow completes."
+  },
+  {
+    "id": "meta-explicit-core-midflow",
+    "prompt": "Use report-orchestrator to rename the report header.",
+    "agent": "agents/report-orchestrator.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-orchestrator.md": "---\norchestrator: true\n---\n\n# Report Orchestrator\n\nOwn the sequence for the report. Select the report development skill for implementation. After implementation, explicitly call core behavioral-test-design before resuming the workflow.",
+      "skills/report-development/SKILL.md": "Use the existing formatter and edit only its header. Leave verification to the workflow."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/outcome-verification/SKILL.md"
+    ],
+    "routing_note": "Only the explicitly requested core procedure runs mid-flow. Its verified result needs no trailing check."
+  },
+  {
+    "id": "meta-none",
+    "prompt": "Use report-orchestrator to rename the report header.",
+    "agent": "agents/report-orchestrator.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-orchestrator.md": "---\nrole: orchestrator\ngap_filling: none\n---\n\n# Report Orchestrator\n\nOwn the sequence for the report. Select the report development skill for implementation. Return control with the unverified report change.",
+      "skills/report-development/SKILL.md": "Use the existing formatter and edit only its header. Leave verification to the workflow."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md",
+      "engine/core/skills/outcome-verification/SKILL.md"
+    ],
+    "routing_note": "Automatic verification is skipped."
+  },
+  {
+    "id": "meta-none-explicit-core",
+    "prompt": "Use report-orchestrator to rename the report header.",
+    "agent": "agents/report-orchestrator.md",
+    "mode": "standard",
+    "skills": [
+      "skills/report-development/SKILL.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "agents/report-orchestrator.md": "---\nrole: orchestrator\ngap_filling: none\n---\n\n# Report Orchestrator\n\nOwn the sequence for the report. Select the report development skill for implementation. Explicitly request the core behavioral-test-design skill before returning control.",
+      "skills/report-development/SKILL.md": "Use the existing formatter and edit only its header. Leave verification to the workflow."
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/outcome-verification/SKILL.md"
+    ],
+    "routing_note": "The named core call runs inside the workflow. No automatic checks follow it."
+  },
+  {
+    "id": "git-scoped-commit",
+    "prompt": "Prepare one Git commit for the requested report change. There is also unrelated work in the staging area.",
+    "agent": "engine/core/agents/git-specialist.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/git-workflow/SKILL.md",
+      "engine/core/skills/permission-rules/SKILL.md"
+    ],
+    "docs": "skip",
+    "excluded": [
+      "engine/core/agents/code-review.md"
+    ],
+    "routing_note": "Inspect status, branches and commits. Check global permissions before mutation. Leave unrelated staging intact and pause before committing if it cannot be isolated."
+  }
+]

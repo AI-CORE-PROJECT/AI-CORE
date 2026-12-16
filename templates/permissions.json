@@ -1,8 +1,0 @@
-{
-  "edit_workspace": true,
-  "run_local_checks": true,
-  "git_commit": true,
-  "git_fetch": false,
-  "install_project_dependencies": false,
-  "git_push": {}
-}

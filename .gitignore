@@ -1,4 +1,6 @@
 /agents/local/
 /skills/local/
 /permissions.json
+/permissions.toml
 /migration-backups/
+/engine/migration-backups/

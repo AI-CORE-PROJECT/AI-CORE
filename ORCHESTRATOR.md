@@ -9,13 +9,13 @@
 ## Priority and context
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
-- Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use library/ only by explicit selection.
+- Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - After precedence, break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
 - Keep edits within the request. Report out-of-scope findings. Set up missing docs only for design, architecture, or new features. Confirm before creating docs/.
 
 ## Safety gate
 
-Before a configured action, consult the checkout's `permissions.json` using [Permission Rules](core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply.
+Before a configured action, consult the checkout's `permissions.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply.
 
 ## User meta-orchestrators
 
@@ -45,15 +45,15 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | Gap or request | Core resource |
 | --- | --- |
 | Clear quick question | Answer directly |
-| Clarification | [Requirements](core/skills/requirements-and-design-direction/SKILL.md) |
-| Implementation or diagnosis | [Software Engineering](core/agents/software-engineering.md) |
-| Module design | [Architecture Review](core/agents/architecture-review.md) |
-| Patch review | [Code Review](core/agents/code-review.md) |
-| Git staging, commits, branches, synchronization, or publication | [Git Specialist](core/agents/git-specialist.md) |
-| Tests as deliverable | [Test Engineering](core/agents/test-engineering.md) |
-| Missing behavioral checks | [Behavioral Test Design](core/skills/behavioral-test-design/SKILL.md) |
-| Trailing outcome check | [Outcome Verification](core/skills/outcome-verification/SKILL.md) |
-| Eligible docs setup | [Project Documentation Setup](core/skills/project-documentation-setup/SKILL.md) |
-| Verified change record | [Project Change Documentation](core/skills/project-change-documentation/SKILL.md) |
-| Client or tool gap | [Session Capabilities](core/skills/session-capabilities/SKILL.md) |
-| User-requested metadata maintenance | [Normalize Headers](core/skills/normalize-headers/SKILL.md) |
+| Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
+| Implementation or diagnosis | [Software Engineering](engine/core/agents/software-engineering.md) |
+| Module design | [Architecture Review](engine/core/agents/architecture-review.md) |
+| Patch review | [Code Review](engine/core/agents/code-review.md) |
+| Git staging, commits, branches, synchronization, or publication | [Git Specialist](engine/core/agents/git-specialist.md) |
+| Tests as deliverable | [Test Engineering](engine/core/agents/test-engineering.md) |
+| Missing behavioral checks | [Behavioral Test Design](engine/core/skills/behavioral-test-design/SKILL.md) |
+| Trailing outcome check | [Outcome Verification](engine/core/skills/outcome-verification/SKILL.md) |
+| Eligible docs setup | [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) |
+| Verified change record | [Project Change Documentation](engine/core/skills/project-change-documentation/SKILL.md) |
+| Client or tool gap | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md) |
+| User-requested metadata maintenance | [Normalize Headers](engine/core/skills/normalize-headers/SKILL.md) |
