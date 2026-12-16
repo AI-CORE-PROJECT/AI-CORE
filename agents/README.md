@@ -1,8 +1,8 @@
 # Agent index
 
-List active user agents by relative path and one activation cue.
+Keep personal agents for use across projects in this directory. List active user agents by relative path and one activation cue. Use `local/` for files Git should ignore.
 
-- [Git Specialist](git-specialist.md) for staging, commits, branches, merges, rebases, and authorized pushes.
+See [user-layer discovery](../ORCHESTRATOR.md#individual-agents-and-skills) when routing native client agents moved into AI-CORE.
 
 ## Routing header
 

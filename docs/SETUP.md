@@ -44,7 +44,15 @@ The installer updates the block delimited by the exact lines below. Rerunning se
 
 Open an assistant with terminal access to the checkout or give it the repository link, then send this request.
 
-> Install this repository for my current local AI client. Use the existing checkout at ~/.ai-core, or clone the supplied repository link there. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results.
+> Install this repository for my current local AI client. Use the existing checkout at ~/.ai-core, or clone the supplied repository link there. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results. Show me the migration preview and let me make the decision before confirming any moves.
+
+## Migrate personal agents and skills
+
+Use `~/.ai-core/agents/` and `~/.ai-core/skills/` as the central folders for personal resources you want to use across projects. Save new personal resources here in place of client-specific user directories. Migration is the recommended way to bring your existing personal resources into these folders. After connecting the selected profiles, setup looks in their user-level `agents/` and `skills/` directories. For Codex, Copilot, and Gemini, it also checks the shared `~/.agents/skills/` directory. Project, plugin, and managed system resource directories are outside this migration.
+
+When setup finds eligible resources, it displays a warning with each source and destination. Type `MOVE` to confirm or press Enter to keep the resources where they are. Setup moves complete skill packages with their assets and preserves the original agent files. Native client discovery and references to the original paths may stop working after the move.
+
+AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories. Setup skips linked resources and existing destinations. If a move fails, setup reports the source and you can rerun it after resolving the error. To restore a resource, move it back to the original path shown in the preview. Uninstall leaves migrated resources in place.
 
 ## Verify the connection
 

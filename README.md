@@ -8,7 +8,17 @@
   </p>
 </div>
 
-AI-CORE works with Codex, Claude Code, GitHub Copilot, and Gemini CLI. Connect a client once per machine, then use it from any workspace that can read the checkout. Project rules and your own agents and skills take precedence over the shared defaults.
+AI-CORE gives your AI assistants one place on your computer to find personal agents and skills across projects. Use the root [`~/.ai-core/agents/`](agents/README.md) and [`~/.ai-core/skills/`](skills/README.md) as your central folders for resources you previously kept in each client's user profile. Save new personal agents and skills there going forward. Project-specific resources stay in their projects and take precedence over the shared defaults.
+
+## Supported AI clients
+
+| Provider | Client | Setup |
+| --- | --- | --- |
+| OpenAI | Codex CLI and IDE | `-Client Codex` |
+| Anthropic | Claude Code | `-Client Claude` |
+| GitHub | GitHub Copilot CLI and the Copilot harness in VS Code | `-Client Copilot` |
+| Google | Gemini CLI | `-Client Gemini` |
+| OpenAI | ChatGPT web and desktop | [Manual setup in a ChatGPT Project](docs/SETUP.md#chatgpt-web-or-desktop) |
 
 ## Get started
 
@@ -21,6 +31,8 @@ Clone the repository into `~/.ai-core` (`%USERPROFILE%\.ai-core` on Windows). Th
 
 Open a new client session in the project you want to work on. Add `-Client Codex`, `-Client Claude`, `-Client Copilot`, or `-Client Gemini` to target one profile. See the [setup guide](docs/SETUP.md) for runtime requirements, profile locations, and uninstall commands.
 
+If you already have personal agents or skills, setup offers to [move them into AI-CORE](docs/SETUP.md#migrate-personal-agents-and-skills) after showing the paths and asking for confirmation.
+
 ## Try a workflow
 
 Copy the [report examples](examples/README.md) into a disposable project, create `report.md` with a heading and a paragraph, and ask:
@@ -29,7 +41,7 @@ Copy the [report examples](examples/README.md) into a disposable project, create
 
 The specialist uses the project's title-editing skill. AI-CORE fills the missing verification using a focused check of the change. To try the same task through a user-owned pipeline, invoke `report-workflow` instead. The [smoke checklist](evals/SMOKE-TESTS.md) covers both paths across the four clients.
 
-For Git tasks, the [Git Specialist](agents/git-specialist.md) and its [workflow](skills/git-workflow/SKILL.md) cover scoped staging, commits, branch changes, and authorized pushes.
+For Git tasks, the core [Git Specialist](core/agents/git-specialist.md) and its [workflow](skills/git-workflow/SKILL.md) cover scoped staging, commits, branch changes, and authorized pushes.
 
 ## How routing works
 
@@ -45,7 +57,7 @@ Standard mode is the default. Use fast for low-risk work or strict for additiona
 
 | Location | Use |
 | --- | --- |
-| [agents/](agents/README.md) and [skills/](skills/README.md) | Add shared resources here. Use the same folders in a project for project-specific resources. |
+| [agents/](agents/README.md) and [skills/](skills/README.md) | Keep personal agents and skills here for use across projects. Use each project's own directories for project-specific resources. |
 | [core/](ORCHESTRATOR.md#task-routing) | Find the base routes for clarification, implementation, review, and verification. |
 | [library/](library/README.md) | Select optional specialties by explicit reference. |
 | [examples/](examples/README.md) and [evals/](evals/README.md) | Try workflows and verify changes. Human guides and examples stay outside default routing. |

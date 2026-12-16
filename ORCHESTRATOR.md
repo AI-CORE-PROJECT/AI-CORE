@@ -25,7 +25,7 @@ Stop before destructive, irreversible, or external actions. Request explicit con
 
 ## Individual agents and skills
 
-- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work.
+- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work. Use the checkout's root [agents/](agents/README.md) and [skills/](skills/README.md) as the central user resource directories across projects. Include their `local/` subdirectories and migrated profile folders in user-tier discovery. For native TOML agents, discover by filename and bounded name and description fields, then interpret selected definitions under the active client's capabilities.
 
 ## Execution modes
 
@@ -49,6 +49,7 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | Implementation or diagnosis | [Software Engineering](core/agents/software-engineering.md) |
 | Module design | [Architecture Review](core/agents/architecture-review.md) |
 | Patch review | [Code Review](core/agents/code-review.md) |
+| Git staging, commits, branches, synchronization, or publication | [Git Specialist](core/agents/git-specialist.md) |
 | Tests as deliverable | [Test Engineering](core/agents/test-engineering.md) |
 | Missing behavioral checks | [Behavioral Test Design](core/skills/behavioral-test-design/SKILL.md) |
 | Trailing outcome check | [Outcome Verification](core/skills/outcome-verification/SKILL.md) |

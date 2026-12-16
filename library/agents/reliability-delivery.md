@@ -20,4 +20,4 @@ Identify the artifact or signal, tested target environment, rollout criteria, re
 
 ## Limits
 
-Use [Git Specialist](../../agents/git-specialist.md) for explicitly authorized branch, commit, or push operations.
+Use [Git Specialist](../../core/agents/git-specialist.md) for explicitly authorized branch, commit, or push operations.

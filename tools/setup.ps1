@@ -225,6 +225,7 @@ $selectedCount = 0
 $workflowReady = $false
 $configuredClients = @()
 $disconnectedClients = @()
+$connectedProfiles = @()
 if ($Mode -eq 'Doctor') {
     try {
         $workflow = Get-InstructionFile $WorkflowFile
@@ -294,6 +295,7 @@ foreach ($profile in $profiles) {
             if ($profile.Name -notin $installed) {
                 Set-WorkflowFile $workflow ($installed + $profile.Name)
             }
+            $connectedProfiles += $profile
         } else {
             foreach ($entry in $managedEntries) {
                 if (Test-WorkflowReference $entry.Block.Value) {
@@ -339,6 +341,11 @@ if ($Mode -eq 'Uninstall' -and -not $failed.Count) {
         $failed += 'workflow entry'
         Write-Warning $_.Exception.Message
     }
+}
+
+if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
+    . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
+    Invoke-UserResourceMigration $connectedProfiles $checkoutPath
 }
 
 if ($failed.Count -gt 0) {

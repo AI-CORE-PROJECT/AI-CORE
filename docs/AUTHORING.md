@@ -1,6 +1,6 @@
 # Author agents and skills
 
-Use the [routing header](../agents/README.md#routing-header) with a short activation cue in the relevant index. Request [Normalize Headers](../core/skills/normalize-headers/SKILL.md) for a header-only preview.
+Save personal agents in `~/.ai-core/agents/` and personal skills in `~/.ai-core/skills/` for use across projects. Use the corresponding `local/` subdirectory for personal resources you want Git to ignore. Keep project-specific resources in the project that owns them. Use the [routing header](../agents/README.md#routing-header) with a short activation cue in the relevant index. Request [Normalize Headers](../core/skills/normalize-headers/SKILL.md) for a header-only preview.
 
 ## Agents
 

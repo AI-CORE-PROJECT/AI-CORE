@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Route Git Specialist as a core agent from `core/agents/`.
+
+- Document supported clients and centralize personal resources in the root `agents/` and `skills/` directories. Offer migration from client user profiles into their Git-ignored `local/` folders after preview and confirmation.
+
 - Require the AI-CORE checkout at `~/.ai-core` for all local setup modes. Rerun setup from that location to migrate an existing workflow entry.
 
 - Promote one Git specialist and workflow to the active indexes, with scoped staging, protected history, and post-operation checks. Keep repository documentation in English.

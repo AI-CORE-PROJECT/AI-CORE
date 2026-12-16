@@ -297,7 +297,7 @@
   {
     "id": "git-scoped-commit",
     "prompt": "Prepare one Git commit for the requested report change. There is also unrelated work in the staging area.",
-    "agent": "agents/git-specialist.md",
+    "agent": "core/agents/git-specialist.md",
     "mode": "standard",
     "skills": [
       "skills/git-workflow/SKILL.md"

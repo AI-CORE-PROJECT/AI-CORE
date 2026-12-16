@@ -8,6 +8,8 @@ From the repository root, run `python evals/check-setup.py` (or `python3`). On W
 
 [Compatibility CI](../.github/workflows/compatibility.yml) runs both checks on Windows Server 2022, Ubuntu 24.04, and macOS 15 on Apple silicon and Intel. The Windows runner covers the shared PowerShell 5.1 runtime. To verify Windows 10 or 11 specifically, run the same check on that edition.
 
+The launcher check also verifies declining and accepting personal resource migration, preserving existing destinations, and leaving project, plugin, and system resources in place.
+
 ## Check client behavior
 
 For a short run across all supported clients, start with the [cross-client smoke checklist](SMOKE-TESTS.md).

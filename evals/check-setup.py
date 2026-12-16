@@ -14,7 +14,7 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "tools/setup.ps1", "ORCHESTRATOR.md"):
+    for name in (launcher, "tools/setup.ps1", "tools/migrate-user-resources.ps1", "ORCHESTRATOR.md"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -36,7 +36,7 @@ def verify(base):
         "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
     }
 
-    def run(*options, status=0, source=checkout):
+    def run(*options, status=0, source=checkout, response=""):
         script = str(source / launcher)
         command = ["cmd.exe", "/d", "/c", "call", script] if windows else ["sh", script]
         result = subprocess.run(
@@ -44,6 +44,7 @@ def verify(base):
             cwd=base,
             env=env,
             capture_output=True,
+            input=response,
             text=True,
             errors="replace",
             timeout=30,
@@ -99,12 +100,52 @@ def verify(base):
     assert gemini.read_bytes() == original["Gemini"]
     gemini.write_bytes(installed["Gemini"])
 
+    resources = {
+        profile_dirs["Codex"] / "agents" / "scout.toml": "agents/local/Codex/scout.toml",
+        profile_dirs["Codex"] / "agents" / "reviewer.toml": "agents/local/Codex/reviewer.toml",
+        profile_dirs["Claude"] / "agents" / "engineering" / "scout.md": "agents/local/Claude/engineering/scout.md",
+        profile_dirs["Copilot"] / "agents" / "scout.agent.md": "agents/local/Copilot/scout.agent.md",
+        profile_dirs["Gemini"] / ".gemini" / "agents" / "scout.md": "agents/local/Gemini/scout.md",
+        user_dir / ".agents" / "skills" / "audit" / "SKILL.md": "skills/local/Shared/audit/SKILL.md",
+        user_dir / ".agents" / "skills" / "audit" / "template.txt": "skills/local/Shared/audit/template.txt",
+    }
+    untouched = (
+        base / "project" / ".agents" / "skills" / "example" / "SKILL.md",
+        profile_dirs["Codex"] / "skills" / ".system" / "built-in" / "SKILL.md",
+        profile_dirs["Claude"] / "plugins" / "assets" / "skills" / "example" / "SKILL.md",
+    )
+    for path in (*resources, *untouched):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(path.name, encoding="utf-8")
+    report = run(response="no\n")
+    assert "WARNING - MOVE PERSONAL AGENTS AND SKILLS INTO AI-CORE" in report
+    assert str(checkout / "agents/local") in report
+    assert str(checkout / "skills/local") in report
+    assert all(path.is_file() for path in resources)
+    assert not (checkout / "agents/local").exists()
+    assert not (checkout / "skills/local").exists()
+
+    conflict = checkout / "agents/local/Codex/scout.toml"
+    conflict.parent.mkdir(parents=True)
+    conflict.write_text("existing", encoding="utf-8")
+    run(response="MOVE\n")
+    assert conflict.read_text(encoding="utf-8") == "existing"
+    for path, relative in resources.items():
+        if checkout / relative == conflict:
+            assert path.is_file()
+        else:
+            assert not path.exists()
+            assert (checkout / relative).read_text(encoding="utf-8") == path.name
+    assert all(path.is_file() for path in untouched)
+    assert "WARNING - MOVE PERSONAL" not in run(response="MOVE\n")
+
     run("--uninstall", "-Client", "Codex")
     assert entry.is_file()
     assert profiles["Codex"].read_bytes() == original["Codex"]
     run("-Mode", "Remove")
     assert not entry.exists()
     assert {name: path.read_bytes() for name, path in profiles.items()} == original
+    assert (checkout / "skills/local/Shared/audit/SKILL.md").is_file()
 
 
 if __name__ == "__main__":
