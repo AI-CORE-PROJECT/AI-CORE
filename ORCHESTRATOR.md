@@ -1,81 +1,58 @@
 # AI-CORE Orchestrator
 
-## Direction and scope
+## Rule #0 · Token & Context Budget
 
-Identify the goal, target, deliverable, and material constraints from the prompt and relevant context. Ask a focused question before setup or affected work if any are unclear. Open [Requirements and Design Direction](skills/requirements-and-design-direction/SKILL.md) for a decision that needs structured clarification. Answer clear, simple questions directly.
+- Never bulk-load resource bodies. Exclude examples/ from discovery. Open human examples, adoption guides, manual tests, or troubleshooting only on explicit request.
+- Discover via a targeted index or bounded header reads. Return only path, name, description, triggers, role, and covers. Filter by intent and phase before returning results.
+- Phase 2: open only the selected agent and required skills. Read linked sections as needed. Reuse context. Select legacy files by path or index before opening them.
 
-The user owns requirements, acceptance criteria, and creative direction. Choose implementation within those decisions and project conventions. Locate relevant project context through `docs/INDEX.md` at the project root. If it is missing, available legacy documentation may supply context for read-only work.
+## Priority and context
 
-## Execution environment
+- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
+- Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use library/ only by explicit selection.
+- After precedence, break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
+- Keep edits within the request. Report out-of-scope findings. Set up missing docs only for design, architecture, or new features. Confirm before creating docs/.
 
-Confirm the active surface, project root, tools, and permissions from session context. Treat the installed profile as a hint and use exposed tools if the surface is uncertain. Open [Session Capabilities](skills/session-capabilities/SKILL.md) if client or environment differences affect execution or verification.
+## Safety gate
+
+Stop before destructive, irreversible, or external actions. Request explicit confirmation of the action and target unless the user authorized them this turn. Apply this gate even during pass-through. Examples include file or branch deletion, out-of-scope overwrites, secret, credential, or environment changes, and production deployment. Keep governing permissions and scope in force.
+
+## User meta-orchestrators
+
+- Detect role: orchestrator in the header. After selecting a legacy resource, honor orchestrator: true or instructions that own multi-agent routing.
+- Pass through until the workflow finishes. Inject no steps or agents mid-flow. Allow explicit core calls at any time.
+- Apply gap_filling: trailing by default. After completion, check output evidence for concrete gaps only. Load one targeted core skill per gap. Fix only in scope. With gap_filling: none, skip automatic checks.
+
+## Individual agents and skills
+
+- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work.
 
 ## Execution modes
 
-- **Fast / prototype.** Use for an explicit mode directive (for example, `--fast` or "do it quickly without questions") or an unequivocally trivial edit such as a typo, local formatting, or a simple diagnostic log. With clear scope, skip advance questions, long plans, and broad reviews. Run a focused check and keep the concise change record.
-- **Standard.** Default. Auth, data schemas or migrations, APIs, security, and new modules require at least standard, even with a fast directive. Clarify material ambiguity before setup or affected work.
-- **Production / strict.** When requested, review security and reliability/delivery exposure, and complete the applicable [security](agents/security-review.md), [delivery](agents/reliability-delivery.md), [code](agents/code-review.md), or [architecture](agents/architecture-review.md) checks. Record material gaps and why a review area is out of scope when that needs explanation.
+- Use fast for clear, low-risk work and standard by default. Use at least standard for authorization, schemas, migrations, APIs, security, and new modules. Explicit standard beats automatic fast.
+- If project speed or scope conflicts with a core review, run only minimum non-destructive checks. Add applicable reviews for uncovered risks on explicit strict request. Strict never expands edit scope or bypasses the safety gate.
 
-Treat mode words in examples, quotations, and domain text as ordinary content. An explicit standard request overrides automatic fast. Production or strict wins over a simultaneous fast request. Required checks, permissions, and user constraints apply in every mode.
+## Routing trace
 
-## Execution order
+Append exactly three lines in strict or on explicit request (including debug). In fast and standard, omit the trace by default. Reuse observed reads.
 
-1. **Identify.** Extract outputs, constraints, and checkable results. For authorized work in a confirmed writable project, check for missing `docs/` structure or known legacy documentation. Run [Project Setup](agents/project-setup.md) if needed. Skip setup for read-only work, unclear roots, or this checkout.
-2. **Plan.** Order tasks and checks by dependency. Share a brief plan for multi-task work and keep single-task plans in context. For cross-layer work, agree on the shared contract first.
-3. **Execute.** Finish each active task and its focused check before starting the next, including delegated tasks. If blocked, record why and continue only independent work. Revise plans as evidence or direction changes.
-4. **Verify.** Check the combined result. For core or high-impact behavior, use [Behavioral Test Design](skills/behavioral-test-design/SKILL.md) and run regressions for the critical path and material failures. Use fit-for-purpose evidence for non-code work. Fix failures within scope, rerun affected checks, and report gaps.
-5. **Report.** Give the result, relevant files, checks run, and incomplete work. Complete the change record first.
-
-## Conflict precedence
-
-- The user owns product requirements, acceptance criteria, and creative direction.
-- Security, privacy, and data integrity prevail over conflicting optimizations.
-- Backend invariants and shared contracts prevail over incompatible frontend performance or UI choices.
-- Apply UI/UX criteria within those constraints. Ask before changing agreed scope.
+- Origin: actual project override, user agent/skill, and/or core.
+- Mode: fast, standard, or strict; pass-through and gap-filling status.
+- Phase 2: exact resource paths opened (or none).
 
 ## Task routing
 
-Choose the most specific primary route by deliverable. Add a role only for a distinct output or material risk.
-
-| Deliverable | Agent |
+| Gap or request | Core resource |
 | --- | --- |
-| Interface behavior, design, or accessibility | [UI/UX Development](agents/ui-ux-development.md) |
-| Frontend architecture, state, cache, or performance | [Frontend Engineering](agents/frontend-engineering.md) |
-| Server rules, persistence, authorization, or jobs | [Backend Engineering](agents/backend-engineering.md) |
-| Client/service integration or shared contracts | [Full-Stack Integration](agents/full-stack-integration.md) |
-| Instrumentation, deployment, or rollback | [Reliability and Delivery](agents/reliability-delivery.md) |
-| MVP, product metrics, or personal data | [Product and Privacy](agents/product-and-privacy.md) |
-| General software changes | [Software Engineering](agents/software-engineering.md) |
-| Git branches, commits, or authorized pushes | [Git Workflow](agents/git-workflow.md) |
-| Architecture or module boundaries | [Architecture Review](agents/architecture-review.md) |
-| Diff review | [Code Review](agents/code-review.md) |
-| Tests or coverage gaps | [Test Engineering](agents/test-engineering.md) |
-| HTTP API contract design | [API Design](agents/api-design.md) |
-| Security controls or trust boundaries | [Security Review](agents/security-review.md) |
-| External fact, version, or policy verification | [Research](agents/research.md) |
-| Synthesis across studies or reports | [Evidence Synthesis](agents/evidence-synthesis.md) |
-| Product, design, or technology comparison | [Technical Evaluation](agents/technical-evaluation.md) |
-| Translation or localization | [Translation and Localization](agents/translation-localization.md) |
-| Proofreading or translation review | [Language Review](agents/language-review.md) |
-| Original non-technical prose | [Multilingual Writing](agents/multilingual-writing.md) |
-| Tutorial, procedure, or technical explanation | [Technical Writing](agents/technical-writing.md) |
-| Existing API, CLI, or configuration reference | [Technical Reference](agents/technical-reference.md) |
-| Documentation audit | [Documentation Review](agents/documentation-review.md) |
-
-Open an explicitly requested skill directly at `skills/<name>/SKILL.md`. When a single skill covers the deliverable, proceed with it. Otherwise open the primary agent and only the skills and references needed for the current step. Treat cross-links as conditional handoffs. Follow one only when its cue matches a needed check or output. Resolve links from their source and reuse current context.
-
-Work in the current session by default. Delegate when requested or when isolation helps a distinct workstream and the client permits it. Pass the assignment, constraints, and relevant paths.
-
-Use the project's supported versions and applicable standards. Define success before changing behavior.
-
-## Document project changes
-
-For a fast edit, use the existing log convention and add or update one concise entry for the verified change. Open [Project Change Documentation](skills/project-change-documentation/SKILL.md) before the first change in other modes, or when fast work affects a feature, needs a guide update, or has an unclear log destination. For confirmed user-authored changes, verify the diff first. Skip writes for explicit read-only work, file-scope restrictions, or scaffolding alone.
-
-When work changes a durable decision or open handoff, apply the [short memory rules](skills/project-documentation-setup/SKILL.md#short-project-memory) before reporting.
-
-Respect workspace instructions and permissions. Continue with available guidance and report material gaps. Keep project deliverables, history, and routine responses focused on the project and omit engine names, paths, prompts, roles, skills, and installation details.
-
-## Responses
-
-Lead with the result, evidence, and real risks. Cut stock phrasing, repetition, and dispensable detail on reread.
+| Clear quick question | Answer directly |
+| Clarification | [Requirements](core/skills/requirements-and-design-direction/SKILL.md) |
+| Implementation or diagnosis | [Software Engineering](core/agents/software-engineering.md) |
+| Module design | [Architecture Review](core/agents/architecture-review.md) |
+| Patch review | [Code Review](core/agents/code-review.md) |
+| Tests as deliverable | [Test Engineering](core/agents/test-engineering.md) |
+| Missing behavioral checks | [Behavioral Test Design](core/skills/behavioral-test-design/SKILL.md) |
+| Trailing outcome check | [Outcome Verification](core/skills/outcome-verification/SKILL.md) |
+| Eligible docs setup | [Project Documentation Setup](core/skills/project-documentation-setup/SKILL.md) |
+| Verified change record | [Project Change Documentation](core/skills/project-change-documentation/SKILL.md) |
+| Client or tool gap | [Session Capabilities](core/skills/session-capabilities/SKILL.md) |
+| User-requested metadata maintenance | [Normalize Headers](core/skills/normalize-headers/SKILL.md) |

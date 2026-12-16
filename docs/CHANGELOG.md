@@ -1,0 +1,39 @@
+# Changelog
+
+## Unreleased
+
+- Promote one Git specialist and workflow to the active indexes, with scoped staging, protected history, and post-operation checks. Keep repository documentation in English.
+
+- Add opt-in routing traces, deterministic trigger tie-breaking, and same-turn confirmation for destructive, irreversible, or external actions.
+
+- Add opt-in examples, cross-client smoke checks, and troubleshooting. Keep human materials outside default discovery and execution.
+
+- Move the installer implementation and auxiliary documentation out of the root. Preserve the public launchers and add isolated installer lifecycle checks on Windows, Linux, and macOS.
+
+- Route from compact metadata, add reviewable header maintenance, and defer automatic meta-orchestrator checks until completion.
+
+- Honor user workflow routing and check only critical gaps at completion or explicit handoff, with an opt-out for automatic checks.
+
+- Separate core fallback phases from user extensions and optional specialties. Apply core only to gaps in project and user coverage.
+
+- Load workflow instructions by task, support project overrides and confirmation-gated documentation setup, and add installer diagnostics, uninstall, and routing evaluations.
+- Add a Git Workflow agent for branch management, scoped commits, and authorized pushes.
+- Generate architecture and development guides on setup, and add operations and testing guides when applicable.
+- Generate and maintain business rules and integration, data model, and persistence references under `docs/`.
+- Generate `docs/DESIGN.md` as the project visual design reference and consult it during UI implementation and review.
+- Record the application's primary technologies and verified versions in `docs/TECH_STACK.md` on first setup.
+- Generate project documentation under root-level `docs/`, keep one page per feature in `docs/features/`, and migrate legacy documentation without losing existing content.
+- Require conditional cross-links when adding agents or skills, and connect existing handoffs across review, delivery, integration, and documentation.
+- Add multilingual writing, translation and localization, and language review routes with checks for spelling, source fidelity, and protected tokens.
+- Scale testing to the consequences of a regression. Require coverage for core paths and material failures, and use focused checks for routine changes.
+- Integrate the supplied architecture and deep code-quality skills. Expand existing agent and skill briefs with workflows, worked checks, evidence, and deliverable criteria.
+- Update existing agents to use relevant application skills. Add session capability checks and require review of affected routes when the library changes.
+- Add specialized frontend, backend, integration, reliability, delivery, product scope, and privacy workflows for application projects.
+- Ask focused questions for underspecified prompts before setup, planning, or execution of the affected work.
+- Add a UI/UX development agent with task-focused implementation, accessibility verification, usability review, and scoped design tool use.
+- Make task identification, planning, sequential execution, verification, and the change report explicit in the orchestrator.
+- Keep product and creative decisions with the user. Load requirements guidance only for unresolved decisions and defer affected implementation.
+- Make installation the default and add Windows and Unix launchers for manual or AI-assisted setup.
+- Split general engineering, research, and writing routes into specialties with verification steps and applicable industry references.
+- Keep the engine out of generated project documents and client instruction text. Share a neutral project documentation folder across clients and migrate existing indexes on use.
+- Document completed project changes in the relevant existing pages and record one concise entry per change set. Confirmed user edits follow the same workflow. See [Project Change Documentation](../core/skills/project-change-documentation/SKILL.md).

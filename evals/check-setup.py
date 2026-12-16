@@ -1,0 +1,99 @@
+"""Exercise the platform launcher against isolated client profiles."""
+
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify(base):
+    checkout = base / "checkout with spaces"
+    checkout.mkdir()
+    windows = os.name == "nt"
+    launcher = "setup.cmd" if windows else "setup.sh"
+    for name in (launcher, "tools/setup.ps1", "ORCHESTRATOR.md"):
+        target = checkout / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+
+    entry = base / "workflow entry.md"
+    profile_dirs = {name: base / name for name in ("Codex", "Claude", "Copilot", "Gemini")}
+    profiles = {
+        "Codex": profile_dirs["Codex"] / "AGENTS.override.md",
+        "Claude": profile_dirs["Claude"] / "CLAUDE.md",
+        "Copilot": profile_dirs["Copilot"] / "copilot-instructions.md",
+        "Gemini": profile_dirs["Gemini"] / ".gemini" / "GEMINI.md",
+    }
+    env = {
+        **os.environ,
+        "CODEX_HOME": str(profile_dirs["Codex"]),
+        "CLAUDE_CONFIG_DIR": str(profile_dirs["Claude"]),
+        "COPILOT_HOME": str(profile_dirs["Copilot"]),
+        "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
+    }
+
+    def run(*options, status=0):
+        script = str(checkout / launcher)
+        command = ["cmd.exe", "/d", "/c", "call", script] if windows else ["sh", script]
+        result = subprocess.run(
+            [*command, *options, "-WorkflowFile", str(entry)],
+            cwd=base,
+            env=env,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=30,
+        )
+        if result.returncode != status:
+            raise RuntimeError(f"{options}: exit {result.returncode}\n{result.stdout}\n{result.stderr}")
+        return result.stdout
+
+    original = {
+        name: b"\xef\xbb\xbf# User settings\r\nCustom rule.\r\n" if name == "Codex" else b"# User settings"
+        for name in profiles
+    }
+    for name, profile in profiles.items():
+        profile.parent.mkdir(parents=True, exist_ok=True)
+        profile.write_bytes(original[name])
+    claude = profiles["Claude"]
+    claude.write_bytes(
+        original["Claude"]
+        + f"\n\n<!-- PROJECT-WORKFLOW:BEGIN -->\n{entry}\n<!-- PROJECT-WORKFLOW:END -->\n".encode()
+    )
+
+    detected = run("-Mode", "Detect")
+    assert all(f"{name} |" in detected for name in profiles)
+    assert not entry.exists()
+    run("-Client", "Codex,Claude,Copilot,Gemini")
+    assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
+    installed = {name: path.read_bytes() for name, path in profiles.items()}
+    for content in installed.values():
+        assert content.count(b"# >>> AI-CORE START >>>") == 1
+        assert b"PROJECT-WORKFLOW:BEGIN" not in content
+    run("-Client", "Codex,Claude,Copilot,Gemini")
+    report = run("--doctor")
+    assert all(f"{name} block OK" in report for name in profiles), report
+    assert {name: path.read_bytes() for name, path in profiles.items()} == installed
+
+    gemini = profiles["Gemini"]
+    gemini.write_bytes(original["Gemini"])
+    report = run("--check", status=1)
+    assert "Doctor could not complete for Gemini" in report, report
+    assert gemini.read_bytes() == original["Gemini"]
+    gemini.write_bytes(installed["Gemini"])
+
+    run("--uninstall", "-Client", "Codex")
+    assert entry.is_file()
+    assert profiles["Codex"].read_bytes() == original["Codex"]
+    run("-Mode", "Remove")
+    assert not entry.exists()
+    assert {name: path.read_bytes() for name, path in profiles.items()} == original
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="ai-core setup ") as temporary:
+        verify(Path(temporary).resolve())
+    print("Platform launcher passed detection, migration, install, doctor, and uninstall.")
