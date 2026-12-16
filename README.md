@@ -1,56 +1,55 @@
 # AI-CORE
 
-AI-CORE shares task routing, specialist guidance, and repeatable procedures across Codex, Claude Code, GitHub Copilot, and Gemini CLI. Connect your client once and use it in the active project's workspace.
+AI-CORE gives Codex, Claude Code, GitHub Copilot, and Gemini CLI a shared workflow for working in your repositories. Connect a client once per machine, then use it from any workspace that can read the checkout. Project rules and your own agents and skills take precedence over the shared defaults.
 
-Run `./setup.cmd` on Windows or `sh ./setup.sh` on macOS and Linux. Use `--doctor` to check the connection or `--uninstall` to disconnect it. See [Setup](docs/SETUP.md) for requirements, profile locations, and migration from earlier installations.
+## Get started
 
-The root holds the client entry instructions and platform launchers. Setup and release notes live in [docs/](docs/INDEX.md). The shared installer and header reader live in [tools/](tools).
+From the AI-CORE checkout, run setup for your platform.
 
-## How it works
+| Platform | Install | Check the connection |
+| --- | --- | --- |
+| Windows 10 or 11 | `./setup.cmd` | `./setup.cmd --doctor` |
+| macOS or Linux | `sh ./setup.sh` | `sh ./setup.sh --doctor` |
 
-The [orchestrator](ORCHESTRATOR.md) routes from a lightweight index or short headers. It filters by intent and `covers`, then reads only the selected agent and required skills. Core fills uncovered phases after checking the relevant project rules and existing evidence.
+Open a new client session in the project you want to work on. Add `-Client Codex`, `-Client Claude`, `-Client Copilot`, or `-Client Gemini` to target one profile. See the [setup guide](docs/SETUP.md) for runtime requirements, profile locations, and uninstall commands.
 
-| Location | Role |
+## Try a workflow
+
+Copy the [report examples](examples/README.md) into a disposable project, create `report.md` with a heading and a paragraph, and ask:
+
+> Use report-editor to change the report title to Release notes.
+
+The specialist uses the project's title-editing skill. AI-CORE fills the missing verification using a focused check of the change. To try the same task through a user-owned pipeline, invoke `report-workflow` instead. The [smoke checklist](evals/SMOKE-TESTS.md) covers both paths across the four clients.
+
+For Git tasks, the [Git Specialist](agents/git-specialist.md) and its [workflow](skills/git-workflow/SKILL.md) cover scoped staging, commits, branch changes, and authorized pushes.
+
+## How routing works
+
+1. Read the active project's rules and relevant context. A local override can live at `.ai-core/override.md` or `.ai-core-override.md`. The nested path takes precedence when both exist.
+2. Select resources by intent and the phases they declare in `covers`. AI-CORE uses short headers or index entries for discovery and opens only the resources selected for the task.
+3. Fill gaps with core. If your implementation skill leaves verification open, AI-CORE uses the project's existing checks where they cover the change and calls a core skill only for the remaining gap.
+
+A user agent with `role: orchestrator` controls its own pipeline. The default `gap_filling: trailing` checks critical gaps after the workflow finishes. Set `gap_filling: none` to skip automatic checks. Either setting allows explicit calls to core.
+
+Standard mode is the default. Use fast for low-risk work or strict for additional review. Ask for a routing trace or use strict mode to see the selected sources, mode, and exact resource paths in three lines. Destructive, irreversible, and external actions require explicit authorization for that action and target in the current turn, including during pass-through. Creating a missing `docs/` directory requires confirmation.
+
+## Customize and maintain
+
+| Location | Use |
 | --- | --- |
-| Active project's agents/, skills/, and docs/features/ | Project-specific agents, procedures, business rules, and feature behavior |
-| AI-CORE's [agents/](agents/README.md) and [skills/](skills/README.md) | Your shared extensions across projects |
-| [core/](ORCHESTRATOR.md#task-routing) | Fallback for clarification, execution or design, review, and verification |
-| [library/](library/README.md) | Existing specialties available by explicit reference |
+| [agents/](agents/README.md) and [skills/](skills/README.md) | Add shared resources here. Use the same folders in a project for project-specific resources. |
+| [core/](ORCHESTRATOR.md#task-routing) | Find the base routes for clarification, implementation, review, and verification. |
+| [library/](library/README.md) | Select optional specialties by explicit reference. |
+| [examples/](examples/README.md) and [evals/](evals/README.md) | Try workflows and verify changes. Human guides and examples stay outside default routing. |
 
-For example, point the project override at your development skill and its feature reference. If that skill covers implementation but leaves verification open, the assistant keeps your procedure and uses core's [Behavioral Test Design](core/skills/behavioral-test-design/SKILL.md) for missing checks. It reuses project commands and tests when they already cover the behavior.
-
-Standard mode is the default. Fast mode covers clear, low-risk work. Strict mode adds applicable review for uncovered risks. Documentation setup applies to design, architecture, and new-feature work with missing initial documentation. The assistant asks before creating a missing docs/ directory.
-
-For routing diagnostics, request a trace or use strict mode. The reply ends with three lines showing the applied source, execution mode and workflow status, and exact resources opened after discovery. AI-CORE pauses before destructive, irreversible, or external actions unless the specific action was authorized in the current turn. This also applies during pass-through.
-
-## Maintain routing metadata
-
-Use the [routing header](agents/README.md#routing-header) to declare a name, one-line description, triggers, and covered phases, with an optional role. Use the [read-only header reader](tools/read-headers.py) or a short index for discovery. Ask AI-CORE to use [Normalize Headers](core/skills/normalize-headers/SKILL.md) for selected user files. It proposes a header-only diff, waits for approval, and verifies that the body is unchanged.
-
-## Local overrides
-
-Copy the [override template](templates/override.md) to `.ai-core/override.md` in the active project's root and replace the example rules. If the nested file is absent, use `.ai-core-override.md` at the root instead. Commit the file for team-wide conventions or keep it local for personal preferences.
-
-The effective order within AI-CORE is local override, project documentation and resources, shared user resources, then core. List agent or skill paths with a short activation cue in the override or the corresponding directory index. Use portable paths and keep each declared resource within its task scope. Session instructions, permissions, and direct user requirements govern the task.
-
-## Bring your own workflow
-
-Reference user settings, agents, or skills by path or activation cue in the project override or the corresponding index. Project settings and rules win over shared user resources, which win over core. Core fills only the missing parts of an individual workflow, using the project's existing commands and tests when they apply.
-
-Declare `role: orchestrator` or `orchestrator: true` on an agent that owns its own routing. AI-CORE passes control to that agent. `gap_filling: trailing` is the default and checks critical gaps only after the workflow finishes. `gap_filling: none` skips automatic checks. Either setting allows explicit calls to core. See the [agent contract](docs/AUTHORING.md#meta-orchestrators).
-
-## Examples and smoke tests
-
-Copy the [sample override, agents, and skill](examples/README.md) into a project to try them. Use the [cross-client smoke checklist](evals/SMOKE-TESTS.md) to verify routing in Codex, Claude Code, GitHub Copilot, and Gemini CLI. These resources are for explicit use.
+Start with the [local override template](templates/override.md) or follow the [authoring guide](docs/AUTHORING.md) to add your own agent or skill. [Normalize Headers](core/skills/normalize-headers/SKILL.md) can preview metadata changes for approval while preserving the original file body.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| The client misses AI-CORE or follows an old path | Run `./setup.cmd --doctor` or `sh ./setup.sh --doctor`. If the checkout moved or the profile block is outdated, rerun setup and open a fresh session. |
-| A new agent or skill is skipped | Check its path, one-line YAML fields, triggers, and covers. Test the candidate with `python tools/read-headers.py <path>` or add a short activation cue to the resource index. Discovery reads current headers on demand. |
-| A meta-orchestrator runs as a specialist | Check `role: orchestrator` in its YAML header. Put `gap_filling: trailing` or `gap_filling: none` immediately below the header. |
+| The client misses AI-CORE or follows an old path | Run the platform's doctor command. If the checkout moved or the managed block is stale, rerun setup and start a fresh session. |
+| A resource is skipped | Check its path, trigger, and `covers` field. Inspect the header with `python tools/read-headers.py <path>` or add an activation cue to the matching index. |
+| A meta-orchestrator runs as a specialist | Check `role: orchestrator` in the YAML header and put the `gap_filling` directive below the header. |
 
-## Maintain the workflow
-
-Use the [authoring guide](docs/AUTHORING.md) to edit agents, skills, or routes. Use the [routing cases](evals/README.md) to verify matching and neighboring prompts. For AI-CORE itself, start with the [project documentation](./docs/INDEX.md).
+See the [project documentation](docs/INDEX.md) for architecture and development commands, and the [changelog](docs/CHANGELOG.md) for repository changes.
