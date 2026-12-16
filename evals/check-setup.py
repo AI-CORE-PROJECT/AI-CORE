@@ -1,5 +1,6 @@
 """Exercise the platform launcher against isolated client profiles."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -14,18 +15,21 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "tools/setup.ps1", "tools/migrate-user-resources.ps1", "ORCHESTRATOR.md"):
+    for name in (launcher, "tools/setup.ps1", "tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "templates/permissions.json"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
 
     entry = base / "workflow entry.md"
-    profile_dirs = {name: base / name for name in ("Codex", "Claude", "Copilot", "Gemini")}
+    permissions = checkout / "permissions.json"
+    profile_dirs = {name: base / name for name in ("Codex", "Claude", "Copilot", "Gemini", "Kiro", "Vibe")}
     profiles = {
         "Codex": profile_dirs["Codex"] / "AGENTS.override.md",
         "Claude": profile_dirs["Claude"] / "CLAUDE.md",
         "Copilot": profile_dirs["Copilot"] / "copilot-instructions.md",
         "Gemini": profile_dirs["Gemini"] / ".gemini" / "GEMINI.md",
+        "Kiro": profile_dirs["Kiro"] / "steering" / "ai-core.md",
+        "Vibe": profile_dirs["Vibe"] / "AGENTS.md",
     }
     env = {
         **os.environ,
@@ -34,6 +38,8 @@ def verify(base):
         "CLAUDE_CONFIG_DIR": str(profile_dirs["Claude"]),
         "COPILOT_HOME": str(profile_dirs["Copilot"]),
         "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
+        "KIRO_HOME": str(profile_dirs["Kiro"]),
+        "VIBE_HOME": str(profile_dirs["Vibe"]),
     }
 
     def run(*options, status=0, source=checkout, response=""):
@@ -78,20 +84,31 @@ def verify(base):
     detected = run("-Mode", "Detect")
     assert all(f"{name} |" in detected for name in profiles)
     assert not entry.exists()
+    assert not permissions.exists()
     entry.write_text(
         f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
         encoding="utf-8",
     )
     run("-Client", "Codex,Claude,Copilot,Gemini")
+    assert permissions.read_bytes() == (checkout / "templates/permissions.json").read_bytes()
+    custom_rules = json.loads(permissions.read_bytes())
+    custom_rules["edit_workspace"] = False
+    custom_rules["git_push"] = {"https://github.com/example/project.git": {"main": False, "preview": True}}
+    customized = json.dumps(custom_rules, indent=2).encode("utf-8")
+    permissions.write_bytes(customized)
     assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
+    assert all(profiles[name].read_bytes() == original[name] for name in ("Kiro", "Vibe"))
+    run("-Client", "Kiro,Vibe")
+    assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}
     for content in installed.values():
         assert content.count(b"# >>> AI-CORE START >>>") == 1
         assert b"PROJECT-WORKFLOW:BEGIN" not in content
-    run("-Client", "Codex,Claude,Copilot,Gemini")
+    run("-Client", ",".join(profiles))
     report = run("--doctor")
     assert all(f"{name} block OK" in report for name in profiles), report
     assert {name: path.read_bytes() for name, path in profiles.items()} == installed
+    assert permissions.read_bytes() == customized
 
     gemini = profiles["Gemini"]
     gemini.write_bytes(original["Gemini"])
@@ -106,6 +123,10 @@ def verify(base):
         profile_dirs["Claude"] / "agents" / "engineering" / "scout.md": "agents/local/Claude/engineering/scout.md",
         profile_dirs["Copilot"] / "agents" / "scout.agent.md": "agents/local/Copilot/scout.agent.md",
         profile_dirs["Gemini"] / ".gemini" / "agents" / "scout.md": "agents/local/Gemini/scout.md",
+        profile_dirs["Kiro"] / "agents" / "scout.json": "agents/local/Kiro/scout.json",
+        profile_dirs["Kiro"] / "skills" / "audit" / "SKILL.md": "skills/local/Kiro/audit/SKILL.md",
+        profile_dirs["Vibe"] / "agents" / "scout.toml": "agents/local/Vibe/scout.toml",
+        profile_dirs["Vibe"] / "skills" / "audit" / "SKILL.md": "skills/local/Vibe/audit/SKILL.md",
         user_dir / ".agents" / "skills" / "audit" / "SKILL.md": "skills/local/Shared/audit/SKILL.md",
         user_dir / ".agents" / "skills" / "audit" / "template.txt": "skills/local/Shared/audit/template.txt",
     }
@@ -113,6 +134,9 @@ def verify(base):
         base / "project" / ".agents" / "skills" / "example" / "SKILL.md",
         profile_dirs["Codex"] / "skills" / ".system" / "built-in" / "SKILL.md",
         profile_dirs["Claude"] / "plugins" / "assets" / "skills" / "example" / "SKILL.md",
+        profile_dirs["Kiro"] / "steering" / "personal.md",
+        profile_dirs["Vibe"] / "agents" / "ask.toml",
+        profile_dirs["Vibe"] / "config.toml",
     )
     for path in (*resources, *untouched):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -145,6 +169,7 @@ def verify(base):
     run("-Mode", "Remove")
     assert not entry.exists()
     assert {name: path.read_bytes() for name, path in profiles.items()} == original
+    assert permissions.read_bytes() == customized
     assert (checkout / "skills/local/Shared/audit/SKILL.md").is_file()
 
 

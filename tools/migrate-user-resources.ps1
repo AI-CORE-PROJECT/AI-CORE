@@ -21,16 +21,22 @@ function Get-MigrationSkillFiles($item) {
     }
 }
 
-function Get-MigrationAgentFiles($directory) {
+function Get-MigrationAgentFiles($directory, $scope) {
+    $extensions = switch ($scope) {
+        'Kiro' { '.md'; '.json' }
+        'Vibe' { '.toml' }
+        default { '.md'; '.toml' }
+    }
     foreach ($item in (Get-ChildItem -LiteralPath $directory -Force)) {
         if ($item.Name.StartsWith('.')) { continue }
+        if ($scope -eq 'Vibe' -and $item.BaseName -in 'ask', 'accept-edits', 'smart-approve', 'auto-approve') { continue }
         if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
             Write-Warning "Skipped linked agent resource at $($item.FullName)."
         } elseif ($item.PSIsContainer) {
             if (-not (Test-Path -LiteralPath (Join-Path $item.FullName '.git'))) {
-                Get-MigrationAgentFiles $item.FullName
+                Get-MigrationAgentFiles $item.FullName $scope
             }
-        } elseif ($item.Extension -in '.md', '.toml' -and $item.Name -ne 'README.md') {
+        } elseif ($item.Extension -in $extensions -and $item.Name -ne 'README.md') {
             $item
         }
     }
@@ -42,7 +48,7 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath) {
             @{ Scope = $profile.Name; Kind = $kind; Path = (Join-Path $profile.Directory $kind) }
         }
     })
-    if (-not $Client -or @($Client | Where-Object { $_ -in 'Codex', 'Copilot', 'Gemini' }).Count) {
+    if (-not $Client -or @($Client | Where-Object { $_ -in 'Codex', 'Copilot', 'Gemini', 'Kiro', 'Vibe' }).Count) {
         $roots += @{ Scope = 'Shared'; Kind = 'skills'; Path = (Join-Path $HOME '.agents/skills') }
     }
 
@@ -61,7 +67,7 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath) {
         $target = Join-Path (Join-Path $checkoutPath "$($root.Kind)/local") $root.Scope
         $rootItem = Get-Item -LiteralPath $root.Path -Force
         if ($root.Kind -eq 'agents') {
-            $items = Get-MigrationAgentFiles $root.Path
+            $items = Get-MigrationAgentFiles $root.Path $root.Scope
         } elseif (Test-Path -LiteralPath (Join-Path $root.Path 'SKILL.md') -PathType Leaf) {
             $items = @($rootItem)
         } else {

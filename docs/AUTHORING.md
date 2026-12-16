@@ -27,3 +27,7 @@ State what the workflow owns, how it finishes, what evidence it returns, and whi
 ## Maintain existing roles
 
 Use UTF-8, lowercase hyphenated filenames, and case-exact relative links with forward slashes. Check related user, core, and optional library files before changing responsibilities. Keep shared guidance at its source. Use the [routing cases](../evals/README.md) to verify a matching and neighboring request. Core route edits go in the [orchestrator](../ORCHESTRATOR.md#task-routing).
+
+## Customizing routing
+
+Keep the documented directory layout, routing precedence, and compact metadata. Put personal resources in `agents/` and `skills/` and start project-specific changes with the [local override template](../templates/override.md). Extensive changes to paths, route mappings, or discovery rules can cause AI-CORE to miss resources, select the wrong ones, or read more files and consume more tokens. After a routing change, verify a matching request and a neighboring route using the [routing cases](../evals/README.md).

@@ -4,7 +4,7 @@ param(
     [ValidateSet('Detect', 'Install', 'Remove', 'Doctor', 'Uninstall')]
     [string]$Mode = 'Install',
 
-    [ValidatePattern('^(Codex|Claude|Copilot|Gemini)(\s*,\s*(Codex|Claude|Copilot|Gemini))*$')]
+    [ValidatePattern('^(Codex|Claude|Copilot|Gemini|Kiro|Vibe)(\s*,\s*(Codex|Claude|Copilot|Gemini|Kiro|Vibe))*$')]
     [string[]]$Client,
 
     [string]$WorkflowFile,
@@ -47,8 +47,9 @@ $markerPairs = @(
     @{ Start = '<!-- AI-CORE:BEGIN -->'; End = '<!-- AI-CORE:END -->' }
 )
 $workflowHeader = '# Project workflow entry point'
+$clientPattern = '(?:Codex|Claude|Copilot|Gemini|Kiro|Vibe)'
 $workflowPattern = '\A' + [regex]::Escape($workflowHeader) + '\r?\n(?<target>[^\r\n]+)' +
-    '(?:\r?\nConfigured clients: (?<clients>(?:Codex|Claude|Copilot|Gemini)(?:,(?:Codex|Claude|Copilot|Gemini))*))?(?:\r?\n)?\z'
+    "(?:\r?\nConfigured clients: (?<clients>$clientPattern(?:,$clientPattern)*))?(?:\r?\n)?\z"
 
 function Get-ProfilePath($override, $default) {
     if ($override) {
@@ -135,7 +136,7 @@ function Get-ManagedBlock($path, $original) {
         throw "Found ambiguous workflow markers in $path. Review the file before retrying."
     }
     if ($blocks.Count -eq 1) { return $blocks[0] }
-    if ($original.Text -cmatch '(?m)^Installed client profile: (?:Codex|Claude|Copilot|Gemini)\. Use session context') {
+    if ($original.Text -cmatch "(?m)^Installed client profile: $clientPattern\. Use session context") {
         throw "Found an AI-CORE instruction block without markers in $path."
     }
 }
@@ -213,6 +214,8 @@ $profiles = @(
     @{ Name = 'Claude'; Command = 'claude'; Directory = (Get-ProfilePath $env:CLAUDE_CONFIG_DIR (Join-Path $HOME '.claude')); File = 'CLAUDE.md' }
     @{ Name = 'Copilot'; Command = 'copilot'; Directory = (Get-ProfilePath $env:COPILOT_HOME (Join-Path $HOME '.copilot')); File = 'copilot-instructions.md' }
     @{ Name = 'Gemini'; Command = 'gemini'; Directory = (Join-Path $geminiHome '.gemini'); File = 'GEMINI.md' }
+    @{ Name = 'Kiro'; Command = @('kiro-cli', 'kiro'); Directory = (Get-ProfilePath $env:KIRO_HOME (Join-Path $HOME '.kiro')); File = 'steering/ai-core.md' }
+    @{ Name = 'Vibe'; Command = 'vibe'; Directory = (Get-ProfilePath $env:VIBE_HOME (Join-Path $HOME '.vibe')); File = 'AGENTS.md' }
 )
 
 if ($Mode -eq 'Install' -and ($orchestratorPath -match '[\r\n]' -or $WorkflowFile -match '[\r\n]' -or
@@ -344,6 +347,16 @@ if ($Mode -eq 'Uninstall' -and -not $failed.Count) {
 }
 
 if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
+    $permissionFile = Join-Path $checkoutPath 'permissions.json'
+    if (-not (Test-Path -LiteralPath $permissionFile)) {
+        $permissionTemplate = Join-Path $checkoutPath 'templates/permissions.json'
+        try {
+            [IO.File]::Copy($permissionTemplate, $permissionFile)
+            Write-Output "Created global permissions at $permissionFile"
+        } catch {
+            if (-not [IO.File]::Exists($permissionFile)) { throw }
+        }
+    }
     . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
     Invoke-UserResourceMigration $connectedProfiles $checkoutPath
 }
@@ -353,7 +366,7 @@ if ($failed.Count -gt 0) {
     exit 1
 }
 if ($Mode -in 'Install', 'Doctor' -and $selectedCount -eq 0) {
-    Write-Warning 'No matching client profiles. Use -Client Codex, Claude, Copilot, or Gemini to select a profile.'
+    Write-Warning "No matching client profiles. Use -Client to select from $($profiles.Name -join ', ')."
     exit 1
 }
 switch ($Mode) {

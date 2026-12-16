@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Move Git Workflow into `core/skills/` alongside the permissions skill used by Git Specialist.
+
+- Add a compact JSON permissions file with boolean settings for workspace edits, checks, Git operations, and dependency installs. Setup creates the file once and preserves user edits.
+
+- Connect Kiro and Vibe Code CLI through their user-level instructions and support confirmed migration of their personal agents and skills.
+
 - Route Git Specialist as a core agent from `core/agents/`.
 
 - Document supported clients and centralize personal resources in the root `agents/` and `skills/` directories. Offer migration from client user profiles into their Git-ignored `local/` folders after preview and confirmation.

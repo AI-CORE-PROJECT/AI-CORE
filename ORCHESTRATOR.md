@@ -15,7 +15,7 @@
 
 ## Safety gate
 
-Stop before destructive, irreversible, or external actions. Request explicit confirmation of the action and target unless the user authorized them this turn. Apply this gate even during pass-through. Examples include file or branch deletion, out-of-scope overwrites, secret, credential, or environment changes, and production deployment. Keep governing permissions and scope in force.
+Before a configured action, consult the checkout's `permissions.json` using [Permission Rules](core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply.
 
 ## User meta-orchestrators
 
@@ -25,7 +25,7 @@ Stop before destructive, irreversible, or external actions. Request explicit con
 
 ## Individual agents and skills
 
-- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work. Use the checkout's root [agents/](agents/README.md) and [skills/](skills/README.md) as the central user resource directories across projects. Include their `local/` subdirectories and migrated profile folders in user-tier discovery. For native TOML agents, discover by filename and bounded name and description fields, then interpret selected definitions under the active client's capabilities.
+- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work. Use the checkout's root [agents/](agents/README.md) and [skills/](skills/README.md) as the central user resource directories across projects. Include their `local/` subdirectories and migrated profile folders in user-tier discovery. For native TOML or JSON agents, discover by filename and bounded name and description fields, then interpret selected definitions under the active client's capabilities.
 
 ## Execution modes
 

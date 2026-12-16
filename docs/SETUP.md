@@ -31,7 +31,7 @@ From the repository root, run the command for your platform. The launchers locat
 
 On macOS or Linux, install PowerShell using the [instructions for your operating system](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell). Python 3.9 or later is used only by the optional header reader and repository checks. Use `python3` if your system has no `python` command. The Windows launcher requires Windows PowerShell 5.1, available on Windows 10 version 1607 and newer and on Windows 11. See the [PowerShell lifecycle reference](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
 
-The installer connects detected Codex, Claude Code, GitHub Copilot, and Gemini CLI profiles. Detection checks for a client command on `PATH` or an existing profile directory. Use `-Client Codex`, `-Client Claude`, `-Client Copilot`, or `-Client Gemini` to limit the operation. Open a new client session after installation.
+The installer connects detected Codex, Claude Code, GitHub Copilot, Gemini CLI, Kiro, and Vibe Code CLI profiles. Detection checks for a client command on `PATH` or an existing profile directory. Use `-Client` with the profile names below to limit the operation. Open a new client session after installation.
 
 The installer updates the block delimited by the exact lines below. Rerunning setup migrates legacy HTML comment markers and leaves a single managed block. Fix unmatched or duplicate markers before retrying.
 
@@ -46,9 +46,39 @@ Open an assistant with terminal access to the checkout or give it the repository
 
 > Install this repository for my current local AI client. Use the existing checkout at ~/.ai-core, or clone the supplied repository link there. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results. Show me the migration preview and let me make the decision before confirming any moves.
 
+## Global permissions
+
+Setup creates `~/.ai-core/permissions.json` from the [initial config](../templates/permissions.json) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
+
+For general actions, use `true` to allow in-scope work without another AI-CORE prompt and `false` to require current approval. Git push rules distinguish destinations that are explicitly blocked from destinations that need approval.
+
+| Setting | Default | Scope |
+| --- | --- | --- |
+| `edit_workspace` | `true` | Ordinary, reversible edits in the requested workspace. |
+| `run_local_checks` | `true` | Local tests, builds, linters, and similar checks. |
+| `git_commit` | `true` | Scoped local commits when the task calls for them. |
+| `git_fetch` | `false` | Plain fetches from a verified project remote. |
+| `install_project_dependencies` | `false` | Installs from the project's existing dependency declarations. |
+| `git_push` | `{}` | One explicit remote URL and destination branch per push approval. Empty means every push needs approval. |
+
+For example, to allow normal pushes to `preview` and block pushes to `main`, set `git_push` like this:
+
+```json
+{
+  "git_push": {
+    "https://github.com/example/project.git": {
+      "preview": true,
+      "main": false
+    }
+  }
+}
+```
+
+Replace the example URL and branch names with your own. Use the actual push URL when it differs from the fetch URL. Branches without an entry require approval. These settings guide AI-CORE's decisions. The client, sandbox, and remote branch protection still enforce their own permissions.
+
 ## Migrate personal agents and skills
 
-Use `~/.ai-core/agents/` and `~/.ai-core/skills/` as the central folders for personal resources you want to use across projects. Save new personal resources here in place of client-specific user directories. Migration is the recommended way to bring your existing personal resources into these folders. After connecting the selected profiles, setup looks in their user-level `agents/` and `skills/` directories. For Codex, Copilot, and Gemini, it also checks the shared `~/.agents/skills/` directory. Project, plugin, and managed system resource directories are outside this migration.
+Use `~/.ai-core/agents/` and `~/.ai-core/skills/` as the central folders for personal resources you want to use across projects. Save new personal resources here in place of client-specific user directories. Migration is the recommended way to bring your existing personal resources into these folders. After connecting the selected profiles, setup looks in their user-level `agents/` and `skills/` directories. For Codex, Copilot, Gemini, Kiro, and Vibe, it also checks the shared `~/.agents/skills/` directory. Project, plugin, and managed system resource directories are outside this migration. Vibe's built-in approval policy overrides stay in its profile.
 
 When setup finds eligible resources, it displays a warning with each source and destination. Type `MOVE` to confirm or press Enter to keep the resources where they are. Setup moves complete skill packages with their assets and preserves the original agent files. Native client discovery and references to the original paths may stop working after the move.
 
@@ -90,12 +120,18 @@ Use the same profile environment and `-WorkflowFile` value used at installation 
 
 For WSL or a remote workspace, clone AI-CORE into `~/.ai-core` in the environment where the client runs. Run setup in that environment.
 
-| Client | Default user instruction file | Profile environment |
-| --- | --- | --- |
-| Codex CLI and IDE | `~/.codex/AGENTS.md` or an existing nonempty `AGENTS.override.md` in the same profile | `CODEX_HOME` |
-| Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE_CONFIG_DIR` |
-| GitHub Copilot CLI and the Copilot harness in VS Code | `~/.copilot/copilot-instructions.md` | `COPILOT_HOME` for CLI |
-| Gemini CLI | `~/.gemini/GEMINI.md` | `GEMINI_CLI_HOME` sets the parent of `.gemini` |
+| Client | `-Client` value | Default user instruction file | Profile environment |
+| --- | --- | --- | --- |
+| Codex CLI and IDE | `Codex` | `~/.codex/AGENTS.md` or an existing nonempty `AGENTS.override.md` in the same profile | `CODEX_HOME` |
+| Claude Code | `Claude` | `~/.claude/CLAUDE.md` | `CLAUDE_CONFIG_DIR` |
+| GitHub Copilot CLI and the Copilot harness in VS Code | `Copilot` | `~/.copilot/copilot-instructions.md` | `COPILOT_HOME` for CLI |
+| Gemini CLI | `Gemini` | `~/.gemini/GEMINI.md` | `GEMINI_CLI_HOME` sets the parent of `.gemini` |
+| Kiro IDE and CLI | `Kiro` | `~/.kiro/steering/ai-core.md` | `KIRO_HOME` in supported versions |
+| Vibe Code CLI | `Vibe` | `~/.vibe/AGENTS.md` | `VIBE_HOME` |
+
+Kiro's default agent loads global steering. To use AI-CORE with a custom Kiro agent, include the AI-CORE steering file in that agent's resources. [Kiro steering](https://kiro.dev/docs/steering/)
+
+Vibe CLI may ask for permission to read the workflow outside the current project. Its user-level instructions point to the workflow entry file, which in turn points to the AI-CORE checkout. [Vibe instructions](https://docs.mistral.ai/vibe/code/cli/agents#agents-md-support) · [Vibe outside-directory permissions](https://docs.mistral.ai/vibe/code/safety-approvals-permissions)
 
 For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to [`~/.ai-core/ORCHESTRATOR.md`](../ORCHESTRATOR.md) on the second. In the client profile, instruct it to read the path from the entry file and reuse the workflow while it remains in context. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
 

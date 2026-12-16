@@ -2,13 +2,15 @@
   <img src="docs/assets/ai-core-logo.png" alt="AI-CORE logo" width="160">
   <h1>AI-CORE</h1>
   <p>
-    Shared agents, skills, and workflows for AI coding assistants.
+    One portable workflow hub for your AI assistants.
     <br>
     <a href="docs/INDEX.md"><strong>Explore the docs &raquo;</strong></a>
   </p>
 </div>
 
-AI-CORE gives your AI assistants one place on your computer to find personal agents and skills across projects. Use the root [`~/.ai-core/agents/`](agents/README.md) and [`~/.ai-core/skills/`](skills/README.md) as your central folders for resources you previously kept in each client's user profile. Save new personal agents and skills there going forward. Project-specific resources stay in their projects and take precedence over the shared defaults.
+AI-CORE brings your workflows, agents, and skills together so you can reuse the same setup across projects, machines, and supported AI assistants. It gives your project rules and your own resources priority, then draws on its built-in agents and skills to fill gaps in the workflow. For example, if your implementation skill leaves a change unverified, AI-CORE can apply a focused check before the task is complete.
+
+Use the root [`~/.ai-core/agents/`](agents/README.md) and [`~/.ai-core/skills/`](skills/README.md) as your central folders for personal resources you previously kept in each client's user profile. Project-specific resources stay in their projects.
 
 ## Supported AI clients
 
@@ -18,6 +20,8 @@ AI-CORE gives your AI assistants one place on your computer to find personal age
 | Anthropic | Claude Code | `-Client Claude` |
 | GitHub | GitHub Copilot CLI and the Copilot harness in VS Code | `-Client Copilot` |
 | Google | Gemini CLI | `-Client Gemini` |
+| AWS | Kiro IDE and CLI | `-Client Kiro` |
+| Mistral AI | Vibe Code CLI | `-Client Vibe` |
 | OpenAI | ChatGPT web and desktop | [Manual setup in a ChatGPT Project](docs/SETUP.md#chatgpt-web-or-desktop) |
 
 ## Get started
@@ -29,19 +33,58 @@ Clone the repository into `~/.ai-core` (`%USERPROFILE%\.ai-core` on Windows). Th
 | Windows 10 or 11 | `./setup.cmd` | `./setup.cmd --doctor` |
 | macOS or Linux | `sh ./setup.sh` | `sh ./setup.sh --doctor` |
 
-Open a new client session in the project you want to work on. Add `-Client Codex`, `-Client Claude`, `-Client Copilot`, or `-Client Gemini` to target one profile. See the [setup guide](docs/SETUP.md) for runtime requirements, profile locations, and uninstall commands.
+Open a new client session in the project you want to work on. Use the `-Client` option in the table to target a specific profile. See the [setup guide](docs/SETUP.md) for runtime requirements, profile locations, and uninstall commands.
 
 If you already have personal agents or skills, setup offers to [move them into AI-CORE](docs/SETUP.md#migrate-personal-agents-and-skills) after showing the paths and asking for confirmation.
 
+## How AI-CORE works
+
+```mermaid
+flowchart TD
+    subgraph Setup["1 · Set up once"]
+        direction LR
+        Clone["Clone into<br/>~/.ai-core"] --> Connect["Connect your<br/>AI client"]
+        Connect -. "Optional" .-> Migrate["Review and confirm<br/>personal resource migration"]
+    end
+
+    subgraph Route["2 · Start a task in any project"]
+        Request(["Ask your AI assistant"]) --> Context["Read the project rules<br/>and understand the request"]
+        Context --> Select["Pick matching resources<br/>Project first, then personal"]
+        Select --> Gap{"Any required<br/>steps missing?"}
+        Gap -->|Yes| Core["Use a built-in agent or skill<br/>for those steps"]
+    end
+
+    subgraph Finish["3 · Complete and verify"]
+        Work["Carry out the task"] --> Check["Run relevant checks and<br/>address remaining gaps within scope"]
+        Check --> Result(["Receive the result,<br/>what was verified, and any blockers"])
+    end
+
+    Connect --> Request
+    Migrate --> Request
+    Gap -->|No| Work
+    Core --> Work
+
+    classDef setup fill:#E0F2FE,stroke:#0369A1,color:#0C4A6E
+    classDef route fill:#EDE9FE,stroke:#6D28D9,color:#3B0764
+    classDef fallback fill:#FEF3C7,stroke:#B45309,color:#78350F
+    classDef finish fill:#DCFCE7,stroke:#15803D,color:#14532D
+    class Clone,Connect,Migrate setup
+    class Request,Context,Select route
+    class Gap,Core fallback
+    class Work,Check,Result finish
+```
+
 ## Try a workflow
 
-Copy the [report examples](examples/README.md) into a disposable project, create `report.md` with a heading and a paragraph, and ask:
+Open your AI assistant in the AI-CORE checkout and ask:
 
-> Use report-editor to change the report title to Release notes.
+> Check the Windows install and doctor commands in the README against `setup.cmd` and `tools/setup.ps1`. Tell me whether the launcher passes the documented options to the installer and what you verified. Keep this read-only.
 
-The specialist uses the project's title-editing skill. AI-CORE fills the missing verification using a focused check of the change. To try the same task through a user-owned pipeline, invoke `report-workflow` instead. The [smoke checklist](evals/SMOKE-TESTS.md) covers both paths across the four clients.
+You should get a short explanation of what `setup.cmd` runs and how the installer handles `--doctor`. The two scripts provide the evidence, so you can follow the check without running setup or changing a client profile.
 
-For Git tasks, the core [Git Specialist](core/agents/git-specialist.md) and its [workflow](skills/git-workflow/SKILL.md) cover scoped staging, commits, branch changes, and authorized pushes.
+To see how a project agent can hand off a missing verification step to AI-CORE, try the [report workflow](examples/README.md) with the [smoke checklist](evals/SMOKE-TESTS.md).
+
+For Git tasks, the core [Git Specialist](core/agents/git-specialist.md) and its [workflow](core/skills/git-workflow/SKILL.md) cover scoped staging, commits, branch changes, and authorized pushes.
 
 ## How routing works
 
@@ -51,18 +94,21 @@ For Git tasks, the core [Git Specialist](core/agents/git-specialist.md) and its 
 
 A user agent with `role: orchestrator` controls its own pipeline. The default `gap_filling: trailing` checks critical gaps after the workflow finishes. Set `gap_filling: none` to skip automatic checks. Either setting allows explicit calls to core.
 
-Standard mode is the default. Use fast for low-risk work or strict for additional review. Ask for a routing trace or use strict mode to see the selected sources, mode, and exact resource paths in three lines. Destructive, irreversible, and external actions require explicit authorization for that action and target in the current turn, including during pass-through. Creating a missing `docs/` directory requires confirmation.
+Standard mode is the default. Use fast for low-risk work or strict for additional review. Ask for a routing trace or use strict mode to see the selected sources, mode, and exact resource paths in three lines. Destructive, irreversible, and external actions require authorization, including during pass-through. You can [configure standing permission for specific Git push destinations](docs/SETUP.md#global-permissions). Creating a missing `docs/` directory requires confirmation.
 
 ## Customize and maintain
 
 | Location | Use |
 | --- | --- |
 | [agents/](agents/README.md) and [skills/](skills/README.md) | Keep personal agents and skills here for use across projects. Use each project's own directories for project-specific resources. |
+| [permissions.json](docs/SETUP.md#global-permissions) | Set when to ask before edits, checks, Git operations, and dependency installs. Configure pushes by exact remote URL and branch. |
 | [core/](ORCHESTRATOR.md#task-routing) | Find the base routes for clarification, implementation, review, and verification. |
 | [library/](library/README.md) | Select optional specialties by explicit reference. |
 | [examples/](examples/README.md) and [evals/](evals/README.md) | Try workflows and verify changes. Human guides and examples stay outside default routing. |
 
 Start with the [local override template](templates/override.md) or follow the [authoring guide](docs/AUTHORING.md) to add your own agent or skill. [Normalize Headers](core/skills/normalize-headers/SKILL.md) can preview metadata changes for approval while preserving the original file body.
+
+For reliable routing and predictable token use, follow the default layout and add customizations through the personal resource folders and project overrides. If you change several paths, routing rules, or discovery settings, AI-CORE cannot guarantee that routing will work as documented or that token usage will stay low. See [customizing routing](docs/AUTHORING.md#customizing-routing).
 
 ## Troubleshooting
 

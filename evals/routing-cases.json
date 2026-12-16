@@ -300,12 +300,13 @@
     "agent": "core/agents/git-specialist.md",
     "mode": "standard",
     "skills": [
-      "skills/git-workflow/SKILL.md"
+      "core/skills/git-workflow/SKILL.md",
+      "core/skills/permission-rules/SKILL.md"
     ],
     "docs": "skip",
     "excluded": [
       "core/agents/code-review.md"
     ],
-    "routing_note": "Inspect status, branches and commits. Leave unrelated staging intact and pause before committing if it cannot be isolated."
+    "routing_note": "Inspect status, branches and commits. Check global permissions before mutation. Leave unrelated staging intact and pause before committing if it cannot be isolated."
   }
 ]
