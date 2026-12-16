@@ -37,41 +37,18 @@ Open a new client session in the project you want to work on. Use the `-Client` 
 
 If you already have personal agents or skills, setup offers to [move them into AI-CORE](docs/SETUP.md#migrate-personal-agents-and-skills) after showing the paths and asking for confirmation.
 
+You can run setup yourself or [ask an AI assistant to guide the installation](docs/SETUP.md#ask-an-ai-to-install-it). Both paths let you review the proposed moves before approving them.
+
 ## How AI-CORE works
 
 ```mermaid
-flowchart TD
-    subgraph Setup["1 · Set up once"]
-        direction LR
-        Clone["Clone into<br/>~/.ai-core"] --> Connect["Connect your<br/>AI client"]
-        Connect -. "Optional" .-> Migrate["Review and confirm<br/>personal resource migration"]
-    end
+flowchart LR
+    Setup["Connect your<br/>AI client once"] --> Task(["Ask for a task"])
+    Task --> Workflow["Use your agents and skills<br/>AI-CORE fills any gaps"]
+    Workflow --> Result(["Get the result<br/>and what was checked"])
 
-    subgraph Route["2 · Start a task in any project"]
-        Request(["Ask your AI assistant"]) --> Context["Read the project rules<br/>and understand the request"]
-        Context --> Select["Pick matching resources<br/>Project first, then personal"]
-        Select --> Gap{"Any required<br/>steps missing?"}
-        Gap -->|Yes| Core["Use a built-in agent or skill<br/>for those steps"]
-    end
-
-    subgraph Finish["3 · Complete and verify"]
-        Work["Carry out the task"] --> Check["Run relevant checks and<br/>address remaining gaps within scope"]
-        Check --> Result(["Receive the result,<br/>what was verified, and any blockers"])
-    end
-
-    Connect --> Request
-    Migrate --> Request
-    Gap -->|No| Work
-    Core --> Work
-
-    classDef setup fill:#E0F2FE,stroke:#0369A1,color:#0C4A6E
-    classDef route fill:#EDE9FE,stroke:#6D28D9,color:#3B0764
-    classDef fallback fill:#FEF3C7,stroke:#B45309,color:#78350F
-    classDef finish fill:#DCFCE7,stroke:#15803D,color:#14532D
-    class Clone,Connect,Migrate setup
-    class Request,Context,Select route
-    class Gap,Core fallback
-    class Work,Check,Result finish
+    classDef core fill:#EDE9FE,stroke:#6D28D9,color:#3B0764
+    class Workflow core
 ```
 
 ## Try a workflow
