@@ -1,6 +1,14 @@
-# AI-CORE
+<div align="center">
+  <img src="docs/assets/ai-core-logo.png" alt="AI-CORE logo" width="160">
+  <h1>AI-CORE</h1>
+  <p>
+    Shared agents, skills, and workflows for AI coding assistants.
+    <br>
+    <a href="docs/INDEX.md"><strong>Explore the docs &raquo;</strong></a>
+  </p>
+</div>
 
-AI-CORE gives Codex, Claude Code, GitHub Copilot, and Gemini CLI a shared workflow for working in your repositories. Connect a client once per machine, then use it from any workspace that can read the checkout. Project rules and your own agents and skills take precedence over the shared defaults.
+AI-CORE works with Codex, Claude Code, GitHub Copilot, and Gemini CLI. Connect a client once per machine, then use it from any workspace that can read the checkout. Project rules and your own agents and skills take precedence over the shared defaults.
 
 ## Get started
 
