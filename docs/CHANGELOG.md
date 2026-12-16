@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require the AI-CORE checkout at `~/.ai-core` for all local setup modes. Rerun setup from that location to migrate an existing workflow entry.
+
 - Promote one Git specialist and workflow to the active indexes, with scoped staging, protected history, and post-operation checks. Keep repository documentation in English.
 
 - Add opt-in routing traces, deterministic trigger tie-breaking, and same-turn confirmation for destructive, irreversible, or external actions.

@@ -4,7 +4,7 @@ Run `python evals/check.py` from the repository root with Python 3.9 or later. T
 
 ## Check platform compatibility
 
-From the repository root, run `python evals/check-setup.py` (or `python3`). On Windows it invokes `setup.cmd` with Windows PowerShell 5.1. On macOS and Linux it invokes `sh setup.sh` with PowerShell 7. It tests a checkout path containing spaces, launch from another working directory, detection, legacy migration, repeated installation, read-only diagnosis, and removal against temporary profiles.
+From the repository root, run `python evals/check-setup.py` (or `python3`). On Windows it invokes `setup.cmd` with Windows PowerShell 5.1. On macOS and Linux it invokes `sh setup.sh` with PowerShell 7. It checks the required `~/.ai-core` location in a temporary home containing spaces, rejection of misplaced checkouts, launch from another working directory, detection, legacy migration, repeated installation, read-only diagnosis, and removal against temporary profiles.
 
 [Compatibility CI](../.github/workflows/compatibility.yml) runs both checks on Windows Server 2022, Ubuntu 24.04, and macOS 15 on Apple silicon and Intel. The Windows runner covers the shared PowerShell 5.1 runtime. To verify Windows 10 or 11 specifically, run the same check on that edition.
 

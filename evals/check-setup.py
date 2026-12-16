@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify(base):
-    checkout = base / "checkout with spaces"
-    checkout.mkdir()
     windows = os.name == "nt"
+    user_dir = base / "user with spaces"
+    checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
     for name in (launcher, "tools/setup.ps1", "ORCHESTRATOR.md"):
         target = checkout / name
@@ -29,14 +29,15 @@ def verify(base):
     }
     env = {
         **os.environ,
+        ("USERPROFILE" if windows else "HOME"): str(user_dir),
         "CODEX_HOME": str(profile_dirs["Codex"]),
         "CLAUDE_CONFIG_DIR": str(profile_dirs["Claude"]),
         "COPILOT_HOME": str(profile_dirs["Copilot"]),
         "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
     }
 
-    def run(*options, status=0):
-        script = str(checkout / launcher)
+    def run(*options, status=0, source=checkout):
+        script = str(source / launcher)
         command = ["cmd.exe", "/d", "/c", "call", script] if windows else ["sh", script]
         result = subprocess.run(
             [*command, *options, "-WorkflowFile", str(entry)],
@@ -49,7 +50,7 @@ def verify(base):
         )
         if result.returncode != status:
             raise RuntimeError(f"{options}: exit {result.returncode}\n{result.stdout}\n{result.stderr}")
-        return result.stdout
+        return result.stdout if status == 0 else result.stdout + result.stderr
 
     original = {
         name: b"\xef\xbb\xbf# User settings\r\nCustom rule.\r\n" if name == "Codex" else b"# User settings"
@@ -64,9 +65,22 @@ def verify(base):
         + f"\n\n<!-- PROJECT-WORKFLOW:BEGIN -->\n{entry}\n<!-- PROJECT-WORKFLOW:END -->\n".encode()
     )
 
+    before_install = {name: path.read_bytes() for name, path in profiles.items()}
+    for wrong_checkout in (base / ".ai-core", user_dir / "ai-core"):
+        shutil.copytree(checkout, wrong_checkout)
+        for options in (("-Client", "Codex"), ("-Mode", "Detect"), ("--doctor",), ("--uninstall",)):
+            report = run(*options, status=1, source=wrong_checkout)
+            assert f"AI-CORE must be cloned at {checkout}" in report, report
+        assert not entry.exists()
+        assert {name: path.read_bytes() for name, path in profiles.items()} == before_install
+
     detected = run("-Mode", "Detect")
     assert all(f"{name} |" in detected for name in profiles)
     assert not entry.exists()
+    entry.write_text(
+        f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
+        encoding="utf-8",
+    )
     run("-Client", "Codex,Claude,Copilot,Gemini")
     assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
     installed = {name: path.read_bytes() for name, path in profiles.items()}

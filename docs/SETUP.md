@@ -1,5 +1,25 @@
 # Set Up AI-CORE
 
+## Clone the repository
+
+AI-CORE configures how your local AI clients load their shared workflow. Clone it directly into your user home directory with the exact folder name `.ai-core`. Setup, detection, doctor, and uninstall all require this checkout location.
+
+On Windows (PowerShell):
+
+```powershell
+git clone https://github.com/albertcastineira/ai-core.git "$env:USERPROFILE\.ai-core"
+Set-Location -LiteralPath "$env:USERPROFILE\.ai-core"
+```
+
+On macOS or Linux:
+
+```sh
+git clone https://github.com/albertcastineira/ai-core.git "$HOME/.ai-core"
+cd "$HOME/.ai-core"
+```
+
+If you already have a checkout elsewhere, move it to the required location if that destination is free. Run setup from there to update the workflow entry, then start a fresh client session.
+
 ## Run it yourself
 
 From the repository root, run the command for your platform. The launchers locate the installer by their own path, so you can also call them from another directory using the full launcher path.
@@ -24,7 +44,7 @@ The installer updates the block delimited by the exact lines below. Rerunning se
 
 Open an assistant with terminal access to the checkout or give it the repository link, then send this request.
 
-> Install this repository for my current local AI client. If I supplied a repository link, clone it first. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results.
+> Install this repository for my current local AI client. Use the existing checkout at ~/.ai-core, or clone the supplied repository link there. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results.
 
 ## Verify the connection
 
@@ -46,7 +66,7 @@ For user resources with missing or incomplete headers, ask AI-CORE to run [Norma
 
 ## Remove the connection
 
-Run `./setup.cmd --uninstall` on Windows or `sh ./setup.sh --uninstall` on macOS or Linux. The command removes managed blocks that reference the selected workflow file, including supported legacy blocks. It preserves surrounding user instructions and retains the shared entry while any supported profile in the current environment still references it. When no such reference remains, it removes an entry pointing to this checkout. Other entry-file content is preserved. Run uninstall from the checkout pointed to by the entry file.
+Run `./setup.cmd --uninstall` on Windows or `sh ./setup.sh --uninstall` on macOS or Linux from the required checkout. The command removes managed blocks that reference the selected workflow file, including supported legacy blocks. It preserves surrounding user instructions and retains the shared entry while any supported profile in the current environment still references it. When no such reference remains, it removes an entry pointing to this checkout. Other entry-file content is preserved. If the entry still points to an old checkout, run setup from `~/.ai-core` to update the entry before uninstalling.
 
 Use the same profile environment and `-WorkflowFile` value used at installation if you customized them. A custom profile in another environment must be handled from that environment.
 
@@ -60,7 +80,7 @@ Use the same profile environment and `-WorkflowFile` value used at installation 
 | Remove the connection | `--uninstall`, `-Mode Uninstall`, or `-Mode Remove` |
 | Select an alternate entry file | `-WorkflowFile` followed by its path |
 
-Rerun setup after moving the checkout. For WSL or a remote workspace, run the installer where the client can read the checkout.
+For WSL or a remote workspace, clone AI-CORE into `~/.ai-core` in the environment where the client runs. Run setup in that environment.
 
 | Client | Default user instruction file | Profile environment |
 | --- | --- | --- |
@@ -69,7 +89,7 @@ Rerun setup after moving the checkout. For WSL or a remote workspace, run the in
 | GitHub Copilot CLI and the Copilot harness in VS Code | `~/.copilot/copilot-instructions.md` | `COPILOT_HOME` for CLI |
 | Gemini CLI | `~/.gemini/GEMINI.md` | `GEMINI_CLI_HOME` sets the parent of `.gemini` |
 
-For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to the checkout's [ORCHESTRATOR.md](../ORCHESTRATOR.md) on the second. In the client profile, instruct it to read the path from the entry file and reuse the workflow while it remains in context. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
+For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to [`~/.ai-core/ORCHESTRATOR.md`](../ORCHESTRATOR.md) on the second. In the client profile, instruct it to read the path from the entry file and reuse the workflow while it remains in context. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
 
 ## ChatGPT web or desktop
 

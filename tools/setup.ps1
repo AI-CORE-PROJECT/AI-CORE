@@ -32,6 +32,11 @@ $pathComparison = if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
 } else {
     [StringComparison]::Ordinal
 }
+$checkoutPath = Split-Path -LiteralPath $orchestratorPath
+$requiredCheckoutPath = [IO.Path]::GetFullPath((Join-Path $HOME '.ai-core'))
+if (-not [string]::Equals($checkoutPath, $requiredCheckoutPath, $pathComparison)) {
+    throw "AI-CORE must be cloned at $requiredCheckoutPath. This checkout is at $checkoutPath. Run setup from the required checkout."
+}
 $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
 $begin = '# >>> AI-CORE START >>>'
 $end = '# <<< AI-CORE END <<<'
@@ -234,7 +239,7 @@ if ($Mode -eq 'Doctor') {
 } elseif ($Mode -eq 'Uninstall') {
     $workflow = Get-InstructionFile $WorkflowFile
     if ($workflow.Text -cmatch $workflowPattern -and -not (Test-WorkflowFile $workflow)) {
-        throw "The workflow entry points to a different checkout. Run uninstall from that checkout."
+        throw "The workflow entry points to a different checkout. Run setup from $requiredCheckoutPath to update the entry before uninstalling."
     }
     $configuredClients = @(Get-WorkflowClients $workflow)
 }

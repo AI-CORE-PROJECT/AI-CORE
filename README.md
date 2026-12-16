@@ -12,7 +12,7 @@ AI-CORE works with Codex, Claude Code, GitHub Copilot, and Gemini CLI. Connect a
 
 ## Get started
 
-From the AI-CORE checkout, run setup for your platform.
+Clone the repository into `~/.ai-core` (`%USERPROFILE%\.ai-core` on Windows). This location and directory name are required. Follow the [clone commands](docs/SETUP.md#clone-the-repository), then run setup from that checkout.
 
 | Platform | Install | Check the connection |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Start with the [local override template](templates/override.md) or follow the [a
 
 | Symptom | Check |
 | --- | --- |
-| The client misses AI-CORE or follows an old path | Run the platform's doctor command. If the checkout moved or the managed block is stale, rerun setup and start a fresh session. |
+| The client misses AI-CORE or follows an old path | Ensure the checkout is at `~/.ai-core`, run doctor, then rerun setup if needed and start a fresh session. |
 | A resource is skipped | Check its path, trigger, and `covers` field. Inspect the header with `python tools/read-headers.py <path>` or add an activation cue to the matching index. |
 | A meta-orchestrator runs as a specialist | Check `role: orchestrator` in the YAML header and put the `gap_filling` directive below the header. |
 
