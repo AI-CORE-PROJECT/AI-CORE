@@ -44,7 +44,12 @@ The installer updates the block delimited by the exact lines below. Rerunning se
 
 Open an assistant with terminal access to the checkout or give it the repository link, then send this request.
 
-> Install this repository for my current local AI client. Use the existing checkout at ~/.ai-core, or clone the supplied repository link there. Read docs/SETUP.md, use the launcher for my operating system with the matching -Client option, and report the installation and doctor results. Show me the migration preview and let me make the decision before confirming any moves.
+> Set up AI-CORE for my current local client. Use the checkout at ~/.ai-core or clone the repository there. Follow the AI-assisted setup steps in docs/SETUP.md, show me what would move, and ask before migrating anything.
+
+1. Run the platform launcher with `-Mode Inventory` and the selected `-Client` option. Show the user the candidate sources and destinations, skipped items, and the risk that a client may stop finding resources at their old paths. Keep the migration plan fingerprint from the output.
+2. Connect the client with `-Client <name> -SkipMigration`. This installs the connection without requiring interactive terminal input.
+3. If the user explicitly approves the preview, run the launcher with `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. Use the same client selection throughout. If the plan changed, show the new inventory and obtain fresh approval. If the user declines, keep the resources where they are.
+4. Run `--doctor -Client <name>` and report the outcome.
 
 ## Global permissions
 
@@ -82,7 +87,9 @@ Use `~/.ai-core/agents/` and `~/.ai-core/skills/` as the central folders for per
 
 When setup finds eligible resources, it displays a warning with each source and destination. Type `MOVE` to confirm or press Enter to keep the resources where they are. Setup moves complete skill packages with their assets and preserves the original agent files. Native client discovery and references to the original paths may stop working after the move.
 
-AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories. Setup skips linked resources and existing destinations. If a move fails, setup reports the source and you can rerun it after resolving the error. To restore a resource, move it back to the original path shown in the preview. Uninstall leaves migrated resources in place.
+Use `-Mode Inventory` before installation to see the absolute roots checked, eligible agents and skills, proposed destinations, and skipped items. The preview flags identical file contents and candidates with the same filename or directory name. Setup keeps separately named client locations so a duplicate can be reviewed or restored without deleting another copy. Without `-Client`, inventory and migration also recognize conventional personal locations for Cursor, Windsurf, OpenCode, Cline, Roo Code, and OpenClaw. These additional locations support resource import. Automatic client profile setup is limited to the clients in the compatibility table. Use `XDG_CONFIG_HOME` to locate the OpenCode user configuration when it differs from `~/.config`. Packages containing executable files, scripts, or common credential filenames are flagged for manual review.
+
+AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories and the backup folder. Setup skips linked resources and existing destinations. Before moving a resource, setup preserves a copy and checks its file hashes in `~/.ai-core/migration-backups/`. Use the source and backup paths in that run's `restore.json` to recover an original. Uninstall leaves migrated resources and backups in place.
 
 ## Verify the connection
 
@@ -113,6 +120,10 @@ Use the same profile environment and `-WorkflowFile` value used at installation 
 | What you want to do | Option |
 | --- | --- |
 | Preview client detection | `-Mode Detect` |
+| List personal resource locations and migration candidates without writing files | `-Mode Inventory` |
+| Connect the client without offering migration | `-SkipMigration` |
+| Run migration separately and confirm in the terminal | `-Mode Migrate` |
+| Run a previously reviewed migration after explicit approval | `-Mode Migrate -MigrationApproval <fingerprint>` |
 | Select one or more profiles | `-Client Codex` or `-Client Codex,Claude` |
 | Check without modifying files | `--doctor`, `--check`, or `-Mode Doctor` |
 | Remove the connection | `--uninstall`, `-Mode Uninstall`, or `-Mode Remove` |

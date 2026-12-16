@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Support AI-assisted setup with a non-interactive connection and separately approved migration tied to the reviewed inventory.
+
+- Add a read-only inventory of personal agent and skill locations and verify backups before moving resources.
+
 - Move Git Workflow into `core/skills/` alongside the permissions skill used by Git Specialist.
 
 - Add a compact JSON permissions file with boolean settings for workspace edits, checks, Git operations, and dependency installs. Setup creates the file once and preserves user edits.

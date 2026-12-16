@@ -1,13 +1,18 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Detect', 'Install', 'Remove', 'Doctor', 'Uninstall')]
+    [ValidateSet('Detect', 'Inventory', 'Install', 'Migrate', 'Remove', 'Doctor', 'Uninstall')]
     [string]$Mode = 'Install',
 
     [ValidatePattern('^(Codex|Claude|Copilot|Gemini|Kiro|Vibe)(\s*,\s*(Codex|Claude|Copilot|Gemini|Kiro|Vibe))*$')]
     [string[]]$Client,
 
     [string]$WorkflowFile,
+
+    [switch]$SkipMigration,
+
+    [ValidatePattern('^[0-9a-fA-F]{64}$')]
+    [string]$MigrationApproval,
 
     [Alias('-doctor')]
     [switch]$Doctor,
@@ -23,6 +28,8 @@ $ErrorActionPreference = 'Stop'
 if (($Doctor -or $Check) -and $Uninstall) { throw 'Choose doctor or uninstall.' }
 if ($Doctor -or $Check) { $Mode = 'Doctor' }
 if ($Uninstall -or $Mode -eq 'Remove') { $Mode = 'Uninstall' }
+if ($SkipMigration -and $Mode -ne 'Install') { throw 'Use -SkipMigration only during installation.' }
+if ($MigrationApproval -and $Mode -ne 'Migrate') { throw 'Use -MigrationApproval only with -Mode Migrate.' }
 if ($Client) {
     $Client = $Client -split '\s*,\s*'
 }
@@ -218,6 +225,14 @@ $profiles = @(
     @{ Name = 'Vibe'; Command = 'vibe'; Directory = (Get-ProfilePath $env:VIBE_HOME (Join-Path $HOME '.vibe')); File = 'AGENTS.md' }
 )
 
+if ($Mode -in 'Inventory', 'Migrate') {
+    . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
+    $failed = @()
+    Invoke-UserResourceMigration @($profiles | Where-Object { -not $Client -or $_.Name -in $Client }) $checkoutPath -Inventory:($Mode -eq 'Inventory') -Approval $MigrationApproval
+    if ($failed.Count) { exit 1 }
+    exit 0
+}
+
 if ($Mode -eq 'Install' -and ($orchestratorPath -match '[\r\n]' -or $WorkflowFile -match '[\r\n]' -or
     -not (Test-Path -LiteralPath $orchestratorPath -PathType Leaf))) {
     throw 'Keep the installer under tools/ and ORCHESTRATOR.md at the checkout root. Use single-line paths.'
@@ -357,8 +372,10 @@ if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
             if (-not [IO.File]::Exists($permissionFile)) { throw }
         }
     }
-    . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
-    Invoke-UserResourceMigration $connectedProfiles $checkoutPath
+    if (-not $SkipMigration) {
+        . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
+        Invoke-UserResourceMigration $connectedProfiles $checkoutPath
+    }
 }
 
 if ($failed.Count -gt 0) {

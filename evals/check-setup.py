@@ -40,6 +40,7 @@ def verify(base):
         "GEMINI_CLI_HOME": str(profile_dirs["Gemini"]),
         "KIRO_HOME": str(profile_dirs["Kiro"]),
         "VIBE_HOME": str(profile_dirs["Vibe"]),
+        "XDG_CONFIG_HOME": str(user_dir / ".config"),
     }
 
     def run(*options, status=0, source=checkout, response=""):
@@ -127,6 +128,7 @@ def verify(base):
         profile_dirs["Kiro"] / "skills" / "audit" / "SKILL.md": "skills/local/Kiro/audit/SKILL.md",
         profile_dirs["Vibe"] / "agents" / "scout.toml": "agents/local/Vibe/scout.toml",
         profile_dirs["Vibe"] / "skills" / "audit" / "SKILL.md": "skills/local/Vibe/audit/SKILL.md",
+        user_dir / ".config" / "opencode" / "skills" / "audit" / "SKILL.md": "skills/local/OpenCode/audit/SKILL.md",
         user_dir / ".agents" / "skills" / "audit" / "SKILL.md": "skills/local/Shared/audit/SKILL.md",
         user_dir / ".agents" / "skills" / "audit" / "template.txt": "skills/local/Shared/audit/template.txt",
     }
@@ -137,10 +139,20 @@ def verify(base):
         profile_dirs["Kiro"] / "steering" / "personal.md",
         profile_dirs["Vibe"] / "agents" / "ask.toml",
         profile_dirs["Vibe"] / "config.toml",
+        profile_dirs["Claude"] / "skills" / "scripted" / "SKILL.md",
+        profile_dirs["Claude"] / "skills" / "scripted" / "scripts" / "task.py",
     )
     for path in (*resources, *untouched):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(path.name, encoding="utf-8")
+    inventory = run("-Mode", "Inventory")
+    assert "Eligible | Codex | agents" in inventory
+    assert "Eligible | Shared | skills" in inventory
+    assert "Eligible | OpenCode | skills | Duplicate content" in inventory
+    assert "Name conflict" in inventory
+    assert "[REVIEW_REQUIRED]" in inventory
+    assert str(user_dir / ".config" / "opencode" / "skills") in inventory
+    assert not (checkout / "migration-backups").exists()
     report = run(response="no\n")
     assert "WARNING - MOVE PERSONAL AGENTS AND SKILLS INTO AI-CORE" in report
     assert str(checkout / "agents/local") in report
@@ -152,7 +164,22 @@ def verify(base):
     conflict = checkout / "agents/local/Codex/scout.toml"
     conflict.parent.mkdir(parents=True)
     conflict.write_text("existing", encoding="utf-8")
-    run(response="MOVE\n")
+    report = run("-Client", "Codex", "-SkipMigration", response="MOVE\n")
+    assert "WARNING - MOVE PERSONAL" not in report
+    assert all(path.is_file() for path in resources)
+    inventory = run("-Mode", "Inventory")
+    fingerprint = next(line.split()[-1] for line in inventory.splitlines() if line.startswith("Migration plan:"))
+    changed = profile_dirs["Vibe"] / "agents" / "scout.toml"
+    changed.write_text("changed", encoding="utf-8")
+    report = run("-Mode", "Migrate", "-MigrationApproval", fingerprint, status=1)
+    assert "Migration plan changed" in report
+    assert not (checkout / "migration-backups").exists()
+    assert all(path.is_file() for path in resources)
+    changed.write_text(changed.name, encoding="utf-8")
+    run("-Mode", "Migrate", "-MigrationApproval", fingerprint)
+    backup_runs = list((checkout / "migration-backups").iterdir())
+    assert len(backup_runs) == 1
+    assert (backup_runs[0] / "restore.json").is_file()
     assert conflict.read_text(encoding="utf-8") == "existing"
     for path, relative in resources.items():
         if checkout / relative == conflict:
@@ -160,8 +187,15 @@ def verify(base):
         else:
             assert not path.exists()
             assert (checkout / relative).read_text(encoding="utf-8") == path.name
+            assert (backup_runs[0] / relative).read_text(encoding="utf-8") == path.name
     assert all(path.is_file() for path in untouched)
     assert "WARNING - MOVE PERSONAL" not in run(response="MOVE\n")
+
+    manual = profile_dirs["Codex"] / "agents" / "manual.toml"
+    manual.write_text("manual", encoding="utf-8")
+    run("-Mode", "Migrate", "-Client", "Codex", response="MOVE\n")
+    assert not manual.exists()
+    assert (checkout / "agents/local/Codex/manual.toml").read_text(encoding="utf-8") == "manual"
 
     run("--uninstall", "-Client", "Codex")
     assert entry.is_file()
