@@ -35,7 +35,8 @@ $pathComparison = if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
 $checkoutPath = Split-Path -LiteralPath $orchestratorPath
 $requiredCheckoutPath = [IO.Path]::GetFullPath((Join-Path $HOME '.ai-core'))
 if (-not [string]::Equals($checkoutPath, $requiredCheckoutPath, $pathComparison)) {
-    throw "AI-CORE must be cloned at $requiredCheckoutPath. This checkout is at $checkoutPath. Run setup from the required checkout."
+    [Console]::Error.WriteLine("AI-CORE must be cloned at $requiredCheckoutPath. This checkout is at $checkoutPath. Run setup from the required checkout.")
+    exit 1
 }
 $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
 $begin = '# >>> AI-CORE START >>>'
