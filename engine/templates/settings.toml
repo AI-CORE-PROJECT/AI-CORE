@@ -1,3 +1,7 @@
+# Use Lexicon Enricher before routing tasks whose wording needs clarification or more precise terminology.
+# Set to false to skip automatic enrichment.
+use_lexicon_enricher = true
+
 # For general actions, true allows in-scope work and false asks for approval.
 
 # Make reversible edits in the requested workspace.

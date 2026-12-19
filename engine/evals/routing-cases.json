@@ -90,6 +90,16 @@
     "docs": "skip"
   },
   {
+    "id": "lexical-grounding",
+    "prompt": "For this form, save it only once if the same submission is retried. Return the AI-CORE lexical grounding handoff before implementation.",
+    "agent": "engine/core/agents/lexicon-enricher.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/lexical-grounding/SKILL.md"
+    ],
+    "docs": "skip"
+  },
+  {
     "id": "quick-question",
     "prompt": "What does the README say this repository is for? Give me one sentence.",
     "agent": null,

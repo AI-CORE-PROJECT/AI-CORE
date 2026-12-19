@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Ground colloquial task wording in project, personal, and built-in terminology before execution routing when it affects the task. See [Lexical grounding](features/task-routing.md#lexical-grounding).
+
+- Consolidate permissions and the default-enabled lexical enrichment switch in [settings.toml](SETUP.md#global-settings), carrying forward existing permission configuration.
+
 - Group built-in resources, setup internals, and documentation under `engine/`, with personal agents and skills at the checkout root.
 
 - Add project-level permission overrides and controls for scripts, network requests, and actions that require explicit approval.

@@ -1,0 +1,11 @@
+terms:
+  - aliases:
+      - "save it only once if the same submission is retried"
+      - "no duplicar el registro al reintentar el mismo envío"
+    canonical: "idempotency"
+    domain: "software"
+  - aliases:
+      - "the result depends on which concurrent operation finishes first"
+      - "el resultado depende de qué operación concurrente termina primero"
+    canonical: "race condition"
+    domain: "software"

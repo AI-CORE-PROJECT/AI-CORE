@@ -116,15 +116,20 @@ function Get-WorkflowClients($workflow) {
     }
 }
 
-function Initialize-Permissions($checkoutPath) {
-    $target = Join-Path $checkoutPath 'permissions.toml'
+function Initialize-Settings($checkoutPath) {
+    $target = Join-Path $checkoutPath 'settings.toml'
     $original = Get-InstructionFile $target
     if ($original.Exists) { return }
 
-    $template = Join-Path $checkoutPath 'engine/templates/permissions.toml'
+    $template = Join-Path $checkoutPath 'engine/templates/settings.toml'
     $content = [IO.File]::ReadAllText($template)
-    $legacy = Get-InstructionFile (Join-Path $checkoutPath 'permissions.json')
-    if ($legacy.Exists) {
+    $legacyToml = Get-InstructionFile (Join-Path $checkoutPath 'permissions.toml')
+    if ($legacyToml.Exists) {
+        $newline = if ($legacyToml.Text.Contains("`r`n")) { "`r`n" } else { "`n" }
+        $workflowSettings = ($content -split '\r?\n\r?\n', 2)[0] -replace '\r?\n', $newline
+        $content = $workflowSettings + $newline + $newline + $legacyToml.Text
+        $original.Bom = $legacyToml.Bom
+    } elseif (($legacy = Get-InstructionFile (Join-Path $checkoutPath 'permissions.json')).Exists) {
         $settings = ConvertFrom-Json -InputObject $legacy.Text
         if ($settings -isnot [pscustomobject]) { throw 'Expected an object in permissions.json.' }
         foreach ($setting in $settings.PSObject.Properties) {
@@ -144,7 +149,7 @@ function Initialize-Permissions($checkoutPath) {
                 continue
             }
             $pattern = '(?m)^' + [regex]::Escape($setting.Name) + ' = (?:true|false)(?=\r?$)'
-            if ($setting.Value -isnot [bool] -or $content -cnotmatch $pattern) {
+            if ($setting.Name -ceq 'use_lexicon_enricher' -or $setting.Value -isnot [bool] -or $content -cnotmatch $pattern) {
                 throw "Unknown or invalid permission in permissions.json. Review the old file before migrating."
             }
             $value = $setting.Value.ToString().ToLowerInvariant()
@@ -154,7 +159,7 @@ function Initialize-Permissions($checkoutPath) {
 
     try {
         Write-InstructionFile $target $original $content
-        Write-Output "Created global permissions at $target"
+        Write-Output "Created global settings at $target"
     } catch {
         if (-not (Get-InstructionFile $target).Exists) { throw }
     }
@@ -406,7 +411,7 @@ if ($Mode -eq 'Uninstall' -and -not $failed.Count) {
 }
 
 if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
-    Initialize-Permissions $checkoutPath
+    Initialize-Settings $checkoutPath
     if (-not $SkipMigration) {
         . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
         Invoke-UserResourceMigration $connectedProfiles $checkoutPath

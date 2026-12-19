@@ -103,7 +103,7 @@ Standard mode is the default. Use fast for low-risk work or strict for additiona
 | Location | Use |
 | --- | --- |
 | [agents/](agents/README.md) and [skills/](skills/README.md) | Keep personal agents and skills here for use across projects. Use each project's own directories for project-specific resources. |
-| [permissions.toml](engine/docs/SETUP.md#global-permissions) | Set when to ask before edits, checks, Git operations, and dependency installs. Configure pushes by exact remote URL and branch. |
+| [settings.toml](engine/docs/SETUP.md#global-settings) | Control lexical enrichment and set when to ask before edits, checks, Git operations, and dependency installs. |
 | [core/](ORCHESTRATOR.md#task-routing) | Find the base routes for clarification, implementation, review, and verification. |
 | [library/](engine/library/README.md) | Select optional specialties by explicit reference. |
 | [examples/](engine/examples/README.md) and [evals/](engine/evals/README.md) | Try workflows and verify changes. Human guides and examples stay outside default routing. |

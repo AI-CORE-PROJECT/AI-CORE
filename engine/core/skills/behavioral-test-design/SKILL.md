@@ -14,6 +14,7 @@ Acceptance criteria, affected entry point, supported behavior, and existing test
 ## Execution steps
 
 1. Map each material requirement or regression to an observable outcome. Pick representative success, boundary, and failure cases. Add compatibility, retry, or concurrency cases where the changed behavior makes them relevant.
+   When [Lexicon Enricher](../../agents/lexicon-enricher.md) suggests a check, confirm it against the original request and use it to close a relevant coverage gap.
 2. Use the narrowest test layer that exercises the risk. Use integration or contract tests for interactions that mocks would hide. Keep setup local and control clocks, random data, and dependencies when they can make outcomes flaky.
 3. Assert observable outcomes and material side effects. Check call sequences when the order is itself a contract. Verify a regression test fails for the intended reason before a fix when feasible. Report what passed, what was skipped, and which behaviors remain unverified.
 

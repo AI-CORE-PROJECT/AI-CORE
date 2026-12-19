@@ -10,12 +10,12 @@
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
-- After precedence, break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
+- After classifying domain, task type, and risk, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) to material terminology before resolving the execution route if `use_lexicon_enricher` in the checkout's `settings.toml` is true (default). Break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
 - Keep edits within the request. Report out-of-scope findings. Set up missing docs only for design, architecture, or new features. Confirm before creating docs/.
 
 ## Safety gate
 
-Before a configured action, consult the checkout's `permissions.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply.
+Before a configured action, consult the checkout's `settings.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply.
 
 ## User meta-orchestrators
 

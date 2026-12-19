@@ -11,6 +11,8 @@ covers: [clarification]
 
 The prompt, current scope, known user decisions, and any material unresolved requirement.
 
+When [Lexicon Enricher](../../agents/lexicon-enricher.md) flags a blocking ambiguity, use the original wording and candidate meanings to ask which outcome the user intends.
+
 ## Execution steps
 
 1. Check the prompt, prior messages, and relevant project requirements. Identify what the user wants changed or delivered and what would make it complete. A short prompt can be actionable when it names a specific edit or continues agreed work.

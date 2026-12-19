@@ -26,3 +26,5 @@ Deliver observable behavior through the normal entry point. Report compatibility
 ## Limits
 
 Use the project's implementation procedure when available. Resolve verification and change records separately from execution.
+
+When [Lexicon Enricher](lexicon-enricher.md) supplies a handoff, use it alongside the original request. Confirm inferred terminology against existing code or project contracts when it affects the implementation.

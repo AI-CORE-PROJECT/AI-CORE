@@ -4,7 +4,7 @@ Run `python engine/evals/check.py` from the repository root with Python 3.9 or l
 
 ## Check platform compatibility
 
-From the repository root, run `python engine/evals/check-setup.py` (or `python3`). On Windows it invokes `setup.cmd` with Windows PowerShell 5.1. On macOS and Linux it invokes `sh setup.sh` with PowerShell 7. It checks the required `~/.ai-core` location in a temporary home containing spaces, rejection of misplaced checkouts, launch from another working directory, detection, legacy migration, repeated installation, read-only diagnosis, and removal against temporary profiles.
+From the repository root, run `python engine/evals/check-setup.py` (or `python3`) with Python 3.11 or later. On Windows it invokes `setup.cmd` with Windows PowerShell 5.1. On macOS and Linux it invokes `sh setup.sh` with PowerShell 7. It checks the required `~/.ai-core` location in a temporary home containing spaces, rejection of misplaced checkouts, launch from another working directory, detection, legacy migration, repeated installation, read-only diagnosis, and removal against temporary profiles.
 
 Run both checks on each platform you want to verify. Use Windows PowerShell 5.1 on Windows and PowerShell 7 on macOS and Linux.
 

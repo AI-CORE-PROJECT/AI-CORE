@@ -51,11 +51,17 @@ Open an assistant with terminal access to the checkout or give it the repository
 3. If the user explicitly approves the preview, run the launcher with `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. Use the same client selection throughout. If the plan changed, show the new inventory and obtain fresh approval. If the user declines, keep the resources where they are.
 4. Run `--doctor -Client <name>` and report the outcome.
 
-## Global permissions
+## Global settings
 
-Setup creates `~/.ai-core/permissions.toml` from the [initial config](../templates/permissions.toml) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
+Setup creates `~/.ai-core/settings.toml` from the [initial config](../templates/settings.toml) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
 
-Lines starting with `#` explain the settings and include a Git push example. AI-CORE uses only the parsed values. If you have an older `permissions.json` and no TOML file, setup carries over your settings and keeps the JSON as a backup.
+If `settings.toml` is missing, setup carries over permissions and comments from `permissions.toml`. If only `permissions.json` exists, setup converts its supported permissions. Both legacy files are retained when present.
+
+The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment.
+
+### Global permissions
+
+Lines starting with `#` explain the settings and include a Git push example. AI-CORE uses only the parsed values.
 
 For general actions, use `true` to allow in-scope work without another AI-CORE prompt and `false` to require current approval. Git push rules distinguish destinations that are explicitly blocked from destinations that need approval.
 

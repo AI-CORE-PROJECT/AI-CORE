@@ -2,5 +2,6 @@
 /skills/local/
 /permissions.json
 /permissions.toml
+/settings.toml
 /migration-backups/
 /engine/migration-backups/

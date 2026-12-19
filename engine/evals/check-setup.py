@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,13 +16,13 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/permissions.toml"):
+    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/settings.toml"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
 
     entry = base / "workflow entry.md"
-    permissions = checkout / "permissions.toml"
+    settings = checkout / "settings.toml"
     profile_dirs = {name: user_dir / name for name in ("Codex", "Claude", "Copilot", "Gemini", "Kiro", "Vibe")}
     profiles = {
         "Codex": profile_dirs["Codex"] / "AGENTS.override.md",
@@ -85,14 +86,15 @@ def verify(base):
     detected = run("-Mode", "Detect")
     assert all(f"{name} |" in detected for name in profiles)
     assert not entry.exists()
-    assert not permissions.exists()
+    assert not settings.exists()
     entry.write_text(
         f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
         encoding="utf-8",
     )
     run("-Client", "Codex,Claude,Copilot,Gemini")
-    assert permissions.read_bytes() == (checkout / "engine/templates/permissions.toml").read_bytes()
-    permissions.unlink()
+    assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
+    settings.unlink()
     legacy = checkout / "permissions.json"
     legacy_settings = json.dumps({
         "edit_workspace": False,
@@ -103,12 +105,24 @@ def verify(base):
     assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
     assert all(profiles[name].read_bytes() == original[name] for name in ("Kiro", "Vibe"))
     run("-Client", "Kiro,Vibe")
-    migrated = permissions.read_text(encoding="utf-8")
+    migrated = settings.read_text(encoding="utf-8")
     assert "edit_workspace = false" in migrated
     assert '[git_push."https://github.com/example/project.git"]\n"main" = false\n"preview" = true' in migrated
     assert legacy.read_text(encoding="utf-8") == legacy_settings
-    customized = permissions.read_bytes() + b"\n# Personal note\n"
-    permissions.write_bytes(customized)
+    assert tomllib.loads(migrated)["use_lexicon_enricher"] is True
+
+    legacy_toml = checkout / "permissions.toml"
+    legacy_content = b'# Personal note\r\nedit_workspace = true\r\n[restricted]\r\ndeploy = false\r\n'
+    legacy_toml.write_bytes(legacy_content)
+    settings.unlink()
+    run("-Client", "Codex")
+    assert settings.read_bytes().endswith(legacy_content)
+    assert legacy_toml.read_bytes() == legacy_content
+    assert tomllib.loads(settings.read_text(encoding="utf-8")) == {
+        "use_lexicon_enricher": True, "edit_workspace": True, "restricted": {"deploy": False}
+    }
+    customized = settings.read_bytes().replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
+    settings.write_bytes(customized)
     assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}
     for content in installed.values():
@@ -118,7 +132,7 @@ def verify(base):
     report = run("--doctor")
     assert all(f"{name} block OK" in report for name in profiles), report
     assert {name: path.read_bytes() for name, path in profiles.items()} == installed
-    assert permissions.read_bytes() == customized
+    assert settings.read_bytes() == customized
 
     gemini = profiles["Gemini"]
     gemini.write_bytes(original["Gemini"])
@@ -212,7 +226,7 @@ def verify(base):
     run("-Mode", "Remove")
     assert not entry.exists()
     assert {name: path.read_bytes() for name, path in profiles.items()} == original
-    assert permissions.read_bytes() == customized
+    assert settings.read_bytes() == customized
     assert (checkout / "skills/local/Shared/audit/SKILL.md").is_file()
 
 

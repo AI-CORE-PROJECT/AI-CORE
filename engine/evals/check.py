@@ -98,13 +98,21 @@ def check_contract(path, expected, errors):
 
 def check_routing_header(path, name, errors):
     source = path.read_text(encoding="utf-8")
-    match = re.match(r"\A---\n((?:[^\n]+\n){4,5})---\n", source)
+    lexical_agent = path == ENGINE / "core/agents/lexicon-enricher.md"
+    header_lines = "{6}" if lexical_agent else "{4,5}"
+    match = re.match(r"\A---\n((?:[^\n]+\n)" + header_lines + r")---\n", source)
     if not match:
-        errors.append(f"{path.relative_to(ROOT)}: expected four or five header lines")
+        errors.append(f"{path.relative_to(ROOT)}: unexpected header length")
         return
     pairs = [line.partition(": ") for line in match[1].splitlines()]
     fields = {key: value for key, _, value in pairs}
     required = {"name", "description", "triggers", "covers"}
+    allowed_roles = {"specialist", "orchestrator"}
+    if lexical_agent:
+        required.update({"role", "priority"})
+        allowed_roles = {"pre-execution-lexical-grounding"}
+        if fields.get("priority") != "after-classification-before-resolution":
+            errors.append(f"{path.relative_to(ROOT)}: invalid lexical grounding priority")
     has_coverage = all(re.fullmatch(r"\[[^\[\]]+\]", fields.get(key, "")) for key in ("triggers", "covers"))
     if (
         len(fields) != len(pairs)
@@ -112,7 +120,7 @@ def check_routing_header(path, name, errors):
         or fields.get("name") != name
         or not fields.get("description", "").strip()
         or not has_coverage
-        or fields.get("role", "specialist") not in {"specialist", "orchestrator"}
+        or fields.get("role", "specialist") not in allowed_roles
     ):
         errors.append(f"{path.relative_to(ROOT)}: invalid routing metadata")
 
