@@ -11,10 +11,14 @@ The business invariant, affected model or operation, and storage and compatibili
 
 ## Execution steps
 
-1. Use `docs/BUSINESS_RULES.md` and `docs/DATA_CONTRACTS.md`, when available, to locate the relevant rules and models. Identify the authoritative record, permitted state transitions, write ownership, and invariants. Enforce shared invariants with constraints or atomic operations where the storage engine supports them. Test invalid transitions and competing writes that could violate a rule.
+1. Use `docs/BUSINESS_RULES.md` and `docs/DATA_CONTRACTS.md`, when available, to locate the relevant rules and models. Identify the authoritative record, permitted state transitions, write ownership, and invariants. Keep domain rules independent of frameworks, database drivers, and external clients where practical. In layered or hexagonal codebases, let the domain or application layer own the required ports and keep infrastructure details in adapters. Verify deterministic domain behavior without requiring external infrastructure.
 2. Use the existing data store when it fits. If selecting storage, compare query shapes, relationships, consistency, volume, and operational cost. Consider relational storage for shared constraints, document storage for aggregate-oriented access, and vector indexes for similarity retrieval. Define the authoritative record and synchronization path for derived indexes.
-3. Choose keys and indexes based on identity, access patterns, and query plans. Check uniqueness, referential integrity, deletion behavior, and index costs against the target database version.
-4. Version migrations. Rehearse on representative old data. For incompatible or large changes, plan compatible schema expansion, bounded backfill, validation, and cleanup after old code is retired. Verify the mixed-version window and specify restore or roll-forward steps where data changes cannot be reversed safely.
+3. Enforce shared invariants with constraints or atomic operations. Use a transaction and an isolation guarantee suited to the invariant when related writes must succeed together. Bound transaction work and check lock duration for large changes. Choose keys and indexes based on identity, access patterns, and query plans. Check list endpoints for bounded pagination and repeated per-record queries. Test invalid transitions and competing writes that could violate a rule.
+4. Version migrations. Rehearse on representative old data. For incompatible or large changes, expand the schema compatibly before switching code, migrate or backfill in bounded resumable steps, and contract only after compatible readers and writers are verified and the old path is retired. Verify the mixed-version window, hot query latency, lock behavior, and recovery. Confirm interruption-free operation from representative evidence when it is a rollout requirement. Specify restore or roll-forward steps where data changes cannot be reversed safely.
+
+### Data ownership
+
+Give each record or invariant an authoritative writer. If contexts share a physical database, make table ownership and allowed access explicit. Use a domain API or versioned event for cross-context access when that boundary is needed. Keep consumer contracts independent of the producer's persistence model. For replicated or derived data, define expected lag, replay, and how discrepancies are reconciled.
 
 ### Decision record
 

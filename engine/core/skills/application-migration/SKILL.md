@@ -1,0 +1,27 @@
+---
+name: application-migration
+description: Modernize an application stack or replace a technology incrementally with parity and rollback evidence.
+triggers: [application technology migration, stack version upgrade, incremental application replacement]
+covers: [design, implementation, verification]
+---
+
+# Application Migration
+
+## Required inputs
+
+The confirmed project, requested scope, source stack and version evidence, target stack or version, project contracts, and available checks. Resolve decisions that affect the target or acceptable behavior through [Requirements and Design Direction](../requirements-and-design-direction/SKILL.md). Use at least standard mode for planning or executing migrations. A clear, low-risk inventory can use fast. In strict mode, review material discrepancies and recovery evidence and use the orchestrator's routing trace.
+
+## Execution steps
+
+1. **Inventory in read-only mode.** Find version pins, dependency constraints, entry points, callers, state owners, runtime configuration, and test and release commands. Record the source revision and cite manifests, code, tests, or approved references. Distinguish configured versions from verified deployments. Stop before choosing a strategy if an unresolved owner, contract, version, or environment affects that choice. For a read-only request, return findings in the response and defer the record and other writes.
+2. **Choose a strategy and slices.** Use the [migration record](references/migration-record.md) when writing a plan or resuming work. Define a first slice by observable behavior, dependencies, activation point, and recovery path.
+   - **Modernization:** identify supported version hops, deprecations, compatibility constraints, and applicable codemods. Verify each codemod's intended scope and review its diff. Separate generated edits and manual behavior changes when that makes them independently reviewable. Plan compatibility for consumers, persisted formats, runtime, and build tools.
+   - **Technology migration:** use a strangler fig approach when a verified boundary lets old and new implementations coexist. Identify the owner of routing, reads, and writes for each slice. Prefer comparisons without duplicated side effects. If both systems can write, require conflict resolution, reconciliation, and recovery for writes made after cutover. If coexistence is impractical, document the reason and require an independently verifiable activation and recovery plan.
+3. **Freeze the baseline.** Record inputs, outputs, errors, business rules, permissions, and persistence or delivery guarantees applicable to the slice. Link each criterion to existing evidence or mark it unverified. Agree on intentional behavior changes before implementing them. Apply [Lexical Grounding for documentation](../lexical-grounding/SKILL.md#documentation-terminology) to the record and related additions even if `use_lexicon_enricher` is false. Use [Behavioral Test Design](../behavioral-test-design/SKILL.md) for missing parity checks and prefer existing tests when they cover the criterion.
+4. **Implement one authorized slice.** Use the project's implementation procedure or [Repository Changes](../repository-changes/SKILL.md). Keep cosmetic refactoring out of the slice. Consult [Permission Rules](../permission-rules/SKILL.md) before writes, commands, dependency changes, or external actions covered by settings. Before applying a schema change to a shared or persistent database, obtain explicit authorization for the environment, database, and operation. Apply the restricted-action rules to destructive or irreversible changes. For pushes, use the exact remote and branch rules through [Git Workflow](../git-workflow/SKILL.md). Confirm the current revision, observed routing, and effects before retrying an interrupted operation. Retry only when an operation is known to be safe to repeat or reconciled.
+5. **Verify parity and authorize cutover.** Compare baseline and candidate through normal entry points with representative inputs, errors, side effects, and persisted outcomes. Use approved tolerances where exact equivalence would be inappropriate. A successful build alone leaves parity unverified. Block cutover if evidence is missing, material discrepancies are unapproved, or recovery has an unresolved prerequisite. For an operational cutover, verify the current environment, recovery trigger, signals, and exact action and obtain explicit authorization before changing live routing or deploying. Recheck behavior after the cut. Record actual routing and any rollback separately from intended state.
+6. **Observe and clean up.** Use the agreed observation criteria and check for remaining consumers, jobs, references, or persisted data. Confirm recovery after removing compatibility paths, and apply the safety gate to destructive or irreversible cleanup. Update the record and use [Project Change Documentation](../project-change-documentation/SKILL.md) for verified, durable feature and contract changes. Resume only from the last state supported by evidence.
+
+## Expected output
+
+A sourced inventory and slice plan, or a verified slice with parity evidence, discrepancies, recovery status, and the next gate. Report blocked and unverified outcomes, including the exact target when authorization is needed. Leave a failed or partial operation at the last verified state and record any observed effects still requiring reconciliation.

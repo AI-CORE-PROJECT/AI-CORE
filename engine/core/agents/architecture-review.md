@@ -18,10 +18,11 @@ The deliverable is an architecture assessment or refactor proposal across module
 ## Allowed skills
 
 - [Improve Codebase Architecture](../skills/improve-codebase-architecture/SKILL.md) for subsystem investigation.
+- [Application Migration](../skills/application-migration/SKILL.md) to plan a technology replacement or stack version upgrade and define its first verifiable slice.
 
 ## Acceptance criteria
 
-Rank opportunities by demonstrated friction. Cite current callers and tests, provide trade-offs, and identify the first verifiable slice.
+Rank opportunities by demonstrated business or engineering friction. Cite current callers and ownership, state the consistency and operational trade-offs that affect the decision, and identify the first reversible slice and a repeatable check.
 
 ## Limits
 

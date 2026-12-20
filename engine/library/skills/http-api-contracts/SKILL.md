@@ -11,15 +11,18 @@ The operation, current contract if any, consumers, supported versions, and secur
 
 ## Execution steps
 
-1. Inspect existing consumers, schemas, and service conventions. Define the resource or operation, required and optional inputs, response shapes, and authentication and authorization requirements. For collections, specify pagination, stable ordering, supported filters, and limits.
-2. Check the applicable method semantics, status codes, and retry behavior against RFC 9110. Specify error responses and follow the existing error format. Consider RFC 9457 when choosing a standard machine-readable format.
-3. Compare the proposed contract with supported clients, including behavior, defaults, and error shapes. Identify breaking changes and the needed versioning, migration, or deprecation plan. Update and validate the contract artifact using the OpenAPI version the project supports where applicable. Verify a representative success and failure interaction.
+1. Inspect existing consumers, schemas, and service conventions. Define resources and operations around domain use cases. Keep resource names clear and nesting shallow where that preserves ownership and access rules. Keep internal table and ORM changes behind the contract. Declare required and optional fields, types, and unknown-field behavior in the source schema. Reject fields outside closed request schemas. Preserve supported legacy request behavior through an explicit transition when tightening validation would break it.
+2. Check the applicable HTTP method, status, and retry semantics against RFC 9110. Follow the established error format or consider RFC 9457 when defining one. Specify stable machine codes, human-readable messages, field details for validation, and an opaque correlation identifier when useful. Keep internals and sensitive data out of error responses. For critical mutations, define idempotency behavior, including the scope of keys and how repeat or conflicting requests are handled, using [Reliable Workflows](../reliable-workflows/SKILL.md).
+3. Bound collections with a default and maximum page size, stable sorting with a tie-breaker, and supported filter and sort fields. Prefer cursors for large or changing datasets when the access pattern supports them. Use offsets when their consistency and query cost suit the collection. Document defaults and supported combinations.
+4. Compare the proposed contract with supported clients, including behavior, defaults, and error shapes. Prefer compatible expansion and phased deprecation. Introduce a new version when a necessary breaking change cannot be staged compatibly. Validate the authoritative artifact using the OpenAPI version the project supports where applicable. Verify a representative success and failure interaction.
 
 Use [Service Boundary Security](../service-boundary-security/SKILL.md) when a new or changed operation exposes protected data or requires per-operation authorization.
 
 ### Contract worksheet
 
 Define request and response examples for one success and one meaningful error. Connect each example to required fields, status, authorization, idempotency or renewal semantics, and existing conventions. For mutable collections, determine a stable order and what a consumer sees if rows change between pages.
+
+Choose status codes for actual outcomes. Distinguish a successful response with content, creation, and success without content. Distinguish invalid requests, missing authentication, denied access, missing resources, state conflicts, validation failures, rate limits, and server failures where the project contract exposes those outcomes.
 
 | Topic | Compatibility check |
 | --- | --- |

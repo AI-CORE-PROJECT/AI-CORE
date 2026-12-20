@@ -13,8 +13,10 @@ The workflow, state transitions, dependencies, and known retry, failure, or conc
 
 1. Identify shared state and each external side effect. Protect read-modify-write invariants with storage-level atomicity, constraints, locking, or version checks appropriate to the workload.
 2. Define what happens when the same request is sent again or a response times out after success. Scope idempotency keys to the caller and operation, bind them to the intended payload, and persist the result or reference atomically where possible. Reject reuse with different intent.
-3. Move slow or retryable work behind a queue when the interaction can return a durable job reference. Specify timeouts, retry limits with backoff and jitter, and failure handling. Acknowledge only after durable effects or state are committed. If state changes and event publishing must agree, consider an outbox and make consumers tolerate duplicates.
+3. Move slow or retryable work behind a queue when the interaction can return a durable job reference. Specify dependency timeouts, bounded retries with backoff and jitter for transient failures, and durable failure handling. Use a circuit breaker when sustained dependency failure would exhaust shared capacity. For exhausted jobs, use the existing dead-letter queue or equivalent failure store with ownership, visibility, and a safe replay policy. Acknowledge only after durable effects or state are committed. If state changes and event publishing must agree, consider an outbox and make consumers tolerate duplicates.
 4. Test concurrent requests, partial failure, duplicates, worker restart, and exhausted retries when relevant. Use a provider sandbox for payments or other external effects.
+
+For dependency failures with a credible blast radius, isolate concurrency, connection pools, or queue capacity at the affected boundary. Set timeouts within the caller's deadline and verify that a slow or unavailable dependency cannot starve independent work. Add the isolation that addresses the observed or modeled failure.
 
 ### Failure cases to walk through
 

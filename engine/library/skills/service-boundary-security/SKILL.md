@@ -11,10 +11,18 @@ The operation, trust boundary, identity and authorization rules, and authorized 
 
 ## Execution steps
 
-1. Identify callers, trust boundaries, protected resources, and expected operations. Use established session or identity libraries. For federation, apply OAuth security guidance and OpenID Connect for identity where the project uses them.
+1. Identify callers, trust boundaries, protected resources, and expected operations. Scope service accounts, credentials, database roles, and network access to the operations they need. Validate and normalize external data, including provider responses and AI outputs, against the expected schema and domain constraints before use. Use established session or identity libraries. For federation, apply OAuth security guidance and OpenID Connect for identity where the project uses them.
 2. Enforce authorization on each protected operation and resource, including list filters, writes, and background operations. Use the project's role, attribute, tenant, or ownership rules and deny when authorization is missing. Test allowed, denied, and cross-tenant access with fixtures.
-3. Validate request shape, size, and business constraints on the server. Use parameterized queries for persistence. Encode untrusted output for its rendering context to prevent XSS, and use a vetted sanitizer when the product accepts untrusted rich text.
+3. Validate request shape, size, and business constraints on the server. Derive or verify prices, totals, permissions, and roles against authoritative server data. Use parameterized queries for persistence. Encode untrusted output for its rendering context to prevent XSS, and use a vetted sanitizer when the product accepts untrusted rich text.
 4. Apply browser controls where relevant. Use appropriate CSRF protection for cookie-authenticated writes and explicit CORS origins when required. Enforce authorization independently of the CORS policy and set abuse limits at the appropriate boundary. Keep secrets in the existing secret store or deployment configuration and exclude them from source, client bundles, logs, and outputs.
+
+For new service boundaries, verify workload identity and authorize resource access independently of network location. Use segmentation and scoped permissions as additional containment. In multi-tenant flows, exercise isolation at queries, caches, event consumers, and background operations where each crosses a tenant boundary. [NIST Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+
+### Browser-facing checks
+
+- Render untrusted values as text through safe rendering APIs. If the feature requires untrusted rich HTML, use the project's vetted sanitizer before rendering it. Apply output handling appropriate to the rendering context.
+- Keep secrets out of build-time public configuration and frontend bundles. Avoid putting sensitive session tokens in `localStorage`. When compatible with the project's session architecture, use server-set `HttpOnly` and `Secure` cookies, choose `SameSite` for the actual flow, and apply CSRF protection where required.
+- Check that a protected operation is enforced server-side even when the browser hides or disables its control. Use [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) for browser session storage decisions.
 
 ### Control handoff
 

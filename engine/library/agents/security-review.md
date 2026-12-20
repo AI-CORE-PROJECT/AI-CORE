@@ -16,7 +16,7 @@ The user requests a security review or defensive control verification.
 
 ## Acceptance criteria
 
-Provide scoped findings, risk, remediation, and missing evidence for authorized defensive checks.
+Provide a scoped map of critical flows and trust boundaries when relevant, followed by prioritized findings, defensive remediation, and regression evidence or missing evidence for authorized checks.
 
 ## Limits
 

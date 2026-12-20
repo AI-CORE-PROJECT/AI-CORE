@@ -29,6 +29,8 @@ The requested design artifact, approved source, available tools, and applicable 
 
 Identify the source of truth and whether the artifact is local, shared, or published. If source and design disagree, describe the mismatch and use the accepted reference for the current task. Use synthetic data for prototypes or demonstrations that do not require real records.
 
+When a reference shows a site inside a device, browser, or portfolio presentation, identify the actual screen bounds and any presentation-only labels. Estimate perspective and viewport separately from the page layout. For an image with overlaid controls, plan the subject crop, readable text area, and contrast treatment before choosing or generating the asset.
+
 ## Expected output
 
 Name the artifact or state observed, how it was verified, and any gaps in available tools. If a browser or assistive technology is unavailable, qualify source inspection and list what remains for a rendered check.

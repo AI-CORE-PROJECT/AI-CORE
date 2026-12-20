@@ -14,3 +14,4 @@
 - [Client connection](features/client-connection.md) to connect or disconnect a local profile.
 - [Task routing](features/task-routing.md) to understand how instructions are selected.
 - [Project documentation](features/project-documentation.md) to understand project initialization and feature records.
+- [Application migration](features/application-migration.md) to plan stack upgrades, incremental replacements, and parity checks.

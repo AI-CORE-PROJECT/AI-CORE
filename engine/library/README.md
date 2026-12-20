@@ -15,7 +15,7 @@ This catalog preserves the formerly bundled specialties. Use a named entry when 
 - [Product and Privacy](agents/product-and-privacy.md). The deliverable concerns an MVP, outcome metrics, or data handling.
 - [Project Setup](agents/project-setup.md). Design, architecture, or new-feature work needs missing initial documentation.
 - [Reliability and Delivery](agents/reliability-delivery.md). The task concerns instrumentation, deployment, or rollback.
-- [Research](agents/research.md). The user requests independent fact verification.
+- [Research](agents/research.md). The user requests independent fact verification or research to inform a product, UX, or technical choice.
 - [Security Review](agents/security-review.md). The user requests a security review or defensive control verification.
 - [Technical Evaluation](agents/technical-evaluation.md). The user seeks a comparative recommendation or trade-off analysis.
 - [Technical Reference](agents/technical-reference.md). The deliverable is a reference for existing behavior.
@@ -29,6 +29,7 @@ This catalog preserves the formerly bundled specialties. Use a named entry when 
 - [Application Security Review](skills/application-security-review/SKILL.md). Use to assess defensive application controls and trust boundaries from code, design, or configuration.
 - [Design Tool Workflow](skills/design-tool-workflow/SKILL.md). Use when design editors, previews, screenshots, or asset tools need scoped, verified work.
 - [Documentation Audit](skills/documentation-audit/SKILL.md). Use to audit technical documentation for correctness, broken procedures, structure, and accessible navigation.
+- [Decision Research](skills/decision-research/SKILL.md). Use to plan a user study or technical proof of concept tied to a concrete decision.
 - [Documentation Workflow](skills/documentation-workflow/SKILL.md). Use to write or revise tutorials, how-to guides, and technical explanations for a defined audience.
 - [Domain and Persistence](skills/domain-and-persistence/SKILL.md). Use to model business invariants, state transitions, data constraints, indexes, and compatible migrations.
 - [Evidence Synthesis](skills/evidence-synthesis/SKILL.md). Use to synthesize multiple studies or reports by comparing methods, outcomes, and limitations.

@@ -11,7 +11,7 @@
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - After classifying domain, task type, and risk, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) to material terminology before resolving the execution route if `use_lexicon_enricher` in the checkout's `settings.toml` is true (default). Break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
-- Keep edits within the request. Report out-of-scope findings. Set up missing docs only for design, architecture, or new features. Confirm before creating docs/.
+- Keep edits scoped and report out-of-scope findings. During a project scan, use [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) before task handoff to check completion and apply the configured documentation migration. Create or supplement documentation without separate confirmation when writes are permitted and defer writes for read-only requests. Apply the safety gate to legacy cleanup. Always use [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) when generating or supplementing project documentation, including when `use_lexicon_enricher` is false.
 
 ## Safety gate
 
@@ -46,14 +46,14 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | --- | --- |
 | Clear quick question | Answer directly |
 | Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
-| Implementation or diagnosis | [Software Engineering](engine/core/agents/software-engineering.md) |
+| Implementation or diagnosis | [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks on interfaces built or reviewed from a reference. |
 | Module design | [Architecture Review](engine/core/agents/architecture-review.md) |
 | Patch review | [Code Review](engine/core/agents/code-review.md) |
-| Git staging, commits, branches, synchronization, or publication | [Git Specialist](engine/core/agents/git-specialist.md) |
+| Git staging, commits, branches, synchronization, history recovery, bisect, worktrees, tags, or publication | [Git Specialist](engine/core/agents/git-specialist.md) |
 | Tests as deliverable | [Test Engineering](engine/core/agents/test-engineering.md) |
 | Missing behavioral checks | [Behavioral Test Design](engine/core/skills/behavioral-test-design/SKILL.md) |
 | Trailing outcome check | [Outcome Verification](engine/core/skills/outcome-verification/SKILL.md) |
-| Eligible docs setup | [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) |
+| First project scan or documentation setup | [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) |
 | Verified change record | [Project Change Documentation](engine/core/skills/project-change-documentation/SKILL.md) |
 | Client or tool gap | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md) |
 | User-requested metadata maintenance | [Normalize Headers](engine/core/skills/normalize-headers/SKILL.md) |

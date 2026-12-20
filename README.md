@@ -89,7 +89,7 @@ For Git tasks, the core [Git Specialist](engine/core/agents/git-specialist.md) a
 
 A user agent with `role: orchestrator` controls its own pipeline. The default `gap_filling: trailing` checks critical gaps after the workflow finishes. Set `gap_filling: none` to skip automatic checks. Either setting allows explicit calls to core.
 
-Standard mode is the default. Use fast for low-risk work or strict for additional review. Ask for a routing trace or use strict mode to see the selected sources, mode, and exact resource paths in three lines. Destructive, irreversible, and external actions require authorization, including during pass-through. You can [configure standing permission for specific Git push destinations](engine/docs/SETUP.md#global-permissions). Creating a missing `docs/` directory requires confirmation.
+Standard mode is the default. Use fast for low-risk work or strict for additional review. Ask for a routing trace or use strict mode to see the selected sources, mode, and exact resource paths in three lines. Destructive, irreversible, and external actions require authorization, including during pass-through. You can [configure standing permission for specific Git push destinations](engine/docs/SETUP.md#global-permissions). The first writable project scan [creates or supplements project documentation](engine/docs/features/project-documentation.md).
 
 ## Customize and maintain
 

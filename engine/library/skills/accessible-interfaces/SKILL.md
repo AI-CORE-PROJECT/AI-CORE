@@ -24,7 +24,9 @@ The affected interaction, approved design, supported input methods, and availabl
 | Navigation | Reach actions in order with the keyboard. Check visible focus after opening, closing, and returning from a screen. |
 | Forms | Confirm visible labels, accessible names, connected errors, and a way to recover without clearing valid input. |
 | Dynamic updates | Check pending, success, and error messages in the accessibility tree. Test actual announcements when a screen reader is available. |
-| Responsive content | Check text enlargement, reflow, touch targets, and controls near sticky elements at supported widths. |
+| Responsive content | Check text enlargement, reflow, long labels, touch targets, and controls near sticky elements at supported widths. |
+| Themes | Check text, controls, status cues, and focus in each supported theme against its actual surfaces and overlays. |
+| Motion | Respect reduced-motion preferences. Preserve the same state and feedback with transitions removed or reduced, and keep the next action available. |
 
 ### Worked check
 

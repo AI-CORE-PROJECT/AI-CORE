@@ -57,9 +57,11 @@ Setup creates `~/.ai-core/settings.toml` from the [initial config](../templates/
 
 If `settings.toml` is missing, setup carries over permissions and comments from `permissions.toml`. If only `permissions.json` exists, setup converts its supported permissions. Both legacy files are retained when present.
 
-The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment.
+The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment before routing. [Project documentation](features/project-documentation.md) always uses Lexicon for terminology.
 
-### Global permissions
+`migrate_docs_to_ai_core_structure = true` moves existing project documentation to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The default also applies to existing settings files without this key. Set it to `false` to keep existing files and folders in place while filling documentation gaps.
+
+## Global permissions
 
 Lines starting with `#` explain the settings and include a Git push example. AI-CORE uses only the parsed values.
 
@@ -111,7 +113,7 @@ AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and
 
 Run `./setup.cmd --doctor` on Windows or `sh ./setup.sh --doctor` on macOS or Linux. Doctor reads the entry file and checks that it points to this checkout's orchestrator. It checks blocks in recorded and discovered profiles. It reports an error for missing recorded blocks and for malformed, duplicate, or legacy blocks. It returns a nonzero exit code for failed checks and performs no writes. Use `-Client` to require a specific profile, including a legacy profile that has lost its entire block.
 
-Start a fresh session in another project and ask a quick question about its README. Expect relevant project reads and no documentation scaffolding. Then try a new feature in a disposable project without docs/. Expect confirmation before creating that directory. Use the [routing cases](../evals/README.md) to check a project-owned implementation procedure paired with core verification.
+Start a fresh session in a disposable project and request a read-only scan. Expect relevant reads and deferred documentation setup. In a project without documentation, request a writable scan and verify that it creates the initial guides. In another project with a sparse README and guides in a different directory, verify that it retains those points and adds verified coverage. Run the writable scans with `use_lexicon_enricher = false` and check that additions still use verified project terminology. Use the [routing cases](../evals/README.md) to check a project-owned implementation procedure paired with core verification.
 
 When upgrading an existing checkout, prefix direct references to built-in resources with `engine/`. The [core routing table](../../ORCHESTRATOR.md#task-routing) lists the fallback files and the [specialty catalog](../library/README.md) lists optional resources. Keep your own extensions in the active project or the checkout's user directories. Existing profile connections continue to use `ORCHESTRATOR.md` at the root. The root launchers still accept the same arguments. For scripts that used the PowerShell installer directly, update its path to `engine/tools/setup.ps1`.
 

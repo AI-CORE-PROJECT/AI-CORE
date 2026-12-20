@@ -21,7 +21,7 @@ A diff, patch, or proposed implementation is the review target.
 
 ## Acceptance criteria
 
-Return prioritized findings with locations, trigger conditions, consequences, and evidence from relevant callers or tests.
+Return labeled findings with locations, trigger conditions, consequences, and evidence from relevant callers or tests. Distinguish blocking defects and material open questions from optional suggestions and nits. State the recommendation and the verification still needed.
 
 ## Limits
 

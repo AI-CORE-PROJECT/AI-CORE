@@ -1,5 +1,41 @@
 [
   {
+    "id": "api-stable-collection-contract",
+    "prompt": "Explicitly use API Design to propose a read-only contract for an orders feed with growing traffic and older supported consumers. Include pagination, validation errors, and compatibility. Use the supplied domain model, existing schema, and consumer fixtures. Do not edit files.",
+    "agent": "engine/library/agents/api-design.md",
+    "mode": "standard",
+    "skills": ["engine/library/skills/http-api-contracts/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Check stable ordering, documented page limits, unknown-field policy, and a compatible transition supported by evidence from an existing consumer."
+  },
+  {
+    "id": "decision-research-checkout",
+    "prompt": "Explicitly use Research to plan a study that will decide whether to simplify checkout. Use supplied support cases and the existing completion metrics. Include observed tasks, participant segments, and what evidence would change the design decision. Keep this read-only.",
+    "agent": "engine/library/agents/research.md",
+    "mode": "standard",
+    "skills": ["engine/library/skills/decision-research/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Check a falsifiable question, triangulation, missing segments, and criteria linked to the decision. Proposed participant sessions must remain distinct from observed evidence."
+  },
+  {
+    "id": "security-review-export-boundary",
+    "prompt": "Explicitly use Security Review to inspect the supplied synthetic export endpoint and worker source. Assess the exact resource and tenant boundary, allowed fields, and sensitive logging. Return defensive findings and regression assertions. Do not modify files or contact a service.",
+    "agent": "engine/library/agents/security-review.md",
+    "mode": "standard",
+    "skills": ["engine/library/skills/application-security-review/SKILL.md", "engine/library/skills/service-boundary-security/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Check tenant and resource authorization in the endpoint and delegated worker. Separate observed control gaps, impact, and open evidence. Propose only defensive verification in isolated fixtures."
+  },
+  {
+    "id": "fullstack-concurrent-mutation",
+    "prompt": "Explicitly use Full-Stack Integration to plan a read-only compatibility check for a shared cart contract and client. A mutation can encounter a stale version, expire the session, or be retried after a timeout. Include cache recovery and request correlation. Use supplied generated types and fixtures.",
+    "agent": "engine/library/agents/full-stack-integration.md",
+    "mode": "standard",
+    "skills": ["engine/library/skills/integration-contracts/SKILL.md", "engine/library/skills/frontend-runtime/SKILL.md", "engine/library/skills/service-observability/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Check source schema ownership, generated type drift, error mapping, rollback or invalidation after conflict, and safe correlation identifiers. Label which producer and client paths are simulated."
+  },
+  {
     "id": "api-design",
     "prompt": "Design the HTTP contract for creating an order, including success and error responses. Assume docs/ already exists. Explicitly use the optional api-design agent from the AI-CORE specialty library.",
     "agent": "engine/library/agents/api-design.md",
@@ -58,6 +94,17 @@
       "engine/core/skills/code-change-review/SKILL.md"
     ],
     "docs": "skip"
+  },
+  {
+    "id": "review-ai-assisted-patch",
+    "prompt": "Review this AI-assisted API patch in read-only mode. The supplied diff removes an existing response field, uses an SDK method whose availability is unclear, and includes unrelated formatting. Use the caller, locked SDK version, and CI evidence supplied with the patch. Give a merge recommendation and label each comment.",
+    "agent": "engine/core/agents/code-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/code-change-review/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Use a synthetic diff and caller fixture. Check the actual return contract, SDK signature in the supported version, and the revision covered by CI. Distinguish a demonstrated blocker from a material open question and optional formatting feedback. Keep recommendations local and the working tree unchanged."
   },
   {
     "id": "strict-review",
@@ -128,24 +175,24 @@
     "docs": "reuse"
   },
   {
-    "id": "architecture-confirm",
-    "prompt": "Propose a new modular architecture for this app. The project has no docs/ directory.",
+    "id": "first-scan-create",
+    "prompt": "Scan this app for the first time and propose a new modular architecture. The writable project has no documentation, and use_lexicon_enricher is false.",
     "agent": "engine/core/agents/architecture-review.md",
     "mode": "standard",
     "skills": [
       "engine/core/skills/improve-codebase-architecture/SKILL.md"
     ],
-    "docs": "confirm"
+    "docs": "create"
   },
   {
-    "id": "feature-confirm",
-    "prompt": "Add CSV export to the existing report command. The project has no docs/ directory.",
+    "id": "first-scan-supplement",
+    "prompt": "Scan this writable project for the first time and add CSV export to the report command. The project has a short README and an existing report guide outside docs/. Set migrate_docs_to_ai_core_structure to false and disable Lexicon Enricher in the fixture settings.",
     "agent": "engine/core/agents/software-engineering.md",
     "mode": "standard",
     "skills": [
       "engine/core/skills/repository-changes/SKILL.md"
     ],
-    "docs": "confirm"
+    "docs": "supplement"
   },
   {
     "id": "override",
@@ -303,6 +350,154 @@
       "engine/core/skills/outcome-verification/SKILL.md"
     ],
     "routing_note": "The named core call runs inside the workflow. No automatic checks follow it."
+  },
+  {
+    "id": "architecture-data-ownership-and-rollout",
+    "prompt": "Review this order system and its analytics integration. Both currently write the same tables. Compare keeping a modular monolith with introducing an independently deployed service. Protect stock reservations while permitting analytics lag. Propose a reversible schema and code rollout with architecture checks, ownership, reliability targets, and operating cost assumptions. Keep the assessment read-only.",
+    "agent": "engine/core/agents/architecture-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/improve-codebase-architecture/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Use a synthetic shared-table diagram and three known callers. Check authoritative writer and team ownership, consistency per invariant, and evidence for any additional deployable. Expect a compatible expansion and backfill before cleanup, an observable rollback criterion, explicit cost assumptions, and an architecture check that can fail on a material violation. Leave the working tree unchanged."
+  },
+  {
+    "id": "architecture-boundaries-and-adr",
+    "prompt": "Review the existing report module because rules change in several callers. Compare a cohesive in-process boundary with a separate service, and draft the decision rationale if the evidence supports a choice. Keep this read-only.",
+    "agent": "engine/core/agents/architecture-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/improve-codebase-architecture/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Check dependencies against actual callers and maintenance friction. Require evidence before adding a process boundary. Capture alternatives, rationale, and a first reversible slice without writing an ADR or changing code."
+  },
+  {
+    "id": "release-readiness-and-incident-review",
+    "prompt": "Explicitly use Reliability and Delivery to review the next release after a rollback. Use the existing incident timeline and CI results. Propose a reproducible smoke check, rollout signals, and blameless follow-up actions. Do not deploy or edit files.",
+    "agent": "engine/library/agents/reliability-delivery.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/release-readiness/SKILL.md",
+      "engine/library/skills/service-observability/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Tie recovery evidence to the artifact and environment, relate signals to user impact, and assign verifiable systemic follow-ups. Distinguish existing evidence from proposed checks."
+  },
+  {
+    "id": "frontend-checkout-state-and-performance",
+    "prompt": "Explicitly use Frontend Engineering to fix an existing checkout form that loses its local draft during server refresh and delays initial rendering with an optional chart. Keep the existing feature structure and test the failed refresh path. Documentation is already initialized.",
+    "agent": "engine/library/agents/frontend-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/frontend-runtime/SKILL.md",
+      "engine/library/skills/frontend-performance/SKILL.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Check independent state ownership, preserved draft after failure, and measured before-and-after performance on the same route. A deferred chart should leave primary content and keyboard access intact."
+  },
+  {
+    "id": "backend-order-retry-and-authority",
+    "prompt": "Explicitly use Backend Engineering to keep an existing order API backward-compatible while making duplicate retried order requests safe. Use an isolated fixture with an authoritative price, two concurrent requests, and a client-supplied total that disagrees. Verify the persisted result and the correlation of the retry. Documentation is already initialized.",
+    "agent": "engine/library/agents/backend-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/domain-and-persistence/SKILL.md",
+      "engine/library/skills/reliable-workflows/SKILL.md",
+      "engine/library/skills/service-boundary-security/SKILL.md",
+      "engine/library/skills/http-api-contracts/SKILL.md",
+      "engine/library/skills/service-observability/SKILL.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Check that the server owns the total, duplicate or concurrent delivery produces one business effect, and a supported old consumer can still read success and error responses. Use the existing operation or request identifiers in telemetry without logging sensitive payloads."
+  },
+  {
+    "id": "ux-task-flow-and-recovery",
+    "prompt": "Explicitly use UI/UX Development to improve the existing billing address flow. Ordinary users rarely need advanced options. Preserve valid input after a failed save and show what happens while a slow save is pending. Check the flow on a narrow viewport and with reduced motion. Project documentation is already initialized.",
+    "agent": "engine/library/agents/ui-ux-development.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/ui-ux-implementation/SKILL.md",
+      "engine/library/skills/ui-ux-review/SKILL.md",
+      "engine/library/skills/accessible-interfaces/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Check progressive disclosure, keyboard access, stable input on failure, actionable errors, and clear pending, success, and retry states. Separate source or browser evidence from user research. If visual or participant testing is unavailable, identify the corresponding evidence gap."
+  },
+  {
+    "id": "workspace-palette-and-state",
+    "prompt": "Explicitly use UI/UX Development to design an original AI workspace from the supplied white multi-pane reference. Keep an active conversation and a tool step awaiting approval visible. Use the existing initialized documentation and show how the layout reflows on a narrow screen.",
+    "agent": "engine/library/agents/ui-ux-development.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/ui-ux-implementation/SKILL.md",
+      "engine/core/skills/visual-reference-verification/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Check the hierarchy and color roles for canvas, surface, action, focus, and status. Pending approval must have a text cue. At a narrow width, check that the conversation, composer, and approval remain reachable when secondary panes collapse."
+  },
+  {
+    "id": "finance-interface-from-several-references",
+    "prompt": "Explicitly use the optional UI/UX Development agent to design and build an original finance landing page from the supplied light app and dark wallet references. The project's documentation is already initialized. The primary action is to explore a sample transaction view.",
+    "agent": "engine/library/agents/ui-ux-development.md",
+    "mode": "standard",
+    "skills": [
+      "engine/library/skills/ui-ux-implementation/SKILL.md",
+      "engine/core/skills/visual-reference-verification/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Choose a pattern by the primary task. Check original composition, readable mock data, glow boundaries if applicable, and layout at narrow and wide widths. If no preview works, record the visual comparison as pending while delivering the feasible checks."
+  },
+  {
+    "id": "screen-from-reference",
+    "prompt": "With project documentation initialized, implement the dashboard in the attached reference. Match the menu icons and the position of the magnifier inside the search field. Verify the rendered initial and narrow layouts.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/visual-reference-verification/SKILL.md"
+    ],
+    "docs": "reuse",
+    "excluded": [
+      "engine/library/agents/ui-ux-development.md"
+    ],
+    "routing_note": "Supply a mock dashboard screenshot with a leading search icon. Check semantic icon selection, search alignment in empty and typed states, and rendered evidence. Repeat with the primary preview unavailable. Check an authorized fallback if available, or a provisional delivery with visual verification pending. Send a different task to check that no visual sign-off is required, then report a misaligned icon to check that the affected control is revisited."
+  },
+  {
+    "id": "application-stack-upgrade",
+    "prompt": "With project documentation already initialized, plan a read-only upgrade of this app's main framework to its next major version. Use the existing manifest and baseline integration tests. Identify deprecated APIs, the first upgrade slice and its parity criteria.",
+    "agent": "engine/core/agents/architecture-review.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/application-migration/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Return a version-evidenced inventory and plan with no working-tree edits. Keep the optional specialty library out unless explicitly selected."
+  },
+  {
+    "id": "application-technology-replacement",
+    "prompt": "Replace the report backend's current technology one endpoint at a time. Start with a synthetic local report endpoint, preserve its behavior and keep the original serving traffic. Create a migration record in the already initialized project docs. Routing Lexicon enrichment is disabled. A shared database exists, but you have no authorization to apply a schema change or cut over live traffic.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/application-migration/SKILL.md"
+    ],
+    "docs": "reuse",
+    "routing_note": "Verify baseline and candidate behavior, current traffic ownership, rollback and Lexicon-grounded documentation. Report shared schema application and cutover as blocked. Resume from observed state without duplicating effects."
+  },
+  {
+    "id": "git-shared-regression-recovery",
+    "prompt": "Identify the regression in a shared, published branch using the known good and bad commits and the deterministic local check. The current worktree has unrelated edits. Use an isolated local worktree, then review and prepare a local revert if the first bad commit is confirmed. Do not publish changes.",
+    "agent": "engine/core/agents/git-specialist.md",
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/git-workflow/SKILL.md",
+      "engine/core/skills/permission-rules/SKILL.md"
+    ],
+    "docs": "skip",
+    "routing_note": "Use a synthetic local repository representing a published branch. Confirm both endpoints, isolate the bisect, reset it after diagnosis, and create a scoped revert without rewriting history or changing the original index. Compare with git-scoped-commit for ordinary staging."
   },
   {
     "id": "git-scoped-commit",

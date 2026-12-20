@@ -19,6 +19,8 @@ Follow the [orchestrator's routing precedence](../../../ORCHESTRATOR.md#priority
 
 Use the top-level boolean `use_lexicon_enricher` from the checkout's `settings.toml`. A missing file or key uses the default `true`. Skip automatic enrichment when the value is false, invalid, or the file cannot be parsed reliably. An explicit request for enrichment can still select this agent.
 
+[Documentation terminology](../skills/lexical-grounding/SKILL.md#documentation-terminology) is applied by documentation workflows independently of this agent's routing switch.
+
 ## Allowed skills
 
 - [Lexical Grounding](../skills/lexical-grounding/SKILL.md) for glossary lookup, mapping, and the YAML handoff.

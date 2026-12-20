@@ -21,6 +21,8 @@ Start from the user?s named module, problem, or change. If the area is open-ende
 
 Read the relevant boundary map in `docs/ARCHITECTURE.md`, architecture decisions, and domain terms when available. Confirm one representative flow from a normal caller through persistence, I/O, or other side effects. Trace only the code needed to explain the observed friction. An explicit decision to use an existing dependency or boundary remains a constraint until the user revisits it.
 
+Map business contexts to the teams that own changes, deployment, data, and incident response. Identify handoffs or release dependencies that cause blocking coordination. Group rules that change together and keep them independent of framework, database, and provider types at the boundary. Base a proposed ownership change on the actual team structure and recurring friction.
+
 ### 2. Find places where an interface can hide more work
 
 A deep module gives callers a small interface to substantial behavior. Look for an interface that makes callers repeat the module's rules, sequencing, or error handling. Check for:
@@ -32,6 +34,8 @@ A deep module gives callers a small interface to substantial behavior. Look for 
 - Tests that repeatedly rebuild dependencies or mock private call order to reach ordinary behavior.
 
 Apply the deletion test. Trace where removed code would go. If removal centralizes responsibility or leaves callers simpler, it is a candidate. If the same decisions spread into consumers, keep the boundary and look for another improvement. Evaluate actual responsibilities and costs before introducing interfaces or adapters.
+
+Prefer a cohesive module within the existing deployable while it meets the observed need. Add an abstraction or process boundary when evidence shows a benefit such as independent scaling, ownership, or fault isolation and justifies the operational and consistency costs. Use the [architecture trade-off worksheet](references/architecture-report.md#architecture-trade-offs) for deployment boundaries, consistency, and synchronous or asynchronous work. Rank technical debt by recurring delivery friction, defects, and risk. Keep the affected paths and the cost of deferring the work visible alongside feature priorities.
 
 ### 3. Present evidence and compare candidates
 
@@ -50,9 +54,9 @@ Recommend a first candidate only when the evidence supports it. A graph can help
 
 If the user requested analysis only, finish after the recommendation. If a material product or architectural trade-off is unresolved, ask for that choice before implementation. When the task already specifies the boundary and authorizes edits, proceed within scope.
 
-Compare alternate interfaces only when their trade-offs matter. Show how a realistic caller uses each interface, what the module owns, and what it leaves to the caller. Consider transaction ownership, remote or external dependencies, and which failure details consumers need. Reuse an existing project pattern when it already satisfies the chosen design.
+Compare alternate interfaces only when their trade-offs matter. Show how a realistic caller uses each interface, what the module owns, and what it leaves to the caller. For API, event, file, and CLI boundaries, make the accepted shape, validation and normalization, observable errors, and compatibility explicit. Keep trust assumptions tied to checks at the relevant boundary. Consider transaction ownership, remote or external dependencies, and which failure details consumers need. Reuse an existing project pattern when it already satisfies the chosen design.
 
-Plan a behavior-preserving sequence from existing entry points. Add a compatibility seam if staged rollout requires it. Verify the smallest meaningful slice, then exercise the combined path. Update the project's existing glossary or decision record only for confirmed changes within the task. Publishing an RFC to an external system requires explicit authorization.
+Plan a behavior-preserving sequence from existing entry points. Add a compatibility seam if staged rollout requires it. Verify the smallest meaningful slice, then exercise the combined path. Where a durable boundary or service objective can be measured repeatably, define an [architecture check](references/architecture-report.md#repeatable-architecture-checks) with a fixture and threshold grounded in the requirement. Use the [architecture decision record format](references/architecture-report.md#architecture-decision-records) for material, confirmed decisions within the task. Publishing an RFC to an external system requires explicit authorization.
 
 [Upstream architecture skill](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture)
 

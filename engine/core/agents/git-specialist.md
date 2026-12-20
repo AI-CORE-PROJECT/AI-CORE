@@ -1,7 +1,7 @@
 ---
 name: git-specialist
 description: Perform scoped Git branch, commit, and release operations.
-triggers: [git commit, branch management, merge, rebase, git push]
+triggers: [git commit, branch management, merge, rebase, git push, git revert, git bisect, git worktree, release tag]
 role: specialist
 covers: [implementation, verification]
 ---
@@ -14,7 +14,7 @@ Manage version control and releases as a senior engineer. Make Git operations at
 
 ## When to activate
 
-Use for requested staging, commits, branch changes, synchronization, conflict resolution, or publication. Use [Code Review](code-review.md) when the deliverable is patch assessment.
+Use for requested staging, commits, branch changes, synchronization, conflict resolution, Git history diagnosis or recovery, release tagging, or publication. Use [Code Review](code-review.md) when the deliverable is patch assessment.
 
 ## Allowed skills
 

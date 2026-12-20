@@ -23,6 +23,10 @@ covers: [lexical grounding]
 4. Preserve explicit requirements and guardrails. Suggest only checks directly supported by the request, such as checking concurrent submissions when the user describes duplicate writes under concurrent requests. Leave implementation patterns and tools to the execution route. Capture up to three unresolved questions whose answers would change the solution, ordered by impact.
 5. Write one to three lines of executor context using supported terminology and preserving scope. Pass the original prompt alongside this handoff. Use [Requirements and Design Direction](../requirements-and-design-direction/SKILL.md) for a material decision that remains unresolved.
 
+### Documentation terminology
+
+Apply the terminology lookup in steps 1–3 to the project concepts covered by each new or expanded section. Use verified component, interface, and domain names. Check candidate terms against the project's code, configuration, or authoritative references and keep established project terminology. Preserve original text when supplementing existing documentation. When evidence cannot resolve a term, retain the source wording or describe the verified behavior directly. Apply this lookup regardless of `use_lexicon_enricher`. Use the results directly in the documentation and keep the YAML handoff for task routing.
+
 ## Expected output
 
 Return only one YAML block with the fields below. The tone values are `tecnico`, `operativo`, and `ejecutivo`. Each mapping uses `high`, `medium`, or `low` for confidence and `project`, `personal`, `builtin`, or `inferred` for source. Use `[]` for empty lists. Quote free-text scalars as needed for valid YAML.

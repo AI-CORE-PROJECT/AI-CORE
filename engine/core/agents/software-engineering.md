@@ -18,6 +18,8 @@ A general bugfix, refactor, or implementation is the primary deliverable.
 ## Allowed skills
 
 - [Repository Changes](../skills/repository-changes/SKILL.md) for an uncovered implementation or diagnosis step.
+- [Application Migration](../skills/application-migration/SKILL.md) to implement and verify an authorized slice of a technology change or stack version upgrade.
+- [Visual Reference Verification](../skills/visual-reference-verification/SKILL.md) for missing icon, alignment, or rendered checks when implementing an interface from a visual reference.
 
 ## Acceptance criteria
 

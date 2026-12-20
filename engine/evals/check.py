@@ -207,7 +207,7 @@ def check_cases(errors):
         seen.add(key)
         if case["mode"] not in {"fast", "standard", "strict"}:
             errors.append(f"{key}: unknown mode")
-        if case["docs"] not in {"skip", "reuse", "confirm"}:
+        if case["docs"] not in {"skip", "reuse", "create", "supplement"}:
             errors.append(f"{key}: unknown docs outcome")
         fixture = case.get("project_files", {})
         allowed_skills = route_links | set(fixture)

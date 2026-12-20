@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Extend API design, decision research, defensive security review, and full-stack integration with traceable evidence and cross-layer contract checks.
+
+- Extend architecture reviews with team and data ownership, consistency and deployment trade-offs, unit cost, repeatable architecture checks, and staged migration evidence.
+
+- Extend Git workflows for protected branches, outgoing diff review, merge and release conventions, isolated worktrees, and history recovery.
+
+- Refine code review with CI evidence, risk-ordered findings, explicit merge recommendations, and reviewable pull request descriptions.
+
+- Extend UI/UX guidance for task flow, progressive disclosure, reversible actions, visual hierarchy, accessible themes and motion, and observed usability testing.
+
+- Strengthen architecture decisions, maintainability reviews, reproducible tests, CI and recovery guidance, and blameless service incident reviews.
+
+- Enrich frontend and backend workflows with feature boundaries, performance and session checks, transactional persistence, retry recovery, and behavioral test coverage.
+
+- Add frontend patterns for dashboards, marketing pages, membership sites, freight explorers, and financial previews. Extend the visual check to image crops, contrast, and glow edges.
+
+- Check icon meaning, control alignment, and rendered fidelity for interfaces built from visual references. Report visual comparison as pending when rendering remains unavailable.
+
+- Add [application migration and modernization](features/application-migration.md) with slice records, behavior parity checks, and cutover and rollback gates.
+
+- Migrate existing documentation to [standard project paths](features/project-documentation.md#migration-to-standard-paths) by default, with a setting to keep the existing layout.
+
+- Create or supplement documentation on the first writable project scan, preserving existing coverage and applying terminology lookup regardless of the routing setting. See [Project documentation](features/project-documentation.md).
+
 - Ground colloquial task wording in project, personal, and built-in terminology before execution routing when it affects the task. See [Lexical grounding](features/task-routing.md#lexical-grounding).
 
 - Consolidate permissions and the default-enabled lexical enrichment switch in [settings.toml](SETUP.md#global-settings), carrying forward existing permission configuration.

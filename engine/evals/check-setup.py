@@ -94,6 +94,7 @@ def verify(base):
     run("-Client", "Codex,Claude,Copilot,Gemini")
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True
     settings.unlink()
     legacy = checkout / "permissions.json"
     legacy_settings = json.dumps({
@@ -110,6 +111,7 @@ def verify(base):
     assert '[git_push."https://github.com/example/project.git"]\n"main" = false\n"preview" = true' in migrated
     assert legacy.read_text(encoding="utf-8") == legacy_settings
     assert tomllib.loads(migrated)["use_lexicon_enricher"] is True
+    assert tomllib.loads(migrated)["migrate_docs_to_ai_core_structure"] is True
 
     legacy_toml = checkout / "permissions.toml"
     legacy_content = b'# Personal note\r\nedit_workspace = true\r\n[restricted]\r\ndeploy = false\r\n'
@@ -119,9 +121,15 @@ def verify(base):
     assert settings.read_bytes().endswith(legacy_content)
     assert legacy_toml.read_bytes() == legacy_content
     assert tomllib.loads(settings.read_text(encoding="utf-8")) == {
-        "use_lexicon_enricher": True, "edit_workspace": True, "restricted": {"deploy": False}
+        "use_lexicon_enricher": True,
+        "migrate_docs_to_ai_core_structure": True,
+        "edit_workspace": True,
+        "restricted": {"deploy": False},
     }
     customized = settings.read_bytes().replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
+    customized = customized.replace(
+        b"migrate_docs_to_ai_core_structure = true", b"migrate_docs_to_ai_core_structure = false"
+    )
     settings.write_bytes(customized)
     assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}

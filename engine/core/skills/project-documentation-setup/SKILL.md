@@ -1,7 +1,7 @@
 ---
 name: project-documentation-setup
-description: Initialize or migrate project documentation.
-triggers: [missing docs, migration]
+description: Initialize or supplement project documentation during the first project scan.
+triggers: [first project scan, missing docs, incomplete docs, migration]
 covers: [setup]
 ---
 
@@ -9,13 +9,14 @@ covers: [setup]
 
 ## Required inputs
 
-The confirmed project root, an eligible design, architecture, or new-feature task, existing project references, and explicit confirmation if docs/ is absent.
+The confirmed project root, available project references, the checkout?s `settings.toml`, and permission to edit the workspace.
 
 ## Execution steps
 
-1. Use the root of the project the user is working on. Prefer its Git root when it is a repository. For other projects, use the workspace folder or the project directory identified by the request. Use setup for design, architecture, or new-feature work with missing initial documentation. If `docs/` is absent, obtain explicit user confirmation before creating it. Skip scaffolding for read-only work, quick questions, minor debugging, or declined setup. Treat the AI-CORE checkout as the project only when it is the requested target. For an ambiguous root, a home or filesystem root, or forbidden writes, report the blocker and continue any independent work.
-2. Use `<project-root>/docs/` for generated project documentation and `docs/features/` for individual feature pages. Reuse an existing `docs/` folder and preserve its content. If `.project-docs/` or older generated documentation is present, follow [the migration guide](references/migrate-project.md) before filling gaps.
-3. If initialization is needed, inspect the top-level layout, existing project instructions, and the most relevant project documents. Create only the missing files below. Use English, portable relative links, and confirmed facts. Omit engine names, installation details, credentials, and session transcripts.
+1. Use the root of the project the user is working on. Prefer its Git root when it is a repository. For other projects, use the workspace folder or the project directory identified by the request. Treat the AI-CORE checkout as the project only when it is the requested target. Defer setup for read-only requests or blocked writes. For an ambiguous root or a home or filesystem root, report the blocker and continue independent work. On a first scan with permission to write, proceed whether documentation exists or not.
+2. Resolve `migrate_docs_to_ai_core_structure` from the checkout?s top-level settings. A missing file or key defaults to `true`. For `false`, keep existing documentation paths and supplement in place. If the setting is invalid or unreadable, defer migration and report the setting problem. Locate the project-designated index and `docs/INDEX.md` before scanning guides. The `<!-- project-documentation:initial-scan-complete -->` marker records coverage. When migration is enabled, also require `<!-- project-documentation:standard-structure-complete -->` in `docs/INDEX.md` to skip setup. If both coverage and the applicable migration are complete, resume the task. This also lets a project first scanned with migration disabled migrate on a later writable scan after enabling it.
+3. Discover relevant documentation through project instructions, indexes, the README, and existing guides, including material outside `docs/`. When migration is enabled, apply [the migration guide](references/migrate-project.md) before filling gaps, then use `docs/INDEX.md` and the standard paths below. With migration disabled, use the existing project index if present, or create `docs/INDEX.md` as needed, and retain the existing authoritative documents.
+4. Use [Lexical Grounding for documentation](../lexical-grounding/SKILL.md#documentation-terminology) before writing, regardless of `use_lexicon_enricher`. Compare existing coverage with the topics below. Link to authoritative material when it already covers a topic. Add verified gaps to relevant existing pages or create missing references under `docs/`. Preserve existing points, wording, and structure when adding detail. If existing claims conflict with the implementation or another authoritative source, preserve the claims and document the discrepancy with source links. Base additions on observable behavior, code, configuration, tests, or approved specifications. Flag material unknowns. Use English and portable relative links for additions. Omit engine names, installation details, credentials, and session transcripts.
 
    - **`PROJECT.md`** records the project's purpose, important locations, and verified workflows. For a project without code, capture its materials and how work is organized. Link to authoritative documents instead of repeating them. Omit unknown details.
    - **`TECH_STACK.md`** summarizes the main technologies the application actually uses and their verified versions. See [Technology stack](#technology-stack).
@@ -28,12 +29,14 @@ The confirmed project root, an eligible design, architecture, or new-feature tas
    - **`RULES.md`** records confirmed project rules that lack a source document. Omit it when the index can link directly to the existing rules or when no rules are known. Avoid turning inferred conventions or a one-off request into a standing rule.
    - **`INDEX.md`** links to the project overview, technology stack, visual design, business rules, data contracts, architecture, development, and applicable operations, testing, and project rules. Label links by when to read them. Add a Features section with links to existing feature pages as they become available.
 
-4. Create a missing `docs/features/` folder and add missing memory files to `docs/` even with a valid index. On first setup, record the existing features you can confirm from the project overview or normal entry points. Use [Project Change Documentation](../project-change-documentation/SKILL.md#feature-pages) for those pages and subsequent changes. Link them once from `INDEX.md` with a read cue. Preserve existing index content and leave project instruction files and client directories alone during fresh setup. If existing conventions or permissions prevent an addition, report the path. Pause only work that depends on a required missing file or index link.
-5. Verify that the required documents are present and linked from the index. Future sessions find the index through the user-level workflow. Resume the original request after initial setup is verified. For a partial run, preserve progress and complete the missing setup on retry.
+5. Create a missing `docs/features/` folder and add missing memory files to `docs/`. On first setup, record the existing features you can confirm from the project overview or normal entry points. Use [Project Change Documentation](../project-change-documentation/SKILL.md#feature-pages) to fill feature coverage and reuse existing pages. Link them once from the index with a read cue. Preserve existing index content and leave project instruction files and client directories alone during fresh setup. If existing conventions or permissions prevent an addition, report the path. Pause only work that depends on a required missing file or index link.
+6. Verify that the index links to all applicable references and that existing points were preserved. Add the coverage marker after that verification. Add the standard-structure marker only after verifying the enabled migration and its links. If a move is blocked, report the source and destination and leave migration pending. If setup is partial, preserve progress and complete the missing work on the next writable scan. Resume the original request.
+
+Use the standard paths below for migrated material and new references. When migration is disabled, reuse existing authoritative pages and the selected index throughout.
 
 ### Technology stack
 
-During the first scan of a writable project without `docs/`, create `docs/TECH_STACK.md` and link it once from `docs/INDEX.md`. If filling a missing file in an existing documentation set, reuse or link the authoritative stack inventory when one already exists.
+During the first scan of a writable project without `docs/`, create `docs/TECH_STACK.md` and link it once from `docs/INDEX.md`. When migration is enabled, put the stack inventory in `docs/TECH_STACK.md`. With migration disabled, reuse or link an existing authoritative inventory.
 
 Use the application's entry points and active build or deployment configuration to identify its main runtime, languages, frameworks, data stores, and essential platform or build tooling where applicable. Keep one short row per principal technology with its role, version, and a relative link to the source. Omit secondary packages, transitive dependencies, and unused tooling.
 
@@ -92,7 +95,7 @@ For a workspace containing a style guide and release runbook, link both from the
 
 ### Verification
 
-Confirm documentation paths are under root-level `docs/` and feature pages under `docs/features/`. Resolve links from the index to local files. Spot-check version entries, visual rules, business rules, data contracts, architecture boundaries, and workflow commands against their linked sources. Check that the generated documentation can be read from the active workspace and that existing files were preserved. A second setup run preserves existing files and links unless a missing item or legacy migration still needs attention. Check each managed memory file stays within 45 lines.
+Confirm new reference pages are under root-level `docs/` and new feature pages under `docs/features/`. Resolve index links from the selected index location, including links to reused pages outside `docs/`. Spot-check terminology, version entries, visual rules, business rules, data contracts, architecture boundaries, and workflow commands against their linked sources. Verify that existing points remain in the documentation and that re-running setup adds only missing coverage or links. Check each managed memory file stays within 45 lines.
 
 ## Expected output
 

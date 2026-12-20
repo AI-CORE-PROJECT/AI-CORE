@@ -4,6 +4,8 @@ The [installer](../tools/setup.ps1) writes a shared Markdown entry file with a h
 
 Target project context is stored in Markdown under its root docs directory. The [documentation setup guide](../core/skills/project-documentation-setup/SKILL.md) defines the index, feature paths, and short memory files.
 
+The [application migration record](../core/skills/application-migration/references/migration-record.md) defines the Markdown fields, evidence, and state transitions for a resumable migration initiative.
+
 ## Lexicons
 
 Put project terminology in `.ai-core/lexicon.yaml` at the project root and personal terminology in `.yaml` or `.yml` files under `~/.ai-core/lexicons/`. Use a `terms` sequence. Each entry contains an `aliases` sequence of nonempty strings, a nonempty `canonical` string, and an optional `domain` string to restrict the match to that task domain. Active personal skills may declare terms in a fenced YAML block with the same shape under a `Lexicon` heading. See the [built-in lexicon](../core/skills/lexical-grounding/lexicon.yaml) for an example.

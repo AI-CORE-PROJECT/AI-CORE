@@ -130,6 +130,7 @@ function Initialize-Settings($checkoutPath) {
         $content = $workflowSettings + $newline + $newline + $legacyToml.Text
         $original.Bom = $legacyToml.Bom
     } elseif (($legacy = Get-InstructionFile (Join-Path $checkoutPath 'permissions.json')).Exists) {
+        $workflowKeys = @('use_lexicon_enricher', 'migrate_docs_to_ai_core_structure')
         $settings = ConvertFrom-Json -InputObject $legacy.Text
         if ($settings -isnot [pscustomobject]) { throw 'Expected an object in permissions.json.' }
         foreach ($setting in $settings.PSObject.Properties) {
@@ -149,7 +150,7 @@ function Initialize-Settings($checkoutPath) {
                 continue
             }
             $pattern = '(?m)^' + [regex]::Escape($setting.Name) + ' = (?:true|false)(?=\r?$)'
-            if ($setting.Name -ceq 'use_lexicon_enricher' -or $setting.Value -isnot [bool] -or $content -cnotmatch $pattern) {
+            if ($setting.Name -cin $workflowKeys -or $setting.Value -isnot [bool] -or $content -cnotmatch $pattern) {
                 throw "Unknown or invalid permission in permissions.json. Review the old file before migrating."
             }
             $value = $setting.Value.ToString().ToLowerInvariant()

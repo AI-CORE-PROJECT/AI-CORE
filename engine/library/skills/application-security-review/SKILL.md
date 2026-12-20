@@ -11,9 +11,10 @@ The authorized review scope, affected operations and assets, and available code 
 
 ## Execution steps
 
-1. Scope the assets, actors, entry points, and trust boundaries that the change affects. Identify who should access sensitive data or perform privileged actions and where the restriction is enforced.
-2. Inspect relevant controls such as server-side authorization, input handling, secrets, dependency integrity, or sensitive logging. For web applications, map findings to applicable OWASP ASVS requirements and record the edition used. Use NIST SSDF for development-process questions.
-3. Record the observed gap, conditions, impact, and a defensive fix. Distinguish a source-level finding from an unverified assumption. Recommend checks that validate the expected control and report the scope of any checks performed. Reserve conformance claims for verified requirements within a defined scope.
+1. Scope assets, actors, entry points, and trust boundaries. Model the affected critical flows first, such as sign-in, session changes, payments, exports, webhooks, and administrative actions. Identify the authorized actor and exact resource, the enforcement boundary, and downstream effects.
+2. Inspect relevant controls in the authorized source and configuration. Verify that object ownership, roles, and tenant scope are enforced server-side and independent of client flags. Review schema validation, output handling, parameterized queries, secret exposure, PII in logs or responses, rate limits, CORS, and outbound destination controls for URL-fetching or webhooks. Use [OWASP SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) for defensive outbound controls and map applicable web requirements to the chosen OWASP ASVS edition.
+3. Where the trust chain changes, inspect dependency updates and locks, base image provenance and pinning, signature or attestation verification required by the project, and the scope and lifetime of CI/CD credentials. Use NIST SSDF for development-process questions.
+4. Prioritize observed control gaps by impact and the prerequisites supported by the evidence. Give a concrete defensive fix and a regression or automated control check limited to authorized fixtures. Separate source findings from unverified assumptions. Report the scope of checks and keep conformance claims tied to verified requirements.
 
 Use [Service Boundary Security](../service-boundary-security/SKILL.md) when the finding needs operation-level authorization, tenant isolation, or browser-boundary checks.
 

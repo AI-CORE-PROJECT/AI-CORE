@@ -15,17 +15,19 @@ Acceptance criteria, affected entry point, supported behavior, and existing test
 
 1. Map each material requirement or regression to an observable outcome. Pick representative success, boundary, and failure cases. Add compatibility, retry, or concurrency cases where the changed behavior makes them relevant.
    When [Lexicon Enricher](../../agents/lexicon-enricher.md) suggests a check, confirm it against the original request and use it to close a relevant coverage gap.
-2. Use the narrowest test layer that exercises the risk. Use integration or contract tests for interactions that mocks would hide. Keep setup local and control clocks, random data, and dependencies when they can make outcomes flaky.
+2. Use the narrowest test layer that exercises the risk. Use integration or contract tests for interactions that mocks would hide. Control time, seeds, and remote responses when they can make outcomes flaky. Use the project's pinned runtimes and fixtures. Use existing isolated services or containers where a real database, queue, or network boundary is part of the behavior. Record the setup needed to rerun the case.
 3. Assert observable outcomes and material side effects. Check call sequences when the order is itself a contract. Verify a regression test fails for the intended reason before a fix when feasible. Report what passed, what was skipped, and which behaviors remain unverified.
 
 ### Choose the test layer
 
 | Risk | Preferred evidence |
 | --- | --- |
-| Deterministic business rule | Focused test of observable output and relevant state transitions |
+| Deterministic business rule | Fast unit test of observable domain output and relevant state transitions with infrastructure kept outside the test |
+| Frontend interaction or a user-visible error | Component or integration test driving user inputs and asserting rendered results, focus, or retained state |
 | Database constraint or server permission | Integration test exercising the real boundary with isolated records |
 | Older consumer or regenerated client | Contract or compatibility check using the supported artifact |
 | Critical user journey across layers | Focused end-to-end check with representative input and the actual entry point |
+| Deployment or environment wiring | Small smoke check through the deployed entry point in an authorized environment |
 
 ### Choose coverage by impact
 

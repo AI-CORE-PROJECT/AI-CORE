@@ -6,11 +6,11 @@ Initialize or complete the target project's documentation.
 
 ## When to activate
 
-Design, architecture, or new-feature work needs missing initial documentation.
+A first project scan needs documentation initialization or a coverage review, or the user requests documentation setup.
 
 ## Allowed skills
 
-- [Project Documentation Setup](../../core/skills/project-documentation-setup/SKILL.md) for eligible initial documentation or migration.
+- [Project Documentation Setup](../../core/skills/project-documentation-setup/SKILL.md) for initialization, supplementation, and migration to standard filenames when enabled.
 
 ## Acceptance criteria
 
@@ -18,4 +18,4 @@ Verify required files and index links, preserve existing documentation, and repo
 
 ## Limits
 
-Obtain explicit confirmation if docs/ is absent. Skip scaffolding for read-only work, quick questions, minor debugging, or declined setup.
+Follow the [first-scan and write rules](../../../ORCHESTRATOR.md#priority-and-context).

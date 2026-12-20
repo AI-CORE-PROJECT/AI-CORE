@@ -11,11 +11,12 @@ The affected user path, state ownership, existing runtime contract, and relevant
 
 ## Execution steps
 
-1. Group code by product capability. Keep rendering, request orchestration, and domain logic distinct where the separation makes them easier to change or test. Reuse shared components when semantics and behavior match.
+1. Group new code by product capability within existing project conventions. Keep feature-specific screens, hooks, and adapters near their feature. Keep UI components declarative by moving domain decisions, data mapping, and network calls to the existing domain, service, hook, or state boundary as appropriate. Reuse shared components when semantics and behavior match.
 2. Keep local interaction state near its owner. Share application state only when multiple features need it. Treat remote data as server-owned. Define query keys, freshness, revalidation, and invalidation. Scope private entries to the user or tenant and clear them when the session changes.
 3. Use optimistic updates only when a failed or conflicting write can be reconciled. Account for newer changes before rolling back an older request. Preserve valid input, handle stale responses, and make pending, empty, error, offline, and permission states explicit where reachable. Queue offline writes only if the product defines replay and conflict behavior.
 4. Give immediate validation feedback in the client. Map server validation and permission errors back to the affected controls or actions. The server enforces the rule even when the interface hides an operation.
-5. Test the primary path and a relevant failure such as a timeout, stale response, failed mutation, reconnect, or account switch.
+5. Apply [Service Boundary Security](../service-boundary-security/SKILL.md#browser-facing-checks) when rendering untrusted content, changing session storage, or exposing configuration to the browser. Preserve native semantics, keyboard access, and recoverable input states using [Accessible Interfaces](../accessible-interfaces/SKILL.md).
+6. Use [Behavioral Test Design](../../../core/skills/behavioral-test-design/SKILL.md#choose-the-test-layer) to test the primary path and a relevant failure such as a timeout, stale response, failed mutation, reconnect, or account switch.
 
 ### Ownership and failure checks
 
