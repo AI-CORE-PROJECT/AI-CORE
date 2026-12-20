@@ -147,6 +147,23 @@ def check_context_boundary(errors):
         check_routing_header(path, path.parent.name, errors)
 
 
+def check_core_boundary(errors):
+    library = ENGINE / "library"
+    for path in sorted((ENGINE / "core").rglob("*.md")):
+        source = without_fences(path.read_text(encoding="utf-8"))
+        for bracketed, unbracketed in LINK.findall(source):
+            destination = bracketed or unbracketed
+            target = urlsplit(destination)
+            if target.scheme or target.netloc or not target.path:
+                continue
+            resolved = (path.parent / unquote(target.path)).resolve()
+            if resolved == library or library in resolved.parents:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: core links to optional library target {destination}. "
+                    "Link to core guidance or put the optional handoff in the library catalog."
+                )
+
+
 def check_cases(errors):
     orchestrator = (ROOT / "ORCHESTRATOR.md").read_text(encoding="utf-8")
     if len(orchestrator.splitlines()) >= 60:
@@ -189,11 +206,6 @@ def check_cases(errors):
         errors.append(f"Core agents missing from the routing table: {sorted(core_roles - route_links)}")
     if route_links & catalog_links:
         errors.append("Optional specialties must not appear in the core routing table")
-    for path in (ENGINE / "core").rglob("*.md"):
-        for _, target in LINK.findall(path.read_text(encoding="utf-8")):
-            if "library/" in target:
-                errors.append(f"{path.relative_to(ROOT)}: core depends on an optional specialty")
-
     cases = json.loads((ENGINE / "evals/routing-cases.json").read_text(encoding="utf-8"))
     seen = set()
     if len(cases) < 10:
@@ -240,6 +252,7 @@ def main():
         if path.suffix.lower() not in {".png", ".webp"}:
             check_links(path, path.read_text(encoding="utf-8"), errors)
     check_context_boundary(errors)
+    check_core_boundary(errors)
     case_count = check_cases(errors)
     if errors:
         raise SystemExit("\n".join(errors))

@@ -44,3 +44,25 @@ Choose a fitness function when it can demonstrate a material architectural requi
 Follow the project's existing ADR format and location. Record material choices about technologies, boundaries, or exceptions when maintaining project documentation is within scope. Reuse the project's durable decisions record if it has no separate ADR convention. Mark an unresolved proposal as proposed and an approved decision as accepted.
 
 Include a title, date, status, and owner when known. Explain the decision context, constraints, rejected alternatives and their trade-offs, selected option and rationale, and consequences. Record a review date or an observable revisit trigger, such as a persistent latency objective miss or a change in team ownership. Link relevant evidence, architecture checks, and any superseded decision. Preserve decision history and link to it from affected architecture documentation.
+
+## Scope, rejected alternatives, and guardrails
+
+Use the four headings below in the language of the deliverable. Keep entries concise and evidence-based. Keep each heading and use “None identified” where the available evidence yields no entries.
+
+### Non-goals
+
+- Name the feature, integration, or segment deferred from the current scope. State the supported scope or workflow and add a review date or observable trigger when applicable.
+
+### Rejected alternatives
+
+- Record each evaluated option, the concrete reason it was rejected, and the viable option selected or proposed. Ground the reason in evidence such as cost, latency, security, or operating complexity. Put options that still need evaluation under open questions.
+
+### Anti-slop rules and how to automate them
+
+- For each guardrail, name the disallowed pattern, the permitted pattern, library, or workflow, and the lint rule, type check, CI check, or test that should enforce it. State whether enforcement exists or is proposed. Name the relevant command or check and what violation it should catch.
+- Mark a guardrail as temporary when it depends on a current limitation. Name the limitation and the date or observable condition for reviewing or retiring the rule.
+- Compare each guardrail with existing code, tests, and CI where available. Cite contradictory paths or check results and state what needs to change or be confirmed. Record missing access or evidence under open questions.
+
+### Open questions and assumptions to validate
+
+- Record each unresolved assumption or decision, the evidence needed to resolve it, and which recommendation or guardrail depends on it.

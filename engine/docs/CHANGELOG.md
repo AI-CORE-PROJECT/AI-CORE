@@ -2,6 +2,10 @@
 
 ## 1.0
 
+- Add a shared decision report format for architecture assessments and guardrail changes, with permitted alternatives, enforcement status, and revisit criteria.
+
+- Require risk-based verification evidence and hold dependent automation when required checks cannot run. Enforce the core-to-library link boundary with resolved repository paths.
+
 - Record 1.0 as the current project version. Routine changes remain in the 1.0 series until the project owner announces a new version.
 
 - Release AI-CORE under the MIT License and record Albert Castiñeira Aranda as its creator.

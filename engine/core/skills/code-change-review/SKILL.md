@@ -20,6 +20,12 @@ The patch or target paths, intended behavior, relevant callers and tests, and an
 
 ### Read the change in context
 
+Review architectural boundaries before style. Trace dependency direction, ownership of side effects, and process or environment isolation where they affect callers. Flag ambiguous APIs, local workarounds, duplicated rules, and framework internals that leak across a boundary. Ask which design can remove a proposed bypass before accepting a comment that justifies it.
+
+Apply the [verification gates](../outcome-verification/SKILL.md#evidence-and-verification-gates) to the review disposition and report.
+
+When reviewing a patch that adds or changes an architectural guardrail, use the [decision report block](../improve-codebase-architecture/references/architecture-report.md#scope-rejected-alternatives-and-guardrails) to check its permitted alternative, enforcement, and consistency with existing code and CI.
+
 Identify the intended behavior, the old behavior, and the consumer most likely to be affected. Compare the diff with existing tests or contracts before assigning severity. If history or a complete diff is unavailable, state the available baseline and scope findings to it.
 
 | Priority | What to verify |

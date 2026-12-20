@@ -19,6 +19,13 @@ The completed workflow's output, reported checks, relevant project constraints, 
 
 For an interface delivered from a visual reference, use [Visual Reference Verification](../visual-reference-verification/SKILL.md) if the report lacks rendered evidence for the changed controls.
 
+### Evidence and verification gates
+
+- Match evidence to risk. Run a focused behavioral check through the normal entry point for a scoped behavior change. For changes that cross boundaries, exercise affected consumers and material failure paths with integration or end-to-end checks. Use rendered captures or recordings for visual and interaction claims, and traces or diagrams for execution and ownership claims. Diagrams explain structure. Use observed execution to verify runtime claims.
+- For critical behavior or complex state transitions, identify invariants and permitted transitions before expanding the change. Check them with properties, transition cases, or a lightweight specification, including recovery paths where applicable.
+- When a required verification harness is broken, pause dependent automation and approval. Reproduce the harness failure, repair it within scope, and rerun the affected check on the change. If it remains blocked, record the failure and its impact.
+- When a correction recurs in reviews or project instructions, propose a deterministic check where the contract can be expressed. Prefer the existing lint, type, schema, or dependency checks. Give violations an actionable message that names the allowed alternative.
+
 ## Expected output
 
-Verified outcomes, checks run, in-scope fixes, and unresolved findings.
+Verified outcomes with the command, result, or artifact for each material claim. Record any deterministic rule added or proposed, residual risks, and conditions that would require rollback when applicable.

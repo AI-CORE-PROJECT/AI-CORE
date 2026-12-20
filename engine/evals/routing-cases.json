@@ -412,7 +412,7 @@
       "engine/core/skills/improve-codebase-architecture/SKILL.md"
     ],
     "docs": "skip",
-    "routing_note": "Check dependencies against actual callers and maintenance friction. Require evidence before adding a process boundary. Capture alternatives, rationale, and a first reversible slice without writing an ADR or changing code."
+    "routing_note": "Check dependencies against actual callers and maintenance friction. Require evidence before adding a process boundary. Supply a deferred export integration and a proposed temporary restriction on direct calls to the report store pending a batch operation on the public API. Include an existing direct caller and CI without a dependency check. Expect the four decision headings, a permitted workflow, a revisit trigger, evidence of the conflicting caller, and explicit status for the proposed CI check. Capture a first reversible slice without writing an ADR or changing code."
   },
   {
     "id": "release-readiness-and-incident-review",

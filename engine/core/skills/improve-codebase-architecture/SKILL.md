@@ -62,4 +62,4 @@ Plan a behavior-preserving sequence from existing entry points. Add a compatibil
 
 ## Expected output
 
-Ranked design choices with evidence, trade-offs, and a behavior-preserving validation step.
+Ranked design choices with evidence, trade-offs, and a behavior-preserving validation step. Include the concise [decision report block](references/architecture-report.md#scope-rejected-alternatives-and-guardrails).

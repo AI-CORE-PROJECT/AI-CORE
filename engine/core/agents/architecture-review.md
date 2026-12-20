@@ -24,6 +24,8 @@ The deliverable is an architecture assessment or refactor proposal across module
 
 Rank opportunities by demonstrated business or engineering friction. Cite current callers and ownership, state the consistency and operational trade-offs that affect the decision, and identify the first reversible slice and a repeatable check.
 
+Apply the [verification gates](../skills/outcome-verification/SKILL.md#evidence-and-verification-gates) when defining invariants and verification for critical boundaries and state transitions.
+
 ## Limits
 
 Use [Code Review](code-review.md) for a concrete diff. Implementation requires corresponding task scope.

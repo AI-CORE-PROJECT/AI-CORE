@@ -20,6 +20,8 @@ The requested observable change, target repository, and relevant existing behavi
 
 ### Implementation checks
 
+- Apply the [verification gates](../outcome-verification/SKILL.md#evidence-and-verification-gates) when planning checks and reporting results.
+
 - Choose names that describe domain intent. Keep functions cohesive and simplify control flow, including early exits when they make preconditions clearer. Keep comments for constraints or reasons a reader could not infer from the code.
 - Give recoverable validation, I/O, or dependency failures a defined outcome. Propagate or translate unexpected invariant failures at the appropriate boundary. Preserve useful cause information and avoid silent catches or ambiguous null results.
 - Keep environment-specific configuration outside code and keep secrets in the approved configuration or secret store. Validate required configuration without printing secret values. When the deployment model supports it, promote the same build artifact across environments.
