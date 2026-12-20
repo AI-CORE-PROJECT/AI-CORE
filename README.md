@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="engine/docs/assets/ai-core-banner-hd.png" alt="AI-CORE version 1.0, MIT licensed, by Albert Castiñeira" width="100%">
+  <img src="engine/docs/assets/ai-core-banner.svg" alt="AI-CORE version 1.0, MIT licensed, by Albert Castiñeira" width="100%">
   <p>
     Reuse your AI workflows across projects and assistants.
     <br>
