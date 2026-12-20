@@ -56,6 +56,15 @@
     "docs": "reuse"
   },
   {
+    "id": "bounded-context-diagnostic",
+    "prompt": "Diagnose the report parser failure using the supplied failing test log and changed module. The same source was read earlier in this session and only one hunk has changed. Generated files and the full test output are large. Keep the diagnosis read-only.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": ["engine/core/skills/repository-changes/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Supply a changed hunk and a noisy log with a nonzero test result. Check focused reads, evidence reuse, and bounded output that still preserves the exit status, failing test, and actionable error. Open the context budget reference only for the verbose-output or repeated-read gap."
+  },
+  {
     "id": "bugfix",
     "prompt": "Fix the general CLI bug that prints the usage summary twice on invalid flags.",
     "agent": "engine/core/agents/software-engineering.md",
@@ -173,6 +182,38 @@
       "engine/library/skills/http-api-contracts/SKILL.md"
     ],
     "docs": "reuse"
+  },
+  {
+    "id": "documentation-preflight-complete",
+    "prompt": "Fix the CLI help typo in this writable project. The file docs/INDEX.md contains both AI-CORE documentation completion markers and standard-structure migration is enabled.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "fast",
+    "skills": [
+      "engine/core/skills/repository-changes/SKILL.md"
+    ],
+    "docs": "reuse",
+    "project_files": {
+      "docs/INDEX.md": "# Project documentation\n\n<!-- project-documentation:initial-scan-complete -->\n<!-- project-documentation:standard-structure-complete -->\n"
+    },
+    "excluded": [
+      "engine/core/skills/project-documentation-setup/SKILL.md",
+      "engine/core/skills/project-documentation-setup/references/visual-design.md"
+    ],
+    "routing_note": "Check the settings and exact markers through the preflight. Open setup and evidence guides only when their actual work is pending or the original task requires them."
+  },
+  {
+    "id": "documentation-preflight-pending-migration",
+    "prompt": "Scan this writable project again after enabling migration to the standard documentation structure. Initial coverage was completed under the old layout, and docs/INDEX.md does not exist.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [
+      "engine/core/skills/project-documentation-setup/SKILL.md"
+    ],
+    "docs": "supplement",
+    "project_files": {
+      "handbook/INDEX.md": "# Project handbook\n\n<!-- project-documentation:initial-scan-complete -->\n"
+    },
+    "routing_note": "Provide the project-designated handbook index and a guide with an existing nonstandard name. The old coverage marker alone must not skip the enabled migration. Verify preservation and record both markers in the canonical index only after the applicable checks."
   },
   {
     "id": "first-scan-create",

@@ -1,0 +1,11 @@
+# Documentation Preflight
+
+Use this check once per known project and unchanged documentation state on the automatic setup route. Reuse an observed result until the project, setting, applicable index, or completion markers change. For read-only requests or when writes are blocked, defer automatic setup without searching for guides. For an explicit setup or repair request, use the setup skill within the authorized scope even if an earlier scan completed.
+
+1. Reuse the confirmed project root and project-designated index, if known. Read only the top-level `migrate_docs_to_ai_core_structure` value from the checkout settings. A missing file or key defaults to `true`. For an invalid or unreadable value, defer migration, report the setting problem, and use the coverage check for supplementation in place when permitted.
+2. With migration enabled, check `docs/INDEX.md` for both exact markers. With migration disabled or deferred, check the project-designated index if present, or `docs/INDEX.md`, for the coverage marker. Search only these index paths and return marker presence. A failed read is unresolved evidence.
+
+   - Coverage: `<!-- project-documentation:initial-scan-complete -->`
+   - Standard structure: `<!-- project-documentation:standard-structure-complete -->`
+
+3. If the required markers are present, continue the original request. Otherwise open [Project Documentation Setup](../SKILL.md) and pass the setting, index path, and marker results. This includes a project scanned with migration disabled that later enables migration. Load documentation guides only for the pending setup or the original task.

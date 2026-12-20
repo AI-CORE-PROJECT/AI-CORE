@@ -32,14 +32,14 @@ In initialized project documentation, for each confirmed existing feature found 
 | Changed local setup or development commands | Update `docs/DEVELOPMENT.md` and verified commands |
 | Changed deployment, monitoring, or recovery | Update the authoritative runbook and `docs/OPERATIONS.md` when applicable |
 | Changed suites, test data, or CI test requirements | Update `docs/TESTING.md` when applicable, or the test section of `docs/DEVELOPMENT.md` |
-| Changed shared visual rules or UI behavior | Update `docs/DESIGN.md` and its source references using the [visual design rules](../project-documentation-setup/SKILL.md#visual-design) |
-| Changed principal technology or version | Update `docs/TECH_STACK.md` or its linked source using the [stack evidence rules](../project-documentation-setup/SKILL.md#technology-stack) |
+| Changed shared visual rules or UI behavior | Update `docs/DESIGN.md` and its source references using the [visual design rules](../project-documentation-setup/references/visual-design.md#visual-design) |
+| Changed principal technology or version | Update `docs/TECH_STACK.md` or its linked source using the [stack evidence rules](../project-documentation-setup/references/technology-and-operations.md#technology-stack) |
 | Changed business behavior or invariant | Update `docs/BUSINESS_RULES.md` and affected feature pages |
-| Changed integration, model, or persistence contract | Update `docs/DATA_CONTRACTS.md` and its references using the [contract evidence rules](../project-documentation-setup/SKILL.md#business-rules-and-data-contracts) |
+| Changed integration, model, or persistence contract | Update `docs/DATA_CONTRACTS.md` and its references using the [contract evidence rules](../project-documentation-setup/references/domain-and-architecture.md#business-rules-and-data-contracts) |
 | Small internal change | Brief project history entry linked from the existing index where applicable |
 | Confirmed user-authored change | The same destinations, recording only behavior you can verify |
 
-Apply the [operations and testing conditions](../project-documentation-setup/SKILL.md#operations-and-testing) when deciding whether to create a dedicated guide.
+Apply the [operations and testing conditions](../project-documentation-setup/references/technology-and-operations.md#operations-and-testing) when deciding whether to create a dedicated guide.
 
 ### Example
 

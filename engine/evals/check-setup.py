@@ -21,6 +21,10 @@ def verify(base):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
 
+    fork_url = "https://git.example.invalid/engineering/ai-core.git"
+    subprocess.run(["git", "init", "--quiet", str(checkout)], check=True)
+    subprocess.run(["git", "-C", str(checkout), "remote", "add", "origin", fork_url], check=True)
+
     entry = base / "workflow entry.md"
     settings = checkout / "settings.toml"
     profile_dirs = {name: user_dir / name for name in ("Codex", "Claude", "Copilot", "Gemini", "Kiro", "Vibe")}
@@ -92,6 +96,9 @@ def verify(base):
         encoding="utf-8",
     )
     run("-Client", "Codex,Claude,Copilot,Gemini")
+    assert subprocess.check_output(
+        ["git", "-C", str(checkout), "remote", "get-url", "origin"], text=True
+    ).strip() == fork_url
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True

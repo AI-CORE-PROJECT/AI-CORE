@@ -1,8 +1,12 @@
 # Set Up AI-CORE
 
+If you are choosing between chat, a local client, or a team rollout, start with the [getting started guide](GET_STARTED.md).
+
 ## Clone the repository
 
 AI-CORE configures how your local AI clients load their shared workflow. Clone it directly into your user home directory with the exact folder name `.ai-core`. Setup, detection, doctor, and uninstall all require this checkout location.
+
+For an [organization fork](FORKS.md), substitute the fork's clone URL in the commands below. Keep the same checkout path and run the launchers from the fork.
 
 On Windows (PowerShell):
 
@@ -44,12 +48,12 @@ The installer updates the block delimited by the exact lines below. Rerunning se
 
 Open an assistant with terminal access to the checkout or give it the repository link, then send this request.
 
-> Set up AI-CORE for my current local client. Use the checkout at ~/.ai-core or clone the repository there. Follow the AI-assisted setup steps in engine/docs/SETUP.md, show me what would move, and ask before migrating anything.
+> Help me connect AI-CORE to the AI client I already use. Identify the client and tell me if a required capability is missing. Use the checkout at ~/.ai-core or clone the repository there. Follow engine/docs/SETUP.md, keep my existing resources in place, and verify the connection. If I ask to move resources, show me what would move and ask before applying the migration.
 
-1. Run the platform launcher with `-Mode Inventory` and the selected `-Client` option. Show the user the candidate sources and destinations, skipped items, and the risk that a client may stop finding resources at their old paths. Keep the migration plan fingerprint from the output.
-2. Connect the client with `-Client <name> -SkipMigration`. This installs the connection without requiring interactive terminal input.
-3. If the user explicitly approves the preview, run the launcher with `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. Use the same client selection throughout. If the plan changed, show the new inventory and obtain fresh approval. If the user declines, keep the resources where they are.
-4. Run `--doctor -Client <name>` and report the outcome.
+1. Identify the current client and execution environment. Use the launcher's `-Mode Detect` when client selection is unclear. If the assistant has no local terminal access, provide the [chat-only starting path](GET_STARTED.md#try-the-workflow-in-chat) or the relevant local setup steps.
+2. Connect the identified client with `-Client <name> -SkipMigration`. This installs the connection without requiring interactive terminal input for resource moves. Run `--doctor -Client <name>` and report the result in plain language.
+3. If the user asks to migrate resources, run `-Mode Inventory -Client <name>` first. Show the candidate sources, destinations, and skipped items. Keep the reported plan fingerprint and request approval for those moves.
+4. After explicit approval, run `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. If the plan changes, preview it and obtain fresh approval. Check the connection again after migration.
 
 ## Global settings
 

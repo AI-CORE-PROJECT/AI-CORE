@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.0
+
+- Record 1.0 as the current project version. Routine changes remain in the 1.0 series until the project owner announces a new version.
+
+- Release AI-CORE under the MIT License and record Albert Castiñeira Aranda as its creator.
+
+- Add starting paths for chat users, assisted installation, independent developers, and organization pilots.
+
+- Document organization fork installation, shared defaults, and upstream maintenance, and verify setup against a custom fork remote.
+
+- Bound repeated reads and verbose tool output, and document compact session continuity for long workflows.
+
+- Check documentation completion before loading setup and open detailed evidence guides by topic.
 
 - Extend API design, decision research, defensive security review, and full-stack integration with traceable evidence and cross-layer contract checks.
 

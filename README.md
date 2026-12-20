@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="engine/docs/assets/ai-core-logo.png" alt="AI-CORE logo" width="160">
-  <h1>AI-CORE</h1>
+  <img src="engine/docs/assets/ai-core-banner.webp" alt="AI-CORE version 1.0, MIT licensed, by Albert Castiñeira" width="100%">
   <p>
     One portable workflow hub for your AI assistants.
     <br>
@@ -9,6 +8,10 @@
 </div>
 
 AI-CORE brings your workflows, agents, and skills together so you can reuse the same setup across projects, machines, and supported AI assistants. It gives your project rules and your own resources priority, then draws on its built-in agents and skills to fill gaps in the workflow. For example, if your implementation skill leaves a change unverified, AI-CORE can apply a focused check before the task is complete.
+
+Created by Albert Castiñeira Aranda and released under the [MIT License](LICENSE). See [NOTICE](NOTICE) for project attribution.
+
+**Project version [1.0](VERSION).** Routine changes continue under 1.0. See the [version policy](engine/docs/PROJECT.md#version-policy) and [changelog](engine/docs/CHANGELOG.md).
 
 Use the root [`~/.ai-core/agents/`](agents/README.md) and [`~/.ai-core/skills/`](skills/README.md) as your central folders for personal resources you previously kept in each client's user profile. Project-specific resources stay in their projects.
 
@@ -44,7 +47,11 @@ Run [`-Mode Inventory`](engine/docs/SETUP.md#migrate-personal-agents-and-skills)
 
 ## Get started
 
+Use the [getting started guide](engine/docs/GET_STARTED.md) to choose between a chat-only trial, assisted setup, local developer setup, and an organization rollout.
+
 Clone the repository into `~/.ai-core` (`%USERPROFILE%\.ai-core` on Windows). This location and directory name are required. Follow the [clone commands](engine/docs/SETUP.md#clone-the-repository), then run setup from that checkout.
+
+Organizations can install AI-CORE from [their own fork](engine/docs/FORKS.md) and version shared workflows and defaults there.
 
 | Platform | Install | Check the connection |
 | --- | --- | --- |

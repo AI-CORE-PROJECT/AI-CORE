@@ -4,14 +4,14 @@
 
 - Never bulk-load resource bodies. Exclude examples/ from discovery. Open human examples, adoption guides, manual tests, or troubleshooting only on explicit request.
 - Discover via a targeted index or bounded header reads. Return only path, name, description, triggers, role, and covers. Filter by intent and phase before returning results.
-- Phase 2: open only the selected agent and required skills. Read linked sections as needed. Reuse context. Select legacy files by path or index before opening them.
+- Phase 2: open selected resources and relevant sections only. Reuse unchanged evidence, inspect changed hunks, and return bounded tool output with failures and exit status. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for verbose tools, long sessions, or repeated reads.
 
 ## Priority and context
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
-- After classifying domain, task type, and risk, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) to material terminology before resolving the execution route if `use_lexicon_enricher` in the checkout's `settings.toml` is true (default). Break trigger ties by exact intent, then narrower scope. If user candidates still tie or routing stays unclear, ask in one line before execution.
-- Keep edits scoped and report out-of-scope findings. During a project scan, use [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) before task handoff to check completion and apply the configured documentation migration. Create or supplement documentation without separate confirmation when writes are permitted and defer writes for read-only requests. Apply the safety gate to legacy cleanup. Always use [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) when generating or supplementing project documentation, including when `use_lexicon_enricher` is false.
+- After classifying the task, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before routing when unclear terminology could affect the route and `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
+- Keep edits scoped and report out-of-scope findings. On writable project scans, use the [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) before task handoff. Load [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) for pending setup or explicit requests. Permitted setup needs no separate confirmation. Apply the safety gate to legacy cleanup. Always use [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation, even when routing enrichment is disabled.
 
 ## Safety gate
 

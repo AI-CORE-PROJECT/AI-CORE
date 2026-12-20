@@ -237,7 +237,7 @@ def main():
     errors = []
     files = [path for path in project_files() if path.is_file()]
     for path in files:
-        if path.suffix.lower() != ".png":
+        if path.suffix.lower() not in {".png", ".webp"}:
             check_links(path, path.read_text(encoding="utf-8"), errors)
     check_context_boundary(errors)
     case_count = check_cases(errors)

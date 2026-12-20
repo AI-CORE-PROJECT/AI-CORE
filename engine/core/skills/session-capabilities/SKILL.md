@@ -24,7 +24,7 @@ The active session context, required capabilities, and available tools and permi
    | Remote workspace, container, or WSL | Resolve files, runtime, browser reachability, and write permissions inside that environment. Keep local machine paths and services separate from remote ones. |
 
 3. Before execution, check only the capabilities the task needs, such as file writes, shell, browser, test runner, network, or connectors. Use the narrowest available tool for each step. If a capability is unavailable, choose an equivalent permitted tool or verify what is possible and report the gap. Ask only when the missing access or workspace selection blocks progress.
-4. Reuse this assessment within the session. Recheck when the client, workspace, or permissions change. Keep host and account details out of project files and include relevant limitations in the result.
+4. Reuse this assessment within the session. Recheck when the client, workspace, or permissions change. Use [Context Budget](references/context-budget.md) when repeated reads, tool output, or a handoff threatens the context budget. Keep host and account details out of project files and include relevant limitations in the result.
 
 ### Tool choice and evidence
 
