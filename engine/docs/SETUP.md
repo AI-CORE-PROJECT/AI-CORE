@@ -63,8 +63,6 @@ Setup creates `settings.toml` from the default template if the file is missing a
 
 The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment before routing. [Project documentation](features/project-documentation.md) always uses Lexicon for terminology.
 
-`enable_results_benchmark = false` disables the [local results benchmark](features/results-benchmark.md). Set the top-level key to `true` to allow explicitly requested benchmark runs. Add it manually to an existing settings file if necessary.
-
 `migrate_docs_to_ai_core_structure = true` moves existing project documentation to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The default also applies to existing settings files without this key. Set it to `false` to keep existing files and folders in place while filling documentation gaps.
 
 ## Global permissions

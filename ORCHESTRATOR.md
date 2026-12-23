@@ -2,16 +2,15 @@
 
 ## Rule #0 · Token & Context Budget
 
-- Never bulk-load resource bodies. Exclude examples/ from discovery. Open human examples, adoption guides, manual tests, or troubleshooting only on explicit request.
-- Discover via a targeted index or bounded header reads. Return only path, name, description, triggers, role, and covers. Filter by intent and phase before returning results.
-- Phase 2: open selected resources and relevant sections only. Reuse unchanged evidence, inspect changed hunks, and return bounded tool output with failures and exit status. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for verbose tools, long sessions, or repeated reads.
+- Start with the override, requested paths or symbols, and required project sources. Discover resources by index or bounded headers (path, name, description, triggers, role, covers). Filter by intent and phase. Open examples, adoption guides, manual tests, and troubleshooting only on explicit request.
+- Phase 2: open selected resources and relevant sections. Search linked documents by heading or term before expanding. Reuse unchanged evidence and inspect changed hunks. Bound each read and search, preserving failures and exit status. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for verbose tools, repeated reads, or long sessions.
 
 ## Priority and context
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - After classifying the task, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before routing when unclear terminology could affect the route and `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
-- Keep edits scoped and report out-of-scope findings. On writable project scans, use the [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) before task handoff. Load [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) for pending setup or explicit requests. Permitted setup needs no separate confirmation. Apply the safety gate to legacy cleanup. Always use [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation, even when routing enrichment is disabled.
+- Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
 
 ## Safety gate
 
@@ -30,6 +29,7 @@ Before a configured action, consult the checkout's `settings.toml` using [Permis
 ## Execution modes
 
 - Use fast for clear, low-risk work and standard by default. Use at least standard for authorization, schemas, migrations, APIs, security, and new modules. Explicit standard beats automatic fast.
+- For a clear correction in one existing component or utility with unchanged supported contracts and known checks, use the fast implementation route. Read the relevant code, callers, and checks. Make the scoped edit and run the focused check plus any project-required checks. Open a fallback resource only for an unresolved step. Switch to standard when evidence reveals a contract, integration, or higher-risk change.
 - If project speed or scope conflicts with a core review, run only minimum non-destructive checks. Add applicable reviews for uncovered risks on explicit strict request. Strict never expands edit scope or bypasses the safety gate.
 
 ## Routing trace
@@ -44,9 +44,9 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | Gap or request | Core resource |
 | --- | --- |
 | Clear quick question | Answer directly |
-| Explicit AI-CORE results benchmark | Select Results Benchmark from the [optional specialty library](engine/library/README.md#agents) only when the checkout settings contain the top-level TOML boolean `enable_results_benchmark = true`. Missing, false, invalid, or unreadable settings disable this route. Report the setting on explicit requests when disabled. Run preparation and reporting outside the measured sessions. |
+| `/benchmark` or explicit AI-CORE benchmark | [Benchmark](engine/core/skills/benchmark/SKILL.md). |
 | Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
-| Implementation or diagnosis | [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks on interfaces built or reviewed from a reference. |
+| Implementation or diagnosis | Use the fast route above when eligible. Otherwise use [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks against a visual reference. |
 | Module design | [Architecture Review](engine/core/agents/architecture-review.md) |
 | Patch review | [Code Review](engine/core/agents/code-review.md) |
 | Git staging, commits, branches, synchronization, history recovery, bisect, worktrees, tags, or publication | [Git Specialist](engine/core/agents/git-specialist.md) |

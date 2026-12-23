@@ -2,9 +2,11 @@
 
 ## 1.0
 
+- Use a focused implementation route for known low-risk changes and keep documentation setup on its own route. Bound first-pass reads and preserve project-required checks. See [Task routing](features/task-routing.md).
+
 - Use `settings.toml` as the sole configuration file for permissions and workflow settings.
 
-- Add an opt-in [results benchmark](features/results-benchmark.md) for paired token and outcome comparisons with local logs.
+- Run [`/benchmark`](features/results-benchmark.md) on a local project with the active model. The report compares three paired tasks and summarizes token consumption.
 
 - Add a shared decision report format for architecture assessments and guardrail changes, with permitted alternatives, enforcement status, and revisit criteria.
 

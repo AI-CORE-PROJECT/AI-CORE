@@ -11,7 +11,7 @@
 
 ## Features
 
-- [Results benchmark](features/results-benchmark.md) to compare token usage and outcomes with and without AI-CORE.
+- [Benchmark](features/results-benchmark.md) to run `/benchmark` on a local project with the active model.
 
 - [Client connection](features/client-connection.md) to connect or disconnect a local profile.
 - [Task routing](features/task-routing.md) to understand how instructions are selected.

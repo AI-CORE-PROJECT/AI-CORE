@@ -10,9 +10,6 @@ use_lexicon_enricher = true
 # true: move existing documentation into standard paths such as docs/ARCHITECTURE.md.
 # false: keep existing names and paths while filling documentation gaps.
 migrate_docs_to_ai_core_structure = true
-#
-# Enable explicitly requested AI-CORE results benchmarks and local logging.
-enable_results_benchmark = false
 
 # WORKSPACE AND LOCAL CHECKS
 # --------------------------

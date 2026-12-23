@@ -1,0 +1,371 @@
+"""Launch prepared Codex benchmark sessions and export the local evidence log."""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+import time
+
+from benchmark_metrics import ARMS, summarize
+from benchmark_report import console, render
+
+
+ROOT = Path(__file__).resolve().parents[5]
+BENCHMARKS = ROOT / "benchmarks"
+EXECUTION = BENCHMARKS / "execution"
+READY = "AI_CORE_BENCHMARK_SANDBOX_READY"
+
+
+def reference_projects():
+    if not EXECUTION.is_dir():
+        return []
+    markers = (".git", "AGENTS.md", "package.json", "pyproject.toml", "Cargo.toml", "go.mod", "README.md")
+    candidates = []
+    for directory in sorted(EXECUTION.iterdir()):
+        if not directory.is_dir() or directory.resolve() != directory:
+            continue
+        snapshot = directory / "project"
+        if snapshot.is_dir() and snapshot.resolve() == snapshot:
+            candidates.append(snapshot)
+        elif any((directory / marker).exists() for marker in markers):
+            candidates.append(directory)
+    return sorted(candidates, key=lambda path: (-path.stat().st_mtime_ns, path.as_posix()))
+
+
+def prepare(project, suite_id):
+    source = project.resolve(strict=True)
+    if not source.is_dir() or source == Path(source.anchor) or (
+        source.is_relative_to(BENCHMARKS) and source not in reference_projects()
+    ):
+        raise ValueError("Supply an accessible project or a discovered reference snapshot.")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", suite_id):
+        raise ValueError("Use lowercase letters, digits and hyphens in the suite ID.")
+    excluded = {
+        ".git", "node_modules", ".venv", "__pycache__", ".cache", ".ssh",
+        ".aws", ".codex", "auth.json",
+    }
+
+    def ignore(directory, names):
+        ignored = []
+        for name in names:
+            path = Path(directory) / name
+            lower = name.lower()
+            attributes = getattr(path.lstat(), "st_file_attributes", 0)
+            if (
+                path == BENCHMARKS or path.is_symlink() or attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or lower in excluded or lower.endswith((".key", ".pfx", ".p12"))
+                or (lower.startswith(".env") and not lower.endswith((".example", ".sample", ".template")))
+            ):
+                ignored.append(name)
+        return ignored
+
+    EXECUTION.mkdir(parents=True, exist_ok=True)
+    target = EXECUTION / suite_id
+    target.mkdir()
+    shutil.copytree(source, target / "project", ignore=ignore)
+    print(target / "project")
+
+
+def export_log(source, suite_id, stdout, tariffs=None):
+    log = EXECUTION / "benchmark.jsonl"
+    if source is None:
+        lines = log.read_text(encoding="utf-8-sig").splitlines() if log.exists() else []
+        records = [json.loads(line) for line in lines if line.strip()]
+    else:
+        records = json.loads(source.read_text(encoding="utf-8-sig"))
+        if isinstance(records, dict):
+            records = records.get("results")
+    if not isinstance(records, list) or any(row is not None and not isinstance(row, dict) for row in records):
+        raise ValueError("Expected a JSON array of benchmark records or an object with a results array.")
+    selected = [row for row in records if row is not None and (suite_id is None or row.get("suite_id") == suite_id)]
+    if suite_id is not None and not selected:
+        raise ValueError(f"No records found for suite {suite_id}.")
+    pairs = summarize([with_receipt(row) for row in selected], tariffs)
+    outputs = {
+        BENCHMARKS / "benchmark-report.md": render(pairs, ROOT),
+        EXECUTION / "benchmark-summary.jsonl": "".join(json.dumps(pair, ensure_ascii=False) + "\n" for pair in pairs),
+    }
+    if source is None:
+        outputs[EXECUTION / "benchmark.json"] = json.dumps(records, ensure_ascii=False, indent=2) + "\n"
+    if source is not None and source.resolve() in {target.resolve() for target in outputs}:
+        raise ValueError("The input file collides with an output path.")
+    EXECUTION.mkdir(parents=True, exist_ok=True)
+    for target, content in outputs.items():
+        write_atomic(target, content)
+    if stdout:
+        print(console(pairs))
+
+
+def with_receipt(record):
+    session = record.get("session_ref") or {}
+    reference = session.get("receipt") if isinstance(session, dict) else None
+    if not isinstance(reference, str):
+        return record
+    try:
+        path = (ROOT / reference).resolve()
+        if not path.is_relative_to(EXECUTION) or path.name != f"{record.get('arm')}-run.json":
+            return record
+        receipt = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, RuntimeError):
+        return record
+    if not isinstance(receipt, dict):
+        return record
+    usage = dict(record.get("usage") or {})
+    measured = receipt.get("usage") or {}
+    if not isinstance(measured, dict):
+        return record
+    fields = {"input": "input_tokens", "cached_input": "cached_input_tokens",
+              "output": "output_tokens", "reasoning": "reasoning_output_tokens"}
+    if any(usage.get(key) is not None and usage[key] != measured.get(provider) for key, provider in fields.items()):
+        return record
+    if usage.get("cache_write") is None:
+        usage["cache_write"] = measured.get("cache_write_input_tokens")
+    if receipt.get("session_id") and receipt["session_id"] == session.get("id"):
+        fields = (
+            "first_arm", "position", "started_at", "ended_at", "gap_seconds", "scheduled_gap_seconds",
+            "exit_code", "fresh_session", "workspace", "instruction_fingerprint", "retry_visibility",
+            "turns", "commands", "retry_events", "prompt_sha256",
+        )
+        return dict(record, usage=usage, first_arm=receipt.get("first_arm"), execution={key: receipt.get(key) for key in fields})
+    return dict(record, usage=usage)
+
+
+def write_atomic(target, content):
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=target.parent, delete=False
+    ) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(content)
+        except Exception:
+            stream.close()
+            temporary.unlink()
+            raise
+    try:
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def session_evidence(events):
+    observed = {"session_id": None, "usage": None, "turns": 0, "commands": 0, "retry_events": 0}
+    with events.open(encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            kind = event.get("type", "")
+            item = event.get("item") or {}
+            if kind == "thread.started":
+                observed["session_id"] = event.get("thread_id")
+            elif kind == "turn.started":
+                observed["turns"] += 1
+            elif kind == "turn.completed":
+                observed["usage"] = event.get("usage")
+            elif kind in {"error", "turn.failed"} or (isinstance(kind, str) and "retry" in kind.lower()):
+                observed["retry_events"] += 1
+            elif kind == "item.completed" and item.get("type") == "command_execution":
+                observed["commands"] += 1
+    return observed
+
+
+def instruction_fingerprint(workspace, profile, arm):
+    digest = hashlib.sha256()
+    paths = [profile / "AGENTS.md", profile / "config.toml", workspace / "AGENTS.md"]
+    if arm == ARMS[0]:
+        paths.extend([ROOT / "ORCHESTRATOR.md", workspace / ".ai-core-override.md",
+                      workspace / ".ai-core" / "override.md"])
+    for path in paths:
+        if path.is_file():
+            digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, gap_seconds):
+    executable = shutil.which("codex")
+    if executable is None:
+        raise ValueError("Codex CLI is missing from PATH.")
+    if os.name == "nt" and windows_sandbox is None:
+        raise ValueError("Select the Windows sandbox explicitly before launching the pair.")
+    prompt = (pair / "prompt.txt").read_text(encoding="utf-8")
+    if not prompt.strip():
+        raise ValueError("The benchmark prompt is empty.")
+    config = ["-m", model]
+    if reasoning != "default":
+        config.extend(["-c", f"model_reasoning_effort={json.dumps(reasoning)}"])
+    sandbox_config = ["-c", f"windows.sandbox={windows_sandbox}"] if windows_sandbox else []
+
+    sessions = []
+    for arm in (first, next(arm for arm in ARMS if arm != first)):
+        workspace = pair / arm
+        profile = pair / f"profile-{arm}"
+        if not workspace.is_dir() or not (profile / "config.toml").is_file():
+            raise ValueError(f"Missing workspace or isolated profile for {arm}.")
+        if workspace.resolve() != workspace or profile.resolve() != profile:
+            raise ValueError(f"Workspace and profile for {arm} must reside in the pair directory.")
+        if (pair / f"{arm}-events.jsonl").exists():
+            raise ValueError(f"Use a fresh pair directory. Events already exist for {arm}.")
+        environment = dict(os.environ, CODEX_HOME=str(profile))
+        sessions.append((arm, workspace, environment))
+
+    if os.name == "nt":
+        for arm, workspace, environment in sessions:
+            probe = subprocess.run(
+                [
+                    executable, *sandbox_config, "sandbox", "--include-managed-config",
+                    "--permission-profile", ":workspace", "--",
+                    "cmd.exe", "/d", "/c", "echo", READY,
+                ],
+                cwd=workspace, env=environment, stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30,
+            )
+            (pair / f"{arm}-sandbox.txt").write_bytes(probe.stdout)
+            if probe.returncode or READY.encode() not in probe.stdout:
+                raise ValueError(
+                    f"Sandbox preflight failed for {arm}. See {pair / f'{arm}-sandbox.txt'}."
+                )
+
+    failed = []
+    previous_end = None
+    for position, (arm, workspace, environment) in enumerate(sessions, 1):
+        if previous_end is not None:
+            time.sleep(gap_seconds)
+        print(f"Starting {arm}", flush=True)
+        events = pair / f"{arm}-events.jsonl"
+        started = time.monotonic()
+        started_at = datetime.now(timezone.utc)
+        prefix = instruction_fingerprint(workspace, Path(environment["CODEX_HOME"]), arm)
+        exit_code = None
+        with events.open("xb") as stdout, (pair / f"{arm}-stderr.txt").open("xb") as stderr:
+            try:
+                exit_code = subprocess.run(
+                    [
+                        executable, *sandbox_config, "exec", *config,
+                        "-c", 'approval_policy="never"',
+                        "--ephemeral", "--sandbox", "workspace-write", "--json",
+                        "-o", str(pair / f"{arm}-final.md"), "-",
+                    ],
+                    cwd=workspace, env=environment, input=prompt.encode("utf-8"),
+                    stdout=stdout, stderr=stderr, timeout=timeout_seconds,
+                ).returncode
+            except subprocess.TimeoutExpired:
+                print(f"{arm} exceeded {timeout_seconds} seconds.", flush=True)
+        ended = time.monotonic()
+        ended_at = datetime.now(timezone.utc)
+        observed = session_evidence(events)
+        usage = observed["usage"]
+        stderr = (pair / f"{arm}-stderr.txt").read_text(encoding="utf-8", errors="replace")
+        observed["retry_events"] += len(re.findall(r"(?im)^.*\b(?:reconnecting|retrying)\b.*$", stderr))
+        receipt = {
+            "model": model, "reasoning_level": reasoning, "windows_sandbox": windows_sandbox,
+            "first_arm": first, "position": position, "started_at": started_at.isoformat(),
+            "ended_at": ended_at.isoformat(), "duration_seconds": round(ended - started, 2),
+            "gap_seconds": round(started - previous_end, 3) if previous_end is not None else None,
+            "scheduled_gap_seconds": gap_seconds, "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "timeout_seconds": timeout_seconds, "exit_code": exit_code,
+            "fresh_session": bool(observed["session_id"]), "workspace": str(workspace.relative_to(ROOT)),
+            "instruction_fingerprint": prefix,
+            "retry_visibility": "Codex CLI events and stderr, provider retries may be hidden",
+            **observed,
+        }
+        previous_end = ended
+        write_atomic(pair / f"{arm}-run.json", json.dumps(receipt, indent=2) + "\n")
+        print(f"{arm} exit code: {exit_code}. Events: {events}", flush=True)
+        if exit_code != 0 or usage is None:
+            failed.append(arm)
+        if usage is not None:
+            print(f"{arm} usage: {json.dumps(usage)}", flush=True)
+    if failed:
+        raise ValueError(f"Codex did not complete successfully for: {', '.join(failed)}.")
+
+
+def run_suite(manifest):
+    suite = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    pairs = suite["pairs"]
+    levels = ("low", "mid", "hard")
+    if [pair.get("difficulty") for pair in pairs] != [level for level in levels for _ in range(2)]:
+        raise ValueError("Prepare two adjacent replicas per difficulty, in low, mid, hard order.")
+    model = suite["model"]
+    if not isinstance(model, str) or not model.strip() or any(pair.get("model", model) != model for pair in pairs):
+        raise ValueError("Use the confirmed active model for every execution.")
+    if not manifest.parent.is_relative_to(EXECUTION) or manifest.parent == EXECUTION:
+        raise ValueError("Keep the suite manifest inside benchmarks/execution/<suite-id>.")
+    if not (manifest.parent / "project").is_dir():
+        raise ValueError("Prepare a reference project copy before running the suite.")
+    directories = [(manifest.parent / pair["directory"]).resolve() for pair in pairs]
+    if len(set(directories)) != len(directories) or any(directory.parent != manifest.parent for directory in directories):
+        raise ValueError("Each suite pair requires a distinct directory directly under its suite.")
+    budget = suite["timeout_seconds"]
+    if type(budget) is not int or budget <= 0:
+        raise ValueError("The per-execution timeout must be a positive integer.")
+    gap = suite.get("gap_seconds", 5)
+    if type(gap) is not int or gap < 0:
+        raise ValueError("The minimum between-arm gap must be a nonnegative integer.")
+    for index in range(0, len(directories), 2):
+        first_prompt, second_prompt = (
+            (directory / "prompt.txt").read_bytes() for directory in directories[index:index + 2]
+        )
+        if first_prompt != second_prompt:
+            raise ValueError(f"{levels[index // 2]} replicas require identical prompt files.")
+    for directory in directories:
+        for arm in ARMS:
+            if any((directory / f"{arm}-{suffix}").exists() for suffix in ("events.jsonl", "run.json", "stderr.txt", "final.md")):
+                raise ValueError(f"Prepare a fresh suite. Execution evidence already exists under {directory.name}.")
+    first_arms = [ARMS[index % len(ARMS)] for index in range(len(pairs))]
+    failures = []
+    lock = EXECUTION / ".measurement.lock"
+    with lock.open("x", encoding="utf-8") as marker:
+        marker.write(str(manifest) + "\n")
+    try:
+        for directory, first in zip(directories, first_arms):
+            try:
+                run_pair(directory, suite.get("windows_sandbox"), model, suite["reasoning_level"], first, budget, gap)
+            except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                failures.append(f"{directory.name}: {error}")
+    finally:
+        lock.unlink()
+    if failures:
+        raise ValueError("\n".join(failures))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    snapshot = commands.add_parser("prepare", help="Copy a supplied local project into a new suite.")
+    snapshot.add_argument("project", type=Path)
+    snapshot.add_argument("suite_id")
+    commands.add_parser("find-project", help="List prepared local project references.")
+    export = commands.add_parser("export", help="Write the Markdown report and paired JSONL summary.")
+    export.add_argument("--input", type=Path, help="Read a results JSON array instead of the local JSONL log.")
+    export.add_argument("--suite", help="Limit the Markdown and paired summary to one suite ID.")
+    export.add_argument("--stdout", action="store_true", help="Print a short status summary after writing files.")
+    export.add_argument("--tariffs", type=Path, help="Optional verified rates per million tokens by model.")
+    suite = commands.add_parser("run-suite", help="Run counterbalanced pairs sequentially.")
+    suite.add_argument("manifest", type=Path)
+    args = parser.parse_args()
+    try:
+        if BENCHMARKS.resolve() != BENCHMARKS or EXECUTION.resolve() != EXECUTION:
+            raise ValueError("The benchmark directories must be local to the checkout.")
+        if args.command == "prepare":
+            prepare(args.project, args.suite_id)
+        elif args.command == "find-project":
+            print(json.dumps([str(path) for path in reference_projects()], ensure_ascii=False))
+        elif args.command == "export":
+            tariffs = json.loads(args.tariffs.read_text(encoding="utf-8-sig")) if args.tariffs else None
+            export_log(args.input, args.suite, args.stdout, tariffs)
+        else:
+            run_suite(args.manifest.resolve())
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

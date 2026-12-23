@@ -23,11 +23,9 @@ This catalog preserves the formerly bundled specialties. Use a named entry when 
 - [Translation and Localization](agents/translation-localization.md). The user requests a translation or localized resources.
 - [UI/UX Development](agents/ui-ux-development.md). The primary deliverable is a screen, flow, accessibility change, or interaction review.
 
-- [Results Benchmark](agents/results-benchmark.md). Use for an explicit comparison of token usage and final outcomes with and without AI-CORE.
 
 ## Skills
 
-- [Benchmark Evidence](skills/benchmark-evidence/SKILL.md). Use to record measured token usage and compare paired task outcomes.
 - [Accessible Interfaces](skills/accessible-interfaces/SKILL.md). Use to build and verify accessible interfaces using native semantics, keyboard interaction, and scoped standards checks.
 - [Application Security Review](skills/application-security-review/SKILL.md). Use to assess defensive application controls and trust boundaries from code, design, or configuration.
 - [Design Tool Workflow](skills/design-tool-workflow/SKILL.md). Use when design editors, previews, screenshots, or asset tools need scoped, verified work.
@@ -42,7 +40,6 @@ This catalog preserves the formerly bundled specialties. Use a named entry when 
 - [Integration Contracts](skills/integration-contracts/SKILL.md). Use to align frontend, API, worker, and external consumers around an authoritative and testable contract.
 - [Linguistic Quality Review](skills/linguistic-quality-review/SKILL.md). Use to proofread prose or compare a translation with its source for meaning, spelling, grammar, and locale consistency.
 - [Multilingual Composition](skills/multilingual-composition/SKILL.md). Use to write or rewrite original prose in a requested language, locale, and voice with concrete content.
-- [Paired Task Benchmark](skills/paired-task-benchmark/SKILL.md). Use to prepare matched sessions for comparison with and without AI-CORE.
 - [Product Scope and Data](skills/product-scope-and-data/SKILL.md). Use to define a user-approved MVP, meaningful usage metrics, and privacy-conscious data requirements.
 - [Release Readiness](skills/release-readiness/SKILL.md). Use to verify CI/CD, reproducible environments, rollout checks, compatibility, and recovery plans.
 - [Reliable Workflows](skills/reliable-workflows/SKILL.md). Use to make concurrent writes, retries, queued jobs, and external side effects predictable.

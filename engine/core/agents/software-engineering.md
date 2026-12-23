@@ -13,7 +13,7 @@ Implement, diagnose, or refactor general software changes.
 
 ## When to activate
 
-A general bugfix, refactor, or implementation is the primary deliverable.
+A general bugfix, refactor, or implementation is the primary deliverable. Use the [fast implementation route](../../../ORCHESTRATOR.md#execution-modes) for eligible corrections with a known check. Open this agent for standard implementation or when fast execution reaches an unresolved implementation or diagnosis step.
 
 ## Allowed skills
 

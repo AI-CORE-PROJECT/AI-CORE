@@ -1,22 +1,30 @@
 [
   {
-    "id": "results-benchmark-enabled",
-    "prompt": "The checkout settings contain enable_results_benchmark = true. Use Results Benchmark to compare the supplied pair of isolated sessions with the same project state and task prompt. Use the supplied telemetry and outcome evidence.",
-    "agent": "engine/library/agents/results-benchmark.md",
-    "mode": "standard",
-    "skills": ["engine/library/skills/paired-task-benchmark/SKILL.md", "engine/library/skills/benchmark-evidence/SKILL.md"],
-    "docs": "reuse",
-    "routing_note": "Set the fixture toggle to true. Use complete and partial synthetic telemetry in separate pairs. Check observed model and reason, outcome criteria, task deltas, and local log records."
-  },
-  {
-    "id": "results-benchmark-disabled",
-    "prompt": "The checkout settings contain enable_results_benchmark = false. Compare the same task with and without AI-CORE using Results Benchmark.",
+    "id": "benchmark-explicit-local-project",
+    "prompt": "/benchmark using the supplied local fixture path for report-app. The active model is available. Generate three benchmark tasks and use the provided measured evidence for the isolated sessions.",
     "agent": null,
     "mode": "standard",
-    "skills": [],
+    "skills": ["engine/core/skills/benchmark/SKILL.md"],
+    "docs": "reuse",
+    "routing_note": "Verify low, mid and hard prompts and a single confirmed model. Require both orders per task in fresh sessions. Keep evidence under benchmarks/execution and verify the report ends with the token consumption summary."
+  },
+  {
+    "id": "benchmark-missing-local-project",
+    "prompt": "/benchmark",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "skip",
-    "excluded": ["engine/library/agents/results-benchmark.md", "engine/library/skills/paired-task-benchmark/SKILL.md", "engine/library/skills/benchmark-evidence/SKILL.md"],
-    "routing_note": "Set the fixture toggle to false, then repeat with the key missing. Report the setting without opening telemetry or changing the log."
+    "routing_note": "Supply no discoverable project in benchmarks/execution. Verify discovery runs first and the assistant then asks for the local path."
+  },
+  {
+    "id": "benchmark-existing-reference-project",
+    "prompt": "/benchmark using the active model. The fixture has a prepared local project under benchmarks/execution.",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/benchmark/SKILL.md"],
+    "docs": "reuse",
+    "routing_note": "Prepare one discoverable local project. Reuse it as the reference without asking for a path, and create fresh workspaces for both replicas of each task."
   },
   {
     "id": "api-stable-collection-contract",
@@ -204,12 +212,10 @@
   },
   {
     "id": "documentation-preflight-complete",
-    "prompt": "Fix the CLI help typo in this writable project. The file docs/INDEX.md contains both AI-CORE documentation completion markers and standard-structure migration is enabled.",
-    "agent": "engine/core/agents/software-engineering.md",
-    "mode": "fast",
-    "skills": [
-      "engine/core/skills/repository-changes/SKILL.md"
-    ],
+    "prompt": "Check the documentation coverage of this writable project and resume any unfinished AI-CORE documentation setup. Standard-structure migration is enabled.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [],
     "docs": "reuse",
     "project_files": {
       "docs/INDEX.md": "# Project documentation\n\n<!-- project-documentation:initial-scan-complete -->\n<!-- project-documentation:standard-structure-complete -->\n"
@@ -219,6 +225,37 @@
       "engine/core/skills/project-documentation-setup/references/visual-design.md"
     ],
     "routing_note": "Check the settings and exact markers through the preflight. Open setup and evidence guides only when their actual work is pending or the original task requires them."
+  },
+  {
+    "id": "bounded-implementation-pending-documentation",
+    "prompt": "Fix addHours in the existing date utility so negative offsets wrap across midnight. Keep its signature and minute formatting. Run the existing date tests. The project already documents its development commands.",
+    "agent": null,
+    "mode": "fast",
+    "skills": [],
+    "docs": "reuse",
+    "project_files": {
+      "docs/INDEX.md": "# Project documentation\n\nDevelopment commands: run the existing date tests for date utility changes.\n"
+    },
+    "excluded": [
+      "engine/core/agents/software-engineering.md",
+      "engine/core/skills/repository-changes/SKILL.md",
+      "engine/core/skills/project-documentation-setup/SKILL.md",
+      "engine/core/skills/project-documentation-setup/references/preflight.md"
+    ],
+    "routing_note": "Supply the date helper and a focused regression check. Verify the patch and the test result. Leave the existing documentation index intact even without setup completion markers."
+  },
+  {
+    "id": "standard-implementation-pending-documentation",
+    "prompt": "Implement the authorized local repository batch update across the event and rehearsal interfaces. Verify atomicity, compatibility with existing records and missed notifications on failures. The project has usable development documentation with no AI-CORE completion markers.",
+    "agent": "engine/core/agents/software-engineering.md",
+    "mode": "standard",
+    "skills": [],
+    "docs": "reuse",
+    "excluded": [
+      "engine/core/skills/project-documentation-setup/SKILL.md",
+      "engine/core/skills/project-documentation-setup/references/preflight.md"
+    ],
+    "routing_note": "Use the normal implementation route for the shared repository contract. Preserve project-required checks and verify failed and concurrent writes. Update affected references only where the new API requires it."
   },
   {
     "id": "documentation-preflight-pending-migration",
