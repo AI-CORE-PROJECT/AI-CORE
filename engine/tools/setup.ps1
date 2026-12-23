@@ -123,41 +123,6 @@ function Initialize-Settings($checkoutPath) {
 
     $template = Join-Path $checkoutPath 'engine/templates/settings.toml'
     $content = [IO.File]::ReadAllText($template)
-    $legacyToml = Get-InstructionFile (Join-Path $checkoutPath 'permissions.toml')
-    if ($legacyToml.Exists) {
-        $newline = if ($legacyToml.Text.Contains("`r`n")) { "`r`n" } else { "`n" }
-        $workflowSettings = ($content -split '\r?\n\r?\n', 2)[0] -replace '\r?\n', $newline
-        $content = $workflowSettings + $newline + $newline + $legacyToml.Text
-        $original.Bom = $legacyToml.Bom
-    } elseif (($legacy = Get-InstructionFile (Join-Path $checkoutPath 'permissions.json')).Exists) {
-        $workflowKeys = @('use_lexicon_enricher', 'migrate_docs_to_ai_core_structure')
-        $settings = ConvertFrom-Json -InputObject $legacy.Text
-        if ($settings -isnot [pscustomobject]) { throw 'Expected an object in permissions.json.' }
-        foreach ($setting in $settings.PSObject.Properties) {
-            if ($setting.Name -ceq '_comments') { continue }
-            if ($setting.Name -ceq 'git_push') {
-                if ($setting.Value -isnot [pscustomobject]) { throw 'Expected git_push to be an object.' }
-                foreach ($remote in $setting.Value.PSObject.Properties) {
-                    if ($remote.Value -isnot [pscustomobject]) { throw 'Expected a branch map in git_push.' }
-                    $url = ConvertTo-Json -Compress -InputObject $remote.Name
-                    $content += "`n[git_push.$url]`n"
-                    foreach ($branch in $remote.Value.PSObject.Properties) {
-                        if ($branch.Value -isnot [bool]) { throw 'Expected a boolean for each push branch.' }
-                        $name = ConvertTo-Json -Compress -InputObject $branch.Name
-                        $content += "$name = $($branch.Value.ToString().ToLowerInvariant())`n"
-                    }
-                }
-                continue
-            }
-            $pattern = '(?m)^' + [regex]::Escape($setting.Name) + ' = (?:true|false)(?=\r?$)'
-            if ($setting.Name -cin $workflowKeys -or $setting.Value -isnot [bool] -or $content -cnotmatch $pattern) {
-                throw "Unknown or invalid permission in permissions.json. Review the old file before migrating."
-            }
-            $value = $setting.Value.ToString().ToLowerInvariant()
-            $content = $content -creplace $pattern, "$($setting.Name) = $value"
-        }
-    }
-
     try {
         Write-InstructionFile $target $original $content
         Write-Output "Created global settings at $target"

@@ -1,6 +1,5 @@
 """Exercise the platform launcher against isolated client profiles."""
 
-import json
 import os
 import shutil
 import subprocess
@@ -102,41 +101,23 @@ def verify(base):
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["enable_results_benchmark"] is False
     settings.unlink()
-    legacy = checkout / "permissions.json"
-    legacy_settings = json.dumps({
-        "edit_workspace": False,
-        "git_push": {"https://github.com/example/project.git": {"main": False, "preview": True}},
-        "_comments": {"example": "User notes"},
-    })
-    legacy.write_text(legacy_settings, encoding="utf-8")
-    assert Path(entry.read_text(encoding="utf-8").splitlines()[1]) == checkout / "ORCHESTRATOR.md"
-    assert all(profiles[name].read_bytes() == original[name] for name in ("Kiro", "Vibe"))
-    run("-Client", "Kiro,Vibe")
-    migrated = settings.read_text(encoding="utf-8")
-    assert "edit_workspace = false" in migrated
-    assert '[git_push."https://github.com/example/project.git"]\n"main" = false\n"preview" = true' in migrated
-    assert legacy.read_text(encoding="utf-8") == legacy_settings
-    assert tomllib.loads(migrated)["use_lexicon_enricher"] is True
-    assert tomllib.loads(migrated)["migrate_docs_to_ai_core_structure"] is True
-
-    legacy_toml = checkout / "permissions.toml"
-    legacy_content = b'# Personal note\r\nedit_workspace = true\r\n[restricted]\r\ndeploy = false\r\n'
-    legacy_toml.write_bytes(legacy_content)
-    settings.unlink()
-    run("-Client", "Codex")
-    assert settings.read_bytes().endswith(legacy_content)
-    assert legacy_toml.read_bytes() == legacy_content
-    assert tomllib.loads(settings.read_text(encoding="utf-8")) == {
-        "use_lexicon_enricher": True,
-        "migrate_docs_to_ai_core_structure": True,
-        "edit_workspace": True,
-        "restricted": {"deploy": False},
+    obsolete_files = {
+        checkout / "permissions.toml": b"edit_workspace = false\n",
+        checkout / "permissions.json": b'{"edit_workspace": false}\n',
     }
+    for path, content in obsolete_files.items():
+        path.write_bytes(content)
+    run("-Client", "Kiro,Vibe")
+    assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert all(path.read_bytes() == content for path, content in obsolete_files.items())
+
     customized = settings.read_bytes().replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
     customized = customized.replace(
         b"migrate_docs_to_ai_core_structure = true", b"migrate_docs_to_ai_core_structure = false"
     )
+    customized = customized.replace(b"enable_results_benchmark = false", b"enable_results_benchmark = true")
     settings.write_bytes(customized)
     assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}

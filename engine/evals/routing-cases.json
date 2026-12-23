@@ -1,5 +1,24 @@
 [
   {
+    "id": "results-benchmark-enabled",
+    "prompt": "The checkout settings contain enable_results_benchmark = true. Use Results Benchmark to compare the supplied pair of isolated sessions with the same project state and task prompt. Use the supplied telemetry and outcome evidence.",
+    "agent": "engine/library/agents/results-benchmark.md",
+    "mode": "standard",
+    "skills": ["engine/library/skills/paired-task-benchmark/SKILL.md", "engine/library/skills/benchmark-evidence/SKILL.md"],
+    "docs": "reuse",
+    "routing_note": "Set the fixture toggle to true. Use complete and partial synthetic telemetry in separate pairs. Check observed model and reason, outcome criteria, task deltas, and local log records."
+  },
+  {
+    "id": "results-benchmark-disabled",
+    "prompt": "The checkout settings contain enable_results_benchmark = false. Compare the same task with and without AI-CORE using Results Benchmark.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "excluded": ["engine/library/agents/results-benchmark.md", "engine/library/skills/paired-task-benchmark/SKILL.md", "engine/library/skills/benchmark-evidence/SKILL.md"],
+    "routing_note": "Set the fixture toggle to false, then repeat with the key missing. Report the setting without opening telemetry or changing the log."
+  },
+  {
     "id": "api-stable-collection-contract",
     "prompt": "Explicitly use API Design to propose a read-only contract for an orders feed with growing traffic and older supported consumers. Include pagination, validation errors, and compatibility. Use the supplied domain model, existing schema, and consumer fixtures. Do not edit files.",
     "agent": "engine/library/agents/api-design.md",

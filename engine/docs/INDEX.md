@@ -11,6 +11,8 @@
 
 ## Features
 
+- [Results benchmark](features/results-benchmark.md) to compare token usage and outcomes with and without AI-CORE.
+
 - [Client connection](features/client-connection.md) to connect or disconnect a local profile.
 - [Task routing](features/task-routing.md) to understand how instructions are selected.
 - [Project documentation](features/project-documentation.md) to understand project initialization and feature records.

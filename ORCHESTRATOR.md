@@ -41,10 +41,10 @@ Append exactly three lines in strict or on explicit request (including debug). I
 - Phase 2: exact resource paths opened (or none).
 
 ## Task routing
-
 | Gap or request | Core resource |
 | --- | --- |
 | Clear quick question | Answer directly |
+| Explicit AI-CORE results benchmark | Select Results Benchmark from the [optional specialty library](engine/library/README.md#agents) only when the checkout settings contain the top-level TOML boolean `enable_results_benchmark = true`. Missing, false, invalid, or unreadable settings disable this route. Report the setting on explicit requests when disabled. Run preparation and reporting outside the measured sessions. |
 | Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
 | Implementation or diagnosis | [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks on interfaces built or reviewed from a reference. |
 | Module design | [Architecture Review](engine/core/agents/architecture-review.md) |

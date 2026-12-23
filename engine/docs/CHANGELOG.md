@@ -2,6 +2,10 @@
 
 ## 1.0
 
+- Use `settings.toml` as the sole configuration file for permissions and workflow settings.
+
+- Add an opt-in [results benchmark](features/results-benchmark.md) for paired token and outcome comparisons with local logs.
+
 - Add a shared decision report format for architecture assessments and guardrail changes, with permitted alternatives, enforcement status, and revisit criteria.
 
 - Require risk-based verification evidence and hold dependent automation when required checks cannot run. Enforce the core-to-library link boundary with resolved repository paths.

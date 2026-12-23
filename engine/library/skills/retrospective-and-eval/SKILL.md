@@ -9,6 +9,8 @@ description: Use only when the user explicitly requests an AI-CORE workflow retr
 
 An explicit retrospective request, the target work or route, and available observations of prompts, reads, and outcomes.
 
+Use [Results Benchmark](../../agents/results-benchmark.md) when the request calls for a paired comparison of measured usage and final outcomes.
+
 ## Execution steps
 
 1. Confirm which session, task, or route to review. Use available prompts, tool reads, and observed outcomes. Label missing evidence.
