@@ -6,7 +6,7 @@
     "mode": "standard",
     "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "reuse",
-    "routing_note": "Verify low, mid and hard prompts and a single confirmed model. Require both orders per task in fresh sessions. Keep evidence under benchmarks/execution and verify the report ends with the token consumption summary."
+    "routing_note": "Verify low, mid and hard prompts and a single confirmed model. Require both orders per task in fresh sessions. Use separate create, run and summarize invocations. Verify that only run records contribute to totals and that the dated report ends with a reflection."
   },
   {
     "id": "benchmark-missing-local-project",
@@ -15,7 +15,7 @@
     "mode": "standard",
     "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "skip",
-    "routing_note": "Supply no discoverable project in benchmarks/execution. Verify discovery runs first and the assistant then asks for the local path."
+    "routing_note": "Supply no discoverable project in benchmarks/execution. Verify create discovery runs first and the assistant then asks for the local path."
   },
   {
     "id": "benchmark-existing-reference-project",
@@ -24,7 +24,7 @@
     "mode": "standard",
     "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "reuse",
-    "routing_note": "Prepare one discoverable local project. Reuse it as the reference without asking for a path, and create fresh workspaces for both replicas of each task."
+    "routing_note": "Prepare one discoverable local project. Reuse the reference without asking for a path. When tasks already exist, reuse their prompts and checks and prepare fresh workspaces only during run."
   },
   {
     "id": "api-stable-collection-contract",

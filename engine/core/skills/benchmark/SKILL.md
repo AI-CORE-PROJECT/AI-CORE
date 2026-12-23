@@ -9,15 +9,26 @@ covers: [benchmark design, measurement, outcome comparison]
 
 ## Required inputs
 
-An explicit `/benchmark` or benchmark request, a local project reference, and the active session's exact model. If the user supplies a path, use it. Otherwise run `find-project` first and reuse the most recent reference under `benchmarks/execution/`. Tell the user which reference was selected. If none exists, ask for a local path. Ask for the model only if its session identity is unavailable. Keep the active reasoning level when available, otherwise use the same provider default throughout.
+Use the project reference or suite ID for create, the frozen suite and confirmed model for run, and the saved execution ID for summarize.
 
 ## Execution steps
 
-1. Generate three standalone prompts based on the project. Use `low` for one focused correction, `mid` for a change that spans components, and `hard` for a change with an integration or failure-handling requirement. Freeze each prompt and its independent acceptance checks before measuring. Treat those labels as task difficulty.
-2. Use the [runner](scripts/results-benchmark.py) with `prepare <project-path> <suite-id>` to copy the reference to `benchmarks/execution/<suite-id>/project/`. Record the revision and fixture. Prepare two pairs per task from that copy and give each execution its own workspace and profile. Alternate A–B and B–A, with A using AI-CORE and B keeping the ordinary project rules. Hold model, reasoning level, budget, prerequisites, and verification constant.
-3. Use the runner for prepared Codex CLI pairs. Run the suite sequentially with a fixed minimum gap between arms. Keep preparation and verification outside measured turns. Isolate retries in separate sessions and workspaces, preserving failed attempts without merging their counters. If isolated sessions or telemetry are unavailable, use [Session Capabilities](../session-capabilities/SKILL.md) and report the gap.
-4. Verify each workspace using the same acceptance checks for its task. Use [Outcome Verification](../outcome-verification/SKILL.md) for missing evidence. Write the audit records using the [evidence format](references/evidence.md), then export the suite report. Keep existing benchmark records.
+Run `/benchmark create`, `/benchmark run`, and `/benchmark summarize` as separate invocations of the [runner](scripts/results-benchmark.py). A bare `/benchmark` selects `create`. Run each stage in a fresh session and hand off only file paths and identifiers. End the selected stage after reporting its output. Use [Session Capabilities](../session-capabilities/SKILL.md) if a fresh session or telemetry is unavailable.
+
+### create
+
+Run `create` first to discover a frozen suite. Use `--suite <id>` to select an existing suite explicitly. For a supplied project, select only a suite for that fixture. Reuse its prompts and independent acceptance checks, including from historical runs. Only when no suite exists for the selected project, prepare a snapshot and generate standalone low, mid and hard tasks. Save the frozen prompts, checks, revision and fixture with the suite manifest. If there is no discoverable reference, ask for the local path. Return the suite manifest path. Leave all metric stores untouched.
+
+### run
+
+Read the selected suite manifest and its frozen prompts and checks. Provision a new execution ID and fresh pair directories, workspaces and isolated profiles for each invocation, including reruns of a historical suite. Preserve the frozen fixture and task identities. Use two adjacent replicas per difficulty with identical prompts, the same confirmed active model, reasoning level, budget and verification. Pass the execution manifest to `run <manifest>`. Keep provisioning and verification outside measured turns. Keep failed attempts and use fresh workspaces and sessions for retries.
+
+Verify each workspace against the frozen acceptance checks. Use [Outcome Verification](../outcome-verification/SKILL.md) when evidence is missing. Persist verified arm records in the existing [evidence format](references/evidence.md), using the runner receipts for tokens, model, order and elapsed time. Return the execution ID used in the metrics log.
+
+### summarize
+
+Read the saved metrics for the selected execution ID. Draft a closing reflection that identifies the largest improvement opportunity, AI-CORE's strengths and weaknesses, and concrete changes to test. Support each conclusion with the measured results or label it as a hypothesis. Pass the reflection file to `summarize --suite <id> --reflection <file>`. Link the dated report printed by the runner. Only measured arm records contribute to the token totals.
 
 ## Expected output
 
-Deliver the three prompts, outcomes, and usage for both arms in `benchmarks/benchmark-report.md`. Keep evidence in `benchmarks/execution/`. Report cache share and its difference in percentage points, observed uncached workload, and estimated effective cost when verified tariffs are available. Explain order and timing, instruction changes, and tool reads as separate diagnostic signals. Require the same delta direction across both orders in fresh, retry-free observed executions before calling a variant lower-use. End with the token consumption summary.
+Report cache share, observed uncached workload, and effective cost when verified tariffs are available. Discuss order, instruction fingerprints and tool reads as separate signals. Require the same delta direction across both orders in fresh, retry-free observed executions before calling a variant lower-use.

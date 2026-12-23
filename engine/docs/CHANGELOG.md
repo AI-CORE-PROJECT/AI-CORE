@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Split benchmark preparation, measurement, and reporting into separate stages. Reuse frozen suites and keep dated reports with a closing assessment. See [Benchmark](features/results-benchmark.md).
+
 - Use a focused implementation route for known low-risk changes and keep documentation setup on its own route. Bound first-pass reads and preserve project-required checks. See [Task routing](features/task-routing.md).
 
 - Use `settings.toml` as the sole configuration file for permissions and workflow settings.

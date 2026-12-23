@@ -1,14 +1,18 @@
 ﻿# Benchmark
 
-Send `/benchmark` as a message. The [core skill](../../core/skills/benchmark/SKILL.md) reuses the most recent project reference in `benchmarks/execution/` or asks for a local path if none is available. You can also supply a path explicitly. The skill copies the reference project, generates one `low`, one `mid`, and one `hard` prompt, then runs each prompt in both orders with the active model. The source project remains unchanged.
+Use a fresh session for each stage. The [benchmark skill](../../core/skills/benchmark/SKILL.md) describes the handoff files and stop conditions.
 
-Open `benchmarks/benchmark-report.md` for the prompts, model, outcomes, paired token differences, and final token consumption summary. The working copies, prompts, event streams, raw records and paired JSONL summary are under `benchmarks/execution/`.
+1. `/benchmark create` reuses a saved suite for the selected project or prepares a snapshot and freezes three tasks with their acceptance checks. A bare `/benchmark` starts this stage.
+2. `/benchmark run` reads the frozen suite, provisions a fresh execution and saves measured arm receipts and verified records. Reruns reuse the tasks and checks with fresh workspaces and profiles.
+3. `/benchmark summarize` reads the saved metrics and writes `benchmarks/benchmark-report-YYYYMMDD-HHMMSS.md` with a closing reflection on strengths, weaknesses and possible improvements. Report names use UTC and each export gets its own file.
 
 ## Running prepared pairs
 
-The [runner](../../core/skills/benchmark/scripts/results-benchmark.py) requires Python 3.11 or later. Use `find-project` for reference discovery and `prepare <project-path> <suite-id>` to create the reference copy. It skips nested filesystem links, Git metadata, dependency caches and common secret files. Give `run-suite` a manifest under `benchmarks/execution/<suite-id>/` with `model`, `reasoning_level`, `timeout_seconds`, `windows_sandbox` on Windows, and six `pairs` entries: two adjacent directories with byte-identical prompt files for each of `low`, `mid` and `hard`, in that order. Each pair directory contains `prompt.txt`, isolated `with_ai_core` and `without_ai_core` copies, and authenticated `profile-with_ai_core` and `profile-without_ai_core` profiles. The runner executes serially, alternates A–B and B–A, enforces a single active suite per checkout, and records the actual gap between arms. Set `gap_seconds` to a nonnegative minimum delay in seconds. The default is five seconds. A failed Windows sandbox probe stops its pair before measurement.
+The [runner](../../core/skills/benchmark/scripts/results-benchmark.py) requires Python 3.11 or later. Use `create --suite <id>` to find a frozen suite or add `--project <path>` to prepare a new reference snapshot. It skips nested filesystem links, Git metadata, dependency caches and common secret files.
 
-Record outcomes using the [evidence format](../../core/skills/benchmark/references/evidence.md). Run `python -B engine/core/skills/benchmark/scripts/results-benchmark.py export --suite <id>` to refresh the root report for a suite. Add `--stdout` for a short console summary. An unfiltered export reports all saved pairs.
+Give `run` a manifest under `benchmarks/execution/<execution-id>/` with `model`, `reasoning_level`, `timeout_seconds`, `windows_sandbox` on Windows, and six `pairs` entries. Use two adjacent directories with byte-identical prompt files for each of `low`, `mid` and `hard`, in that order. Each pair directory contains `prompt.txt`, isolated `with_ai_core` and `without_ai_core` copies, and authenticated `profile-with_ai_core` and `profile-without_ai_core` profiles. The runner executes serially, alternates A?B and B?A, enforces a single active suite per checkout, and records the actual gap between arms. Set `gap_seconds` to a nonnegative minimum delay in seconds. The default is five seconds. A failed Windows sandbox probe stops its pair before measurement.
+
+Save verified arm records with the [existing evidence format](../../core/skills/benchmark/references/evidence.md). Run `summarize --suite <execution-id> --reflection <file>` after the records are complete. Add `--stdout` for a short console summary.
 
 ## Interpreting the report
 

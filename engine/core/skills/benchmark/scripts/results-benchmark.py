@@ -1,7 +1,7 @@
 """Launch prepared Codex benchmark sessions and export the local evidence log."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -73,7 +73,36 @@ def prepare(project, suite_id):
     print(target / "project")
 
 
-def export_log(source, suite_id, stdout, tariffs=None):
+def create(project, suite_id):
+    """Find frozen tasks before preparing a new project snapshot."""
+    manifests = sorted(
+        EXECUTION.glob("*/suite.json"),
+        key=lambda path: (-path.stat().st_mtime_ns, path.as_posix()),
+    )
+    for manifest in manifests:
+        directory = manifest.parent
+        if manifest.resolve() != manifest or (suite_id and directory.name != suite_id):
+            continue
+        if project is not None and not suite_id and project.resolve() != directory / "project":
+            continue
+        specification = json.loads(manifest.read_text(encoding="utf-8-sig"))
+        pairs = specification.get("pairs", [])
+        if pairs and all(
+            (directory / pair["directory"] / "prompt.txt").is_file() for pair in pairs
+        ):
+            print(json.dumps({"suite": str(manifest), "reused": True}))
+            return
+    if project is None:
+        references = reference_projects()
+        if not references:
+            raise ValueError("Supply a local project path to prepare the first suite.")
+        project = references[0]
+    if not suite_id:
+        raise ValueError("Supply a new suite ID to prepare the first suite.")
+    prepare(project, suite_id)
+
+
+def export_log(source, suite_id, stdout, tariffs=None, reflection=None):
     log = EXECUTION / "benchmark.jsonl"
     if source is None:
         lines = log.read_text(encoding="utf-8-sig").splitlines() if log.exists() else []
@@ -89,7 +118,6 @@ def export_log(source, suite_id, stdout, tariffs=None):
         raise ValueError(f"No records found for suite {suite_id}.")
     pairs = summarize([with_receipt(row) for row in selected], tariffs)
     outputs = {
-        BENCHMARKS / "benchmark-report.md": render(pairs, ROOT),
         EXECUTION / "benchmark-summary.jsonl": "".join(json.dumps(pair, ensure_ascii=False) + "\n" for pair in pairs),
     }
     if source is None:
@@ -99,6 +127,25 @@ def export_log(source, suite_id, stdout, tariffs=None):
     EXECUTION.mkdir(parents=True, exist_ok=True)
     for target, content in outputs.items():
         write_atomic(target, content)
+    report = render(pairs, ROOT)
+    if reflection:
+        report += "\n## Reflection\n\n" + reflection + "\n"
+    timestamp = datetime.now(timezone.utc)
+    while True:
+        target = BENCHMARKS / f"benchmark-report-{timestamp:%Y%m%d-%H%M%S}.md"
+        try:
+            stream = target.open("x", encoding="utf-8")
+        except FileExistsError:
+            timestamp += timedelta(seconds=1)
+            continue
+        try:
+            with stream:
+                stream.write(report)
+        except OSError:
+            target.unlink(missing_ok=True)
+            raise
+        break
+    print(target)
     if stdout:
         print(console(pairs))
 
@@ -342,13 +389,17 @@ def main():
     snapshot = commands.add_parser("prepare", help="Copy a supplied local project into a new suite.")
     snapshot.add_argument("project", type=Path)
     snapshot.add_argument("suite_id")
+    creation = commands.add_parser("create", help="Reuse a frozen suite or prepare a project snapshot.")
+    creation.add_argument("--project", type=Path)
+    creation.add_argument("--suite", dest="suite_id")
     commands.add_parser("find-project", help="List prepared local project references.")
-    export = commands.add_parser("export", help="Write the Markdown report and paired JSONL summary.")
+    export = commands.add_parser("summarize", aliases=["export"], help="Write a dated report and paired JSONL summary.")
     export.add_argument("--input", type=Path, help="Read a results JSON array instead of the local JSONL log.")
     export.add_argument("--suite", help="Limit the Markdown and paired summary to one suite ID.")
     export.add_argument("--stdout", action="store_true", help="Print a short status summary after writing files.")
     export.add_argument("--tariffs", type=Path, help="Optional verified rates per million tokens by model.")
-    suite = commands.add_parser("run-suite", help="Run counterbalanced pairs sequentially.")
+    export.add_argument("--reflection", type=Path, help="Markdown assessment based on the saved results.")
+    suite = commands.add_parser("run", aliases=["run-suite"], help="Run counterbalanced pairs sequentially.")
     suite.add_argument("manifest", type=Path)
     args = parser.parse_args()
     try:
@@ -356,11 +407,18 @@ def main():
             raise ValueError("The benchmark directories must be local to the checkout.")
         if args.command == "prepare":
             prepare(args.project, args.suite_id)
+        elif args.command == "create":
+            if args.suite_id and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.suite_id):
+                raise ValueError("Use lowercase letters, digits and hyphens in the suite ID.")
+            create(args.project, args.suite_id)
         elif args.command == "find-project":
             print(json.dumps([str(path) for path in reference_projects()], ensure_ascii=False))
-        elif args.command == "export":
+        elif args.command in {"summarize", "export"}:
             tariffs = json.loads(args.tariffs.read_text(encoding="utf-8-sig")) if args.tariffs else None
-            export_log(args.input, args.suite, args.stdout, tariffs)
+            reflection = args.reflection.read_text(encoding="utf-8-sig").strip() if args.reflection else None
+            if args.command == "summarize" and not reflection:
+                raise ValueError("Supply an evidence-based assessment using --reflection.")
+            export_log(args.input, args.suite, args.stdout, tariffs, reflection)
         else:
             run_suite(args.manifest.resolve())
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
