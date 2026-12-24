@@ -2,12 +2,12 @@
 
 ## Rule #0 · Token & Context Budget
 
-- Start with the override, requested paths or symbols, and required project sources. Discover resources by index or bounded headers (path, name, description, triggers, role, covers). Filter by intent and phase. Open examples, adoption guides, manual tests, and troubleshooting only on explicit request.
+- Start with the override, requested paths or symbols, and required project sources. Limit resource access to the authorized scope needed for the task. Carry explicit exclusions and non-goals through implementation and verification. Discover resources by index or bounded headers (path, name, description, triggers, role, covers). Filter by intent and phase. Open examples, adoption guides, manual tests, and troubleshooting only on explicit request.
 - Phase 2: open selected resources and relevant sections. Search linked documents by heading or term before expanding. Reuse unchanged evidence and inspect changed hunks. Bound each read and search, preserving failures and exit status. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for verbose tools, repeated reads, or long sessions.
 
 ## Priority and context
 
-- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core.
+- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. For user-facing responses, use top-level `output_language` in the AI-CORE checkout's `settings.toml` unless the user requests a language. `en` selects English and `es` selects Spanish. Missing, invalid, or unreadable settings default to Spanish. Follow the task and project rules for artifact language.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - After classifying the task, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before routing when unclear terminology could affect the route and `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
 - Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
@@ -44,7 +44,7 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | Gap or request | Core resource |
 | --- | --- |
 | Clear quick question | Answer directly |
-| `/benchmark` or explicit AI-CORE benchmark | [Benchmark](engine/core/skills/benchmark/SKILL.md). |
+| User invokes `/benchmark` or one of its subcommands | [Benchmark](engine/core/skills/benchmark/SKILL.md) for experimental token and outcome comparisons. Normal task verification uses the applicable project checks. |
 | Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
 | Implementation or diagnosis | Use the fast route above when eligible. Otherwise use [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks against a visual reference. |
 | Module design | [Architecture Review](engine/core/agents/architecture-review.md) |
@@ -56,4 +56,4 @@ Append exactly three lines in strict or on explicit request (including debug). I
 | First project scan or documentation setup | [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) |
 | Verified change record | [Project Change Documentation](engine/core/skills/project-change-documentation/SKILL.md) |
 | Client or tool gap | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md) |
-| User-requested metadata maintenance | [Normalize Headers](engine/core/skills/normalize-headers/SKILL.md) |
+| User invokes `/create-agent` or requests metadata maintenance | Use [Agent and Skill Authoring](engine/core/agents/agent-skill-authoring.md) for `/create-agent`. Use [Normalize Headers](engine/core/skills/normalize-headers/SKILL.md) for header-only edits. |

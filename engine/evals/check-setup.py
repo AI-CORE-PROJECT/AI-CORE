@@ -99,6 +99,7 @@ def verify(base):
         ["git", "-C", str(checkout), "remote", "get-url", "origin"], text=True
     ).strip() == fork_url
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["output_language"] == "es"
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True
     settings.unlink()
@@ -116,6 +117,7 @@ def verify(base):
     customized = customized.replace(
         b"migrate_docs_to_ai_core_structure = true", b"migrate_docs_to_ai_core_structure = false"
     )
+    customized = customized.replace(b'output_language = "es"', b'output_language = "en"')
     settings.write_bytes(customized)
     assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}

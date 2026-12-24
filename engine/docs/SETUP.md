@@ -63,6 +63,8 @@ Setup creates `settings.toml` from the default template if the file is missing a
 
 The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment before routing. [Project documentation](features/project-documentation.md) always uses Lexicon for terminology.
 
+`output_language = "es"` sets Spanish as the default for user-facing responses. Set it to `"en"` for English. A missing or invalid value defaults to Spanish. An explicit language request takes precedence for the current task. Project files and deliverables follow their own language requirements.
+
 `migrate_docs_to_ai_core_structure = true` moves existing project documentation to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The default also applies to existing settings files without this key. Set it to `false` to keep existing files and folders in place while filling documentation gaps.
 
 ## Global permissions

@@ -2,6 +2,9 @@
 
 ## 1.0
 
+- Add `/create-agent` for guided authoring of reusable agents and skills. Let Lexicon expand handoffs for longer requests that contain material constraints. See [Author agents and skills](AUTHORING.md).
+- Add Spanish and English defaults for user-facing responses and keep benchmark runs explicit. Report token usage and command output by phase and source. See [Setup](SETUP.md#global-settings) and [Benchmark](features/results-benchmark.md).
+
 - Split benchmark preparation, measurement, and reporting into separate stages. Reuse frozen suites and keep dated reports with a closing assessment. See [Benchmark](features/results-benchmark.md).
 
 - Use a focused implementation route for known low-risk changes and keep documentation setup on its own route. Bound first-pass reads and preserve project-required checks. See [Task routing](features/task-routing.md).

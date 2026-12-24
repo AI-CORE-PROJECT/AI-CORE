@@ -9,7 +9,7 @@ description: Use only when the user explicitly requests an AI-CORE workflow retr
 
 An explicit retrospective request, the target work or route, and available observations of prompts, reads, and outcomes.
 
-Use [Benchmark](../../../core/skills/benchmark/SKILL.md) when the request calls for a paired comparison of measured usage and final outcomes.
+Use [Benchmark](../../../core/skills/benchmark/SKILL.md) for a paired comparison of measured usage and final outcomes only when the user invokes `/benchmark` or one of its subcommands.
 
 ## Execution steps
 

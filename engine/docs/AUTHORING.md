@@ -4,6 +4,8 @@ Save personal agents in `~/.ai-core/agents/` and personal skills in `~/.ai-core/
 
 ## Agents
 
+Run `/create-agent` from a representative project to create an agent, a skill, or both. The [authoring agent](../core/agents/agent-skill-authoring.md) asks about the recurring responsibility, the environment and access limits, and the expected deliverable and evidence. It uses the project to ground the brief and saves the reusable resources in the AI-CORE root directories.
+
 Give each agent one deliverable. Use the headings Objective and role, When to activate, Allowed skills, Acceptance criteria, and Limits. Link relevant project feature pages and test entry points with a cue for when to use them. Name any phase deliberately excluded.
 
 Use [Software Engineering](../core/agents/software-engineering.md) as a contract example. An agent owns the deliverable and acceptance criteria. Link a procedure for the steps that produce the evidence.

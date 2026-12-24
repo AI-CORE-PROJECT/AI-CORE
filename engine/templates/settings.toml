@@ -3,6 +3,9 @@
 #
 # WORKFLOW
 # --------
+# Default language for user-facing responses. Use "es" for Spanish or "en" for English.
+output_language = "es"
+#
 # true: use Lexicon when task wording needs clarification before routing.
 # false: skip pre-routing enrichment. Project documentation still uses Lexicon.
 use_lexicon_enricher = true

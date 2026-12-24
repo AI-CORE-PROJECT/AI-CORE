@@ -9,6 +9,18 @@ import re
 from benchmark_metrics import ARMS, LABELS, TOKEN_METRICS, order_audit
 
 
+INITIAL = "Initial exploration"
+VERIFY = re.compile(
+    r"(?:^|[\r\n;&|]|-command\s+|\s-[lc]*c\s+)[ \t'\"]*"
+    r"(?:npm(?:\.cmd)?\s+(?:run\s+)?(?:test|build)|pytest|node\s+--test|vitest(?:\.cmd)?\s+(?:run|--\w+)|"
+    r"cargo\s+test|go\s+test|dotnet\s+test|git\s+diff\s+--check)\b"
+)
+EDIT = re.compile(r"\b(?:apply_patch|set-content|add-content|out-file|sed\s+-i)\b")
+INSTRUCTIONS = re.compile(r"[\w./-]*(?:orchestrator|agents|skill|claude|(?:\.ai-core-)?override)\.md\b")
+TEST_SOURCE = re.compile(r"[\w./-]*\.(?:test|spec)\.[\w]+|\b(?:[\w.-]+/)*(?:tests?|__tests__)/[\w./-]+")
+INSPECT = re.compile(r"\b(?:get-content|select-string|rg|cat|sed|head|tail|findstr|git\s+(?:diff|show))\b")
+
+
 def cell(value):
     if value is None:
         return "—"
@@ -90,6 +102,8 @@ def render(pairs, checkout):
 
     lines.extend(protocol_lines(pairs))
 
+    summary_traces = {arm: Counter() for arm in ARMS}
+    comparable_traces = 0
     for pair in pairs:
         starting_state = pair["starting_state"]
         revision = starting_state.get("revision") if isinstance(starting_state, dict) else starting_state
@@ -162,6 +176,13 @@ def render(pairs, checkout):
             lines.append(row(LABELS[arm], control.get("started_at"), control.get("gap_seconds"),
                              control.get("retry_events"), control.get("commands"), fingerprint[:12] if fingerprint else None))
 
+        traces = {arm: trace_sizes(pair["runs"].get(arm, {}), checkout) for arm in ARMS}
+        lines.extend(["", "### Command output by phase and source", "", *trace_table(traces)])
+        if pair["delta"]["valid"] and all(traces[arm] is not None for arm in ARMS):
+            comparable_traces += 1
+            for arm in ARMS:
+                summary_traces[arm].update(traces[arm])
+
         lines.extend(["", "### Warnings", ""])
         for warning in pair["warnings"]:
             arm_label = f" ({LABELS[warning['arm']]})" if warning.get("arm") else ""
@@ -179,7 +200,14 @@ def render(pairs, checkout):
             session = run.get("session_ref")
             session_id = session.get("id") if isinstance(session, dict) else session
             lines.append(row(LABELS[arm], session_id, run.get("artifact_ref"), run.get("verifier")))
-    lines.extend(token_summary(pairs, checkout))
+    lines.extend(token_summary(pairs))
+    lines.extend(["", "## Command output summary", "",
+                  f"Aggregated over {comparable_traces} of {valid_pairs} valid token pairs with usable traces for both arms.", "",
+                  "Volumes are UTF-8 bytes of recorded command output. Exact token attribution to files is unavailable. "
+                  "Initial exploration covers commands before the first observed edit, excluding identified verification commands. "
+                  "When a trace records no edit, its other commands remain in initial exploration. "
+                  "Source classification uses command text. Combined output for multiple sources stays in Mixed.", "",
+                  *trace_table(summary_traces if comparable_traces else dict.fromkeys(ARMS))])
     return "\n".join(lines) + "\n"
 
 
@@ -260,16 +288,37 @@ def protocol_lines(pairs):
     return lines
 
 
+def command_source(command, verification):
+    sources = []
+    if verification:
+        sources.append("Verification commands")
+    if INSPECT.search(command):
+        if INSTRUCTIONS.search(command):
+            sources.append("Instructions")
+            command = INSTRUCTIONS.sub("", command)
+        if re.search(r"\bdocs/|[\w.-]+\.md\b", command):
+            sources.append("Documentation")
+        if TEST_SOURCE.search(command):
+            sources.append("Test source")
+            command = TEST_SOURCE.sub("", command)
+        if re.search(r"\bsrc/|\.(?:[jt]sx?|py|go|rs|java|cs|cpp|json|toml|ya?ml)\b", command):
+            sources.append("Code and configuration")
+    if len(sources) > 1:
+        return "Mixed"
+    return sources[0] if sources else "Other commands"
+
+
 def trace_sizes(run, checkout):
     session = run.get("session_ref")
     reference = session.get("events") if isinstance(session, dict) else None
     counts = Counter()
+    edited = False
     if not isinstance(reference, str):
-        return counts
+        return None
     try:
         path = (checkout / reference).resolve()
         if not path.is_relative_to(checkout / "benchmarks" / "execution") or not path.name.endswith("-events.jsonl"):
-            return counts
+            return None
         with path.open(encoding="utf-8-sig") as stream:
             for line in stream:
                 try:
@@ -279,31 +328,44 @@ def trace_sizes(run, checkout):
                 if not isinstance(event, dict) or event.get("type") != "item.completed":
                     continue
                 item = event.get("item")
-                if not isinstance(item, dict) or item.get("type") != "command_execution":
+                if not isinstance(item, dict):
                     continue
-                command = str(item.get("command", "")).lower().replace("\\", "/")
+                if item.get("type") == "file_change" and item.get("status") == "completed":
+                    edited = True
+                if item.get("type") != "command_execution":
+                    continue
+                command = re.sub(r"\\+", "/", str(item.get("command", "")).lower())
+                writing = EDIT.search(command)
+                verification = VERIFY.search(command)
+                if writing and item.get("exit_code") == 0:
+                    edited = True
+                phase = "Verification" if verification else "Implementation" if edited or writing else INITIAL
                 output = item.get("aggregated_output")
                 if not isinstance(output, str):
                     continue
-                categories = [
-                    label for label, pattern in (
-                        ("Workflow and documentation", r"orchestrator\.md|agents\.md|skill\.md|docs/"),
-                        ("Tests and builds", r"npm(?:\.cmd)?\s+(?:run\s+)?(?:test|build)|pytest|node\s+--test|vitest"),
-                        ("Source inspection", r"get-content|\brg\b|\bgit\s+diff"),
-                    )
-                    if re.search(pattern, command)
-                ]
-                if "Workflow and documentation" in categories and "Source inspection" in categories:
-                    if not re.search(r"src/|\bgit\s+diff", command):
-                        categories.remove("Source inspection")
-                category = categories[0] if len(categories) == 1 else "Mixed" if categories else "Other commands"
-                counts[category] += len(output.encode("utf-8"))
+                sources = VERIFY.sub("", command) if verification else command
+                counts[phase, command_source(sources, verification)] += len(output.encode("utf-8"))
     except (OSError, UnicodeError, ValueError, RuntimeError):
-        return Counter()
-    return counts
+        return None
+    return counts or None
 
 
-def token_summary(pairs, checkout):
+def trace_table(traces):
+    keys = set().union(*(trace.keys() for trace in traces.values() if trace is not None))
+    if not keys:
+        return ["No usable command traces were available."]
+    lines = ["| Phase | Source | With AI-CORE bytes | Without AI-CORE bytes |", "| --- | --- | ---: | ---: |"]
+    arms = [traces[arm] for arm in ARMS]
+    subtotal = [sum(size for (phase, _), size in trace.items() if phase == INITIAL) if trace is not None else None
+                for trace in arms]
+    lines.append(row(INITIAL, "Subtotal", *subtotal))
+    for phase in (INITIAL, "Implementation", "Verification"):
+        for key in sorted(key for key in keys if key[0] == phase):
+            lines.append(row(*key, *(trace[key] if trace is not None else None for trace in arms)))
+    return lines
+
+
+def token_summary(pairs):
     eligible = [pair for pair in pairs if pair["delta"]["valid"]]
     sources = {
         run["effective_cost"]["source"] for pair in pairs for run in pair["runs"].values()
@@ -333,23 +395,6 @@ def token_summary(pairs, checkout):
     if differences["uncached_input"] is not None and differences["output"] is not None:
         main = max(("uncached_input", "output"), key=lambda metric: abs(differences[metric]))
         lines.append(f"**Largest difference after excluding cache hits** {main}, {differences[main]:+,} tokens.")
-    traces = {arm: Counter() for arm in ARMS}
-    for pair in eligible:
-        for arm in ARMS:
-            traces[arm].update(trace_sizes(pair["runs"][arm], checkout))
-    categories = traces[ARMS[0]] + traces[ARMS[1]]
-    if categories:
-        lines.extend(["", "Command output volume is trace evidence in UTF-8 bytes. The client does not attribute exact tokens to individual commands or files.", "",
-                      "| Command category | With AI-CORE bytes | Without AI-CORE bytes |", "| --- | ---: | ---: |"])
-        for category, _ in categories.most_common():
-            lines.append(row(category, traces[ARMS[0]][category], traces[ARMS[1]][category]))
-        largest = max(categories, key=lambda category: traces[ARMS[0]][category] - traces[ARMS[1]][category])
-        extra = traces[ARMS[0]][largest] - traces[ARMS[1]][largest]
-        if extra > 0:
-            lines.extend(["", f"**Largest additional command output with AI-CORE** {largest}, {extra:,} bytes. "
-                          "These tool responses can add input when the client carries them into later model calls."])
-    else:
-        lines.extend(["", "No usable command traces were available for the eligible pairs."])
     return lines
 
 

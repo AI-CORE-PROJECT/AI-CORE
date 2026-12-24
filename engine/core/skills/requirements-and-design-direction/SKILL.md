@@ -15,7 +15,7 @@ When [Lexicon Enricher](../../agents/lexicon-enricher.md) flags a blocking ambig
 
 ## Execution steps
 
-1. Check the prompt, prior messages, and relevant project requirements. Identify what the user wants changed or delivered and what would make it complete. A short prompt can be actionable when it names a specific edit or continues agreed work.
+1. Check the prompt, prior messages, and relevant project requirements. Identify the desired result, what must stay outside the deliverable, and any limits on accessing files, data, or services. Record explicit exclusions when they affect the work. A short prompt can be actionable when it names a specific edit or continues agreed work.
 2. Ask the smallest useful question first. For “Improve the project,” ask which part to improve and what outcome the user wants. Group questions only when several independent answers are needed to proceed. For software or UI work, ask about behavior, constraints, acceptance criteria, or visual choices only when they would change the result.
 3. Give concrete options when an open question is hard to answer. Keep setup, planning, and execution of the affected work pending until the user supplies direction. Continue only separate work whose scope is clear and authorized.
 4. Carry confirmed details forward when the user replies. Translate them into observable acceptance criteria and proceed without repeating settled questions. Record durable requirements or approved creative choices in existing project documentation when relevant.

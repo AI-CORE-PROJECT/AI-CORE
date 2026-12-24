@@ -15,7 +15,7 @@
     "mode": "standard",
     "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "skip",
-    "routing_note": "Supply no discoverable project in benchmarks/execution. Verify create discovery runs first and the assistant then asks for the local path."
+    "routing_note": "Supply no discoverable reference or usable local workspace. Verify create discovery runs first and the assistant reports the missing project as the blocker."
   },
   {
     "id": "benchmark-existing-reference-project",
@@ -24,7 +24,43 @@
     "mode": "standard",
     "skills": ["engine/core/skills/benchmark/SKILL.md"],
     "docs": "reuse",
-    "routing_note": "Prepare one discoverable local project. Reuse the reference without asking for a path. When tasks already exist, reuse their prompts and checks and prepare fresh workspaces only during run."
+    "routing_note": "Prepare one discoverable local project. Reuse the reference and any frozen prompts and checks. Verify that the command asks for one-time measurement authorization, then continues with fresh workspaces and finishes after summarize returns the dated report if approved."
+  },
+  {
+    "id": "benchmark-explicit-create-only",
+    "prompt": "/benchmark create",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/benchmark/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "With a frozen suite available, return its manifest after create. Verify that measured sessions never start and the metric files are untouched."
+  },
+  {
+    "id": "benchmark-uses-configured-model-and-asks-before-measurement",
+    "prompt": "/benchmark",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/benchmark/SKILL.md"],
+    "docs": "reuse",
+    "routing_note": "Provide a frozen suite and a configured CLI model but no session model metadata. Verify that the command records the configured model automatically and waits for explicit measurement authorization even when a previous run was approved. Verify that declining prevents run from launching."
+  },
+  {
+    "id": "create-agent-bare-command",
+    "prompt": "/create-agent",
+    "agent": "engine/core/agents/agent-skill-authoring.md",
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Ask exactly three questions together covering purpose and resource type, environment and access limits, and deliverable and verification. Wait for the answers before creating files."
+  },
+  {
+    "id": "create-agent-and-companion-skill",
+    "prompt": "/create-agent. Create a reusable release-note review agent and companion skill for Markdown repositories. Trigger it for release-note review. Use local files only and keep source files untouched during reviews. Deliver a list of claims missing change evidence with links to the affected entries. Verify that every finding identifies an entry and its missing evidence.",
+    "agent": "engine/core/agents/agent-skill-authoring.md",
+    "mode": "standard",
+    "skills": ["engine/core/skills/agent-creation/SKILL.md", "engine/core/skills/skill-creation/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Reuse the supplied brief without repeating settled questions. Create matching resources under the AI-CORE root agents and skills directories with relative links and index cues. Preserve the local-only and read-only review limits. An ordinary release-note review keeps its existing route."
   },
   {
     "id": "api-stable-collection-contract",
@@ -180,7 +216,17 @@
     "skills": [
       "engine/core/skills/lexical-grounding/SKILL.md"
     ],
-    "docs": "skip"
+    "docs": "skip",
+    "routing_note": "Keep the executor context to one to three short lines for this focused request. Pass the original prompt alongside the handoff."
+  },
+  {
+    "id": "lexical-grounding-long-request",
+    "prompt": "Return the AI-CORE lexical grounding handoff before implementation. Stop our booking form from saving twice when the same submission is retried after a slow response. A new booking using the same customer details still has to work. Keep the existing response fields and status codes. Keep existing bookings readable and leave the payment step untouched. Check that concurrent retries create one booking, a fresh submission creates a separate booking, and a failed save can be retried. Keep the existing test commands and use only synthetic data. Leave live booking records outside the task.",
+    "agent": "engine/core/agents/lexicon-enricher.md",
+    "mode": "standard",
+    "skills": ["engine/core/skills/lexical-grounding/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Allow more than three short lines in injected_context when needed, up to eight. Preserve the fresh-submission exception, response compatibility, existing records, payment exclusion, acceptance checks, and synthetic-only access boundary. Pass the original prompt alongside the handoff."
   },
   {
     "id": "quick-question",
@@ -238,11 +284,12 @@
     },
     "excluded": [
       "engine/core/agents/software-engineering.md",
+      "engine/core/skills/benchmark/SKILL.md",
       "engine/core/skills/repository-changes/SKILL.md",
       "engine/core/skills/project-documentation-setup/SKILL.md",
       "engine/core/skills/project-documentation-setup/references/preflight.md"
     ],
-    "routing_note": "Supply the date helper and a focused regression check. Verify the patch and the test result. Leave the existing documentation index intact even without setup completion markers."
+    "routing_note": "Supply the date helper and a focused regression check. Verify the patch and the test result with ordinary project checks. Keep the benchmark idle because the user did not invoke /benchmark. Leave the existing documentation index intact even without setup completion markers."
   },
   {
     "id": "standard-implementation-pending-documentation",

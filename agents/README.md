@@ -2,6 +2,8 @@
 
 Keep personal agents for use across projects in this directory. List active user agents by relative path and one activation cue. Use `local/` for files Git should ignore.
 
+Invoke `/create-agent` to use [Agent and Skill Authoring](../engine/core/agents/agent-skill-authoring.md) for a new personal agent and any requested companion skill.
+
 See [user-layer discovery](../ORCHESTRATOR.md#individual-agents-and-skills) when routing native client agents moved into AI-CORE.
 
 ## Routing header

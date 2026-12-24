@@ -30,6 +30,8 @@ Choose a small change in your project and give your assistant a concrete success
 
 AI-CORE checks the project's instructions and selects relevant agents and skills. If the selected workflow leaves verification open, AI-CORE can use built-in resources to cover that step. See [task routing](engine/docs/features/task-routing.md) for resource selection, overrides, and how custom workflows hand off to core.
 
+That project context and verification work can increase token use in the first pass. In professional delivery, a task also has to satisfy project requirements and pass review. If the first pass leaves coverage gaps, later clarification, review, fixes, and retesting can consume enough tokens to erase the apparent saving. AI-CORE makes project-specific constraints, conventions, and checks reusable across tasks. See the [Web Application Benchmark](engine/docs/features/results-benchmark.md#web-application-benchmark) for the measured token overhead and the limits of the quality comparison.
+
 ## Supported clients
 
 | Setup | Clients |
