@@ -7,10 +7,11 @@
 
 ## Priority and context
 
-- Reserve user-facing progress updates for material findings, blockers, decisions, or changes in direction that affect the user. Keep those updates brief. When the tool or action matters, name it directly, such as “Using Git.” Summarize the outcome, relevant verification, and any pending work in the final response. Reserve the AI-CORE name for discussions about the project, its development, or changes to it.
+- Reserve user-facing progress updates for material findings, blockers, decisions, or changes in direction that affect the user. Keep those updates brief. Summarize what changed and why, relevant verification, and any pending work in the final response. Omitting routine narration can reduce chat output tokens, especially on long tasks. Reads, tool calls, and their results still contribute to token usage. Reserve the AI-CORE name for discussions about the project, its development, or changes to it.
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. For user-facing responses, use top-level `output_language` in the AI-CORE checkout's `settings.toml` unless the user requests a language. `en` selects English and `es` selects Spanish. Missing, invalid, or unreadable settings default to Spanish. Follow the task and project rules for artifact language.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
+- When two applicable project rules conflict, always identify both rules and ask the user which to follow before doing the affected work. Apply governing instructions and permission limits to any resolution.
 - After classifying the task, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before routing when unclear terminology could affect the route and `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
 - Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
 
@@ -36,16 +37,13 @@ Before a configured action, consult the checkout's `settings.toml` using [Permis
 
 ## Routing trace
 
-Append exactly three lines in strict or on explicit request (including debug). In fast and standard, omit the trace by default. Reuse observed reads.
-
-- Origin: actual project override, user agent/skill, and/or core.
-- Mode: fast, standard, or strict; pass-through and gap-filling status.
-- Phase 2: exact resource paths opened (or none).
+Append the [three-line routing trace](engine/core/skills/session-capabilities/references/workflow-continuity.md#routing-trace) in strict or when explicitly requested. Use the on-demand diagnosis route below for a fuller explanation.
 
 ## Task routing
 | Gap or request | Core resource |
 | --- | --- |
 | Clear quick question | Answer directly |
+| Explicit task checkpoint, resume a saved task, or diagnose the workflow | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md), under Workflow continuity, for `/checkpoint`, `/resume-task`, and `/workflow-diagnosis` or equivalent plain-language requests. |
 | User invokes `/benchmark` or one of its subcommands | [Benchmark](engine/core/skills/benchmark/SKILL.md) for experimental token and outcome comparisons. Normal task verification uses the applicable project checks. |
 | Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
 | Implementation or diagnosis | Use the fast route above when eligible. Otherwise use [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks against a visual reference. |

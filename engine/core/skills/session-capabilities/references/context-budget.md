@@ -15,6 +15,8 @@ Use this guide when repeated reads, large outputs, or long-running tasks threate
 
 Before compaction or a planned handoff, keep a short record of the objective, accepted decisions, changed paths or revision, checks and their results, current blocker, and next step. Preserve open user decisions and relevant permissions. Refer to code and logs by location. Resume from that state after compaction and reread only evidence that changed or needs verification. Continue in the current session where it remains suitable. Use a new session only when the user's workflow or the host's limits make that necessary.
 
+Use [Workflow Continuity](workflow-continuity.md#save-a-task) when the user asks to save that state across sessions.
+
 ## Client-controlled costs
 
 Prefer a stable shared instruction prefix and put task-specific context in the changing portion when the host exposes that control. Use lighter model or reasoning settings for simple work only when supported and authorized by the active client and user. Increase investigation effort for ambiguous, high-risk, or cross-boundary changes based on evidence. Report cached input, ordinary input, output, or reasoning costs only when the host exposes those measurements. Without usage data, label file sizes, tool output size, and read counts as proxies.

@@ -1,8 +1,8 @@
 ---
 name: session-capabilities
-description: Resolve client, tool, or workspace limitations.
-triggers: [client capabilities, execution tools]
-covers: [environment]
+description: Resolve client and tool limitations, save or resume a task, and diagnose workflow decisions.
+triggers: [client capabilities, execution tools, /checkpoint, /resume-task, /workflow-diagnosis]
+covers: [environment, task continuity, workflow diagnosis]
 ---
 
 # Session Capabilities
@@ -36,6 +36,10 @@ Before relying on a capability, verify the one fact that could invalidate the pl
 | Read-only terminal with shell access | Inspect files and run only permitted checks. Keep implementation as a proposed patch when writes are blocked. |
 | Hosted client receives selected files | Scope findings and proposed edits to those files and state missing context where material. |
 | Unknown launch surface but known file access | Proceed using the confirmed access and leave surface identification open. |
+
+### Workflow continuity
+
+For an explicit task checkpoint, saved-task resume, or workflow diagnosis, open the relevant section of [Workflow Continuity](references/workflow-continuity.md). Use the available session evidence first and run the capability checks above only when the requested operation depends on them.
 
 ## Expected output
 

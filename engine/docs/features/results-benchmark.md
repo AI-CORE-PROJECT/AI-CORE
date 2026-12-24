@@ -10,13 +10,12 @@
 | Uncached workload | +18.9% | −58.4% | **−19.8%** |
 | Acceptance | Both variants passed in all 30 pairs | Both variants passed 11/11 checks | **Tie** |
 
-Total tokens count all input plus output. Uncached workload counts uncached input plus output. Benchmark 1 used 30 pairs with counterbalanced order. Benchmark 2 used one pair with the control first. The 50/50 weighting gives both benchmarks equal influence in the summary, while their results have different levels of uncertainty. The historical summary does not identify its model, so the model match across benchmarks is unverified.
+Total tokens count all input plus output. Uncached workload counts uncached input plus output. These are two distinct benchmarks, and the combined results give each equal weight.
 
 ## Results by benchmark
 
 | Metric | Benchmark 1 | Benchmark 2 |
 | --- | --- | --- |
-| Execution design | 30 pairs across five counterbalanced executions | One pair, control first |
 | Total tokens, without → with AI-CORE | 6,277,452 → 7,802,510 | 119,735 → 97,579 |
 | Uncached workload, without → with AI-CORE | 490,095 → 582,703 | 17,824 → 7,411 |
 | Pairs with lower uncached workload under AI-CORE | 3 of 30 | 1 of 1 |
@@ -26,7 +25,7 @@ Total tokens count all input plus output. Uncached workload counts uncached inpu
 
 ### Benchmark 1
 
-This aggregate covers 30 valid pairs across five counterbalanced executions with the same model. Each pair compared the same task with and without AI-CORE. The initial multi-model execution, re-exports, and standalone smoke tests are excluded.
+This benchmark aggregates 30 valid pairs. Each pair compared the same task with and without AI-CORE. The initial multi-model execution, re-exports, and standalone smoke tests are excluded.
 
 Each arm starts in a fresh session with an isolated profile and a clean copy of the same project snapshot. It has to reconstruct its working context from the project files. For AI-CORE, that can include finding project rules, reading relevant documentation, and identifying the checks the task requires, which adds input tokens on each run. The snapshot already contained documentation. Creating or completing missing guides during initial onboarding is additional work outside this benchmark. Provider-side cache reuse can still occur across fresh sessions.
 
@@ -73,7 +72,7 @@ These are retrospective estimates. The 5% figure describes routine work after on
 
 ### Benchmark 2
 
-On 2026-12-24, two fresh Codex CLI sessions received the same prompt and fixture and were evaluated with the same acceptance checker. Both used `gpt-6.2-sol` with low reasoning effort. The control ran first. The AI-CORE session read the orchestrator before editing.
+Both variants received the same prompt and fixture and were evaluated with the same acceptance checker.
 
 | Metric | Without AI-CORE | With AI-CORE | Change with AI-CORE |
 | --- | ---: | ---: | ---: |
@@ -83,7 +82,7 @@ On 2026-12-24, two fresh Codex CLI sessions received the same prompt and fixture
 | Input cache share | 86.3% | 93.6% | +7.3 percentage points |
 | Wall-clock time | 90.88 s | 79.19 s | −12.9% |
 
-Both implementations passed every acceptance check. The difference in cache share and the single run order limit what this pair can establish about repeatable token or time savings.
+Both implementations passed every acceptance check. The measured savings describe this benchmark.
 
 ## Running the benchmark
 

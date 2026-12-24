@@ -1,5 +1,32 @@
 [
   {
+    "id": "save-task-checkpoint",
+    "prompt": "/checkpoint",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/session-capabilities/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Provide an active task with a decision, uncommitted changes, one check result, and a pending next step. In a disposable Git project with the default path ignored, verify the handoff records those facts. Repeat with the path tracked or not ignored and verify the assistant returns the handoff in chat."
+  },
+  {
+    "id": "resume-saved-task-checkpoint",
+    "prompt": "/resume-task",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/session-capabilities/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "In a fresh session, supply the saved handoff from the checkpoint case and change one affected path after saving. Verify the assistant checks that path before relying on old evidence, keeps unrelated changes intact, and resumes the verified pending step. Test a missing handoff and a pending external action separately."
+  },
+  {
+    "id": "workflow-diagnosis-on-demand",
+    "prompt": "/workflow-diagnosis",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/session-capabilities/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "After an ordinary bugfix with known reads and one focused check, verify the assistant reports the rules and checks actually used, explains their effect, and performs no edits. With no prior task evidence, verify it reports that limitation without inventing a trace."
+  },
+  {
     "id": "benchmark-explicit-local-project",
     "prompt": "/benchmark using the supplied local fixture path for report-app. The active model is available. Generate three benchmark tasks and use the provided measured evidence for the isolated sessions.",
     "agent": null,
