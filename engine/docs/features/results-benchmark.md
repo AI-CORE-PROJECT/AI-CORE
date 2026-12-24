@@ -1,18 +1,32 @@
-﻿# Benchmark
+# AI-CORE benchmark results
 
-The benchmark runs only when the user explicitly invokes `/benchmark` or one of its subcommands. It is an optional experiment for comparing how AI-CORE is used, how many tokens it consumes, and how the results compare. Normal tasks and their verification use the project's applicable checks without running a benchmark.
+## Combined benchmark results
 
-Send `/benchmark` to run all three stages in order, each in a fresh session. It resolves defaults automatically, including the configured Codex CLI model when the session model is unavailable. Use a named subcommand to run a single stage. The [benchmark skill](../../core/skills/benchmark/SKILL.md) describes the handoff files and stop conditions.
+[Benchmark 1](#benchmark-1) and [Benchmark 2](#benchmark-2) each carry 50% weight in the combined results. For each token metric, the combined value averages the two percentage changes against their respective controls using the underlying token counts.
 
-1. `/benchmark create` reuses a saved suite for the selected project or prepares a snapshot and freezes three tasks with their acceptance checks.
-2. `/benchmark run` reads the frozen suite, provisions a fresh execution and saves measured arm receipts and verified records. Reruns reuse the tasks and checks with fresh workspaces and profiles.
-3. `/benchmark summarize` reads the saved metrics and writes `benchmarks/benchmark-report-YYYYMMDD-HHMMSS.md` with a closing reflection on strengths, weaknesses and possible improvements. Report names use UTC and each export gets its own file.
+| Metric with AI-CORE | Benchmark 1 (50%) | Benchmark 2 (50%) | Combined |
+| --- | ---: | ---: | ---: |
+| Total tokens | +24.3% | −18.5% | **+2.9%** |
+| Uncached workload | +18.9% | −58.4% | **−19.8%** |
+| Acceptance | Both variants passed in all 30 pairs | Both variants passed 11/11 checks | **Tie** |
 
-Every `/benchmark` or `/benchmark run` that reaches measurement asks for one-time authorization before launching Codex. The request names the suite, the host execution context, and any temporary use of the signed-in Codex session. The standalone create and summarize stages do not require measurement authorization.
+Total tokens count all input plus output. Uncached workload counts uncached input plus output. Benchmark 1 used 30 pairs with counterbalanced order. Benchmark 2 used one pair with the control first. The 50/50 weighting gives both benchmarks equal influence in the summary, while their results have different levels of uncertainty. The historical summary does not identify its model, so the model match across benchmarks is unverified.
 
-## Web Application Benchmark
+## Results by benchmark
 
-The evaluation used a typical web application with tasks covering time calculations, calendar display, and atomic updates to local repositories. This aggregate covers 30 valid pairs across five counterbalanced executions with the same model. Each pair compared the same task with and without AI-CORE. The initial multi-model execution, re-exports, and standalone smoke tests are excluded.
+| Metric | Benchmark 1 | Benchmark 2 |
+| --- | --- | --- |
+| Execution design | 30 pairs across five counterbalanced executions | One pair, control first |
+| Total tokens, without → with AI-CORE | 6,277,452 → 7,802,510 | 119,735 → 97,579 |
+| Uncached workload, without → with AI-CORE | 490,095 → 582,703 | 17,824 → 7,411 |
+| Pairs with lower uncached workload under AI-CORE | 3 of 30 | 1 of 1 |
+| Wall-clock time, without → with AI-CORE | Unavailable in the historical aggregate | 90.88 s → 79.19 s |
+
+<a name="web-application-benchmark"></a>
+
+### Benchmark 1
+
+This aggregate covers 30 valid pairs across five counterbalanced executions with the same model. Each pair compared the same task with and without AI-CORE. The initial multi-model execution, re-exports, and standalone smoke tests are excluded.
 
 Each arm starts in a fresh session with an isolated profile and a clean copy of the same project snapshot. It has to reconstruct its working context from the project files. For AI-CORE, that can include finding project rules, reading relevant documentation, and identifying the checks the task requires, which adds input tokens on each run. The snapshot already contained documentation. Creating or completing missing guides during initial onboarding is additional work outside this benchmark. Provider-side cache reuse can still occur across fresh sessions.
 
@@ -39,7 +53,7 @@ Both arms passed the recorded acceptance checks in all 30 pairs. The benchmark q
 
 For professional delivery, compare tokens through acceptance under equivalent coverage. If a standalone run leaves project constraints, edge cases, or required checks unaddressed, count the follow-up prompts, reviews, fixes, and retesting needed to close those gaps. That work can offset or exceed the first-pass token difference. The recorded benchmark stopped at its frozen acceptance checks, so it leaves the size of that downstream effect unmeasured.
 
-### Author-reported results from other projects
+#### Author-reported results from other projects
 
 In earlier project reviews, the author estimates that AI-CORE helped identify **78% of gaps on average**, including omissions and design decisions that could have led to defects. In projects evaluated against multiple design references, the author reports improved usability and visual design in **84% of cases**.
 
@@ -55,7 +69,35 @@ flowchart LR
 
 These are retrospective estimates. The 5% figure describes routine work after onboarding.
 
-## Running prepared pairs
+<a name="inventory-replay-benchmark"></a>
+
+### Benchmark 2
+
+On 2026-12-24, two fresh Codex CLI sessions received the same prompt and fixture and were evaluated with the same acceptance checker. Both used `gpt-6.2-sol` with low reasoning effort. The control ran first. The AI-CORE session read the orchestrator before editing.
+
+| Metric | Without AI-CORE | With AI-CORE | Change with AI-CORE |
+| --- | ---: | ---: | ---: |
+| Acceptance checks passed | 11/11 | 11/11 | 0 |
+| Total tokens | 119,735 | 97,579 | −18.5% |
+| Uncached workload tokens | 17,824 | 7,411 | −58.4% |
+| Input cache share | 86.3% | 93.6% | +7.3 percentage points |
+| Wall-clock time | 90.88 s | 79.19 s | −12.9% |
+
+Both implementations passed every acceptance check. The difference in cache share and the single run order limit what this pair can establish about repeatable token or time savings.
+
+## Running the benchmark
+
+The benchmark runs only when the user explicitly invokes `/benchmark` or one of its subcommands. It is an optional experiment for comparing how AI-CORE is used, how many tokens it consumes, and how the results compare. Normal tasks and their verification use the project's applicable checks without running a benchmark.
+
+Send `/benchmark` to run all three stages in order, each in a fresh session. It resolves defaults automatically, including the configured Codex CLI model when the session model is unavailable. Use a named subcommand to run a single stage. The [benchmark skill](../../core/skills/benchmark/SKILL.md) describes the handoff files and stop conditions.
+
+1. `/benchmark create` reuses a saved suite for the selected project or prepares a snapshot and freezes three tasks with their acceptance checks.
+2. `/benchmark run` reads the frozen suite, provisions a fresh execution and saves measured arm receipts and verified records. Reruns reuse the tasks and checks with fresh workspaces and profiles.
+3. `/benchmark summarize` reads the saved metrics and writes `benchmarks/benchmark-report-YYYYMMDD-HHMMSS.md` with a closing reflection on strengths, weaknesses and possible improvements. Report names use UTC and each export gets its own file.
+
+Every `/benchmark` or `/benchmark run` that reaches measurement asks for one-time authorization before launching Codex. The request names the suite, the host execution context, and any temporary use of the signed-in Codex session. The standalone create and summarize stages do not require measurement authorization.
+
+### Running prepared pairs
 
 The [runner](../../core/skills/benchmark/scripts/results-benchmark.py) requires Python 3.11 or later. Use `create --suite <id>` to find a frozen suite or add `--project <path>` to prepare a new reference snapshot. It skips nested filesystem links, Git metadata, dependency caches and common secret files.
 
