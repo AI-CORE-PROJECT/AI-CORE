@@ -7,7 +7,7 @@
 
 ## Priority and context
 
-- Keep user-facing workflow updates brief. Name the active tool or action when an update is needed, such as “Using Git.” Reserve the AI-CORE name for discussions about the project, its development, or changes to it.
+- Reserve user-facing progress updates for material findings, blockers, decisions, or changes in direction that affect the user. Keep those updates brief. When the tool or action matters, name it directly, such as “Using Git.” Summarize the outcome, relevant verification, and any pending work in the final response. Reserve the AI-CORE name for discussions about the project, its development, or changes to it.
 
 - Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. For user-facing responses, use top-level `output_language` in the AI-CORE checkout's `settings.toml` unless the user requests a language. `en` selects English and `es` selects Spanish. Missing, invalid, or unreadable settings default to Spanish. Follow the task and project rules for artifact language.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
