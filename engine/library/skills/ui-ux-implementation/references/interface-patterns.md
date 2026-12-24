@@ -20,6 +20,8 @@ Open the pattern that fits the primary user task. Use the approved project refer
 
 ## Color and composition standard
 
+Use the shared [palette and contrast checks](../../../../core/skills/repository-changes/references/interface-visual-system.md#palette-and-contrast) to ground color choices in the product and verify the actual rendered pairs.
+
 1. Define roles before assigning colors. Identify canvas, surface, primary and secondary text, border, primary action and its label, focus, selection, and semantic feedback. Add decorative effects with separate tokens or styles. Reuse existing project tokens for the same roles.
 2. Select a dominant neutral family and one dominant action accent for the current page. Use a second hue to support a subject, illustration, or chart when it adds meaning. The supplied examples use cool cyan and violet for scientific materials, mint on plum for rehabilitation, warm cream and terracotta for coverage, lime on black for family finance, and restrained green on charcoal for audio. Neutral AI workspaces use accent color primarily to signal state. These are starting points for the task and brand.
 3. Keep text and controls readable at the strongest and weakest points of a gradient, photograph, or glow. Place a solid surface or scrim where needed, and let decorative gradients fade before the clipping edge. Reserve the strongest contrast for the primary action and essential data. Pair status colors with a label, icon, or chart marker.

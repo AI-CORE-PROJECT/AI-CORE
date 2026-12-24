@@ -14,6 +14,8 @@ Append each arm once to the Git-ignored `benchmarks/execution/benchmark.jsonl`. 
 
 Set `session_ref.receipt` to the local `*-run.json` path and use its session ID. The exporter checks receipt usage against recorded counters and recovers order, timestamps, gap, workspace identity, instruction fingerprint and observable retry signals from that receipt. Keep identical fixture and prompt identities across both replicas. Do not copy retry or recovery tokens into a first-attempt record.
 
+In the reflection, record the guided arm's applied core and library resources, the task phase each covered, and the decision, correction, or check supported by the trace or artifacts. Compare that work with the steps observed in the direct arm. Distinguish planned routes and resources read from resources visibly applied. If the trace is incomplete, report the corresponding coverage as unverified. Keep these notes with the process comparison even when both arms pass the same checks.
+
 After the run records are saved, use `python -B engine/core/skills/benchmark/scripts/results-benchmark.py summarize --suite <id> --reflection <file>`. Link the dated report path printed by the runner. The paired JSONL summary and raw JSON array stay in `benchmarks/execution/`. Only measured arm records contribute to the report totals.
 
 When there are verified applicable rates, pass `--tariffs <file.json>`. Use a JSON object keyed by model. For each model declare `source`, `currency`, and numeric rates per million tokens named `uncached_input`, `cached_input`, `cache_write`, and `output`. The exporter applies the write tariff to the write subset of uncached input. Missing counters or applicable rates leave cost unavailable. API tariff estimates are separate from subscription charges.

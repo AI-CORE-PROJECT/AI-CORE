@@ -99,6 +99,7 @@ def verify(base):
         ["git", "-C", str(checkout), "remote", "get-url", "origin"], text=True
     ).strip() == fork_url
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["ai_core_enabled"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["output_language"] == "es"
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True
@@ -113,7 +114,8 @@ def verify(base):
     assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
     assert all(path.read_bytes() == content for path, content in obsolete_files.items())
 
-    customized = settings.read_bytes().replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
+    customized = settings.read_bytes().replace(b"ai_core_enabled = true", b"ai_core_enabled = false")
+    customized = customized.replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
     customized = customized.replace(
         b"migrate_docs_to_ai_core_structure = true", b"migrate_docs_to_ai_core_structure = false"
     )
@@ -124,11 +126,18 @@ def verify(base):
     for content in installed.values():
         assert content.count(b"# >>> AI-CORE START >>>") == 1
         assert b"PROJECT-WORKFLOW:BEGIN" not in content
+        assert content.index(b"ai_core_enabled") < content.index(str(entry).encode())
+        assert str(settings).encode() in content
+        assert b"If false, ignore this workflow block" in content
     run("-Client", ",".join(profiles))
     report = run("--doctor")
     assert all(f"{name} block OK" in report for name in profiles), report
     assert {name: path.read_bytes() for name, path in profiles.items()} == installed
     assert settings.read_bytes() == customized
+    settings.write_bytes(customized.replace(b"ai_core_enabled = false", b"ai_core_enabled = true"))
+    assert all(f"{name} block OK" in run("--doctor", "-Client", name) for name in profiles)
+    assert {name: path.read_bytes() for name, path in profiles.items()} == installed
+    settings.write_bytes(customized)
 
     gemini = profiles["Gemini"]
     gemini.write_bytes(original["Gemini"])

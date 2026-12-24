@@ -37,7 +37,7 @@ That project context and verification work can increase token use in the first p
 | Setup | Clients |
 | --- | --- |
 | [Automatic local connection](engine/docs/SETUP.md#options-and-troubleshooting) | Codex CLI and IDE (`-Client Codex`), Claude Code (`-Client Claude`), GitHub Copilot CLI and the Copilot harness in VS Code (`-Client Copilot`), Gemini CLI (`-Client Gemini`), Kiro IDE and CLI (`-Client Kiro`), Vibe Code CLI (`-Client Vibe`) |
-| [Manual setup in a ChatGPT Project](engine/docs/SETUP.md#chatgpt-web-or-desktop) | ChatGPT web and desktop |
+| [Portable activation with project instructions and file sources](engine/docs/SETUP.md#chatgpt-web-or-desktop) | ChatGPT web, desktop, and mobile, and other chat clients with equivalent capabilities |
 | [Personal agent and skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills) | OpenCode |
 | [Personal skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills) | Cursor, Windsurf / Cascade, Cline, Roo Code, OpenClaw |
 

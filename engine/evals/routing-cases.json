@@ -567,7 +567,7 @@
       "engine/core/skills/behavioral-test-design/SKILL.md"
     ],
     "docs": "reuse",
-    "routing_note": "Check independent state ownership, preserved draft after failure, and measured before-and-after performance on the same route. A deferred chart should leave primary content and keyboard access intact."
+    "routing_note": "Check independent state ownership, preserved draft after failure, and measured before-and-after performance on the same route. A deferred chart should leave primary content and keyboard access intact. Keep the existing visual system when the task only changes state and rendering behavior."
   },
   {
     "id": "backend-order-retry-and-authority",
@@ -608,7 +608,7 @@
       "engine/core/skills/visual-reference-verification/SKILL.md"
     ],
     "docs": "reuse",
-    "routing_note": "Check the hierarchy and color roles for canvas, surface, action, focus, and status. Pending approval must have a text cue. At a narrow width, check that the conversation, composer, and approval remain reachable when secondary panes collapse."
+    "routing_note": "Supply initialized documentation with no approved theme. Verify that UI/UX Implementation identifies the workspace task and inspects comparable official product references when browser access is available. Check which source patterns informed the original layout, type roles, spacing scale, and theme. Pending approval must have a text cue. At a narrow width, check that the conversation, composer, and approval remain reachable when secondary panes collapse. Verify the review fixes an observable layout or control defect before sign-off. Repeat with an approved existing theme and verify the design uses it."
   },
   {
     "id": "finance-interface-from-several-references",

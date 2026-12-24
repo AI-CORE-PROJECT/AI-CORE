@@ -22,3 +22,5 @@ The approved reference, affected screen or controls, the intended visual state, 
 ## Expected output
 
 Report the implemented or reviewed screen, comparison viewport and state, observed mismatches corrected, and any remaining visual checks. Mark visual verification complete only after comparing the rendered controls with the reference.
+
+Use the [iconography checks](../repository-changes/references/interface-visual-system.md#iconography) for general symbol selection and optical integration while preserving the approved reference.

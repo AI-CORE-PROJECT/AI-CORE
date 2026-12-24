@@ -212,6 +212,8 @@ def paired_delta(records, runs, warnings):
     if outcomes != {"PASS"}:
         return {"valid": False, "reason": "unverified_outcome", "metrics": {}}
     first, second = (records[arm] for arm in ARMS)
+    if any(runs[arm]["execution"].get("instructions_truncated") is True for arm in ARMS):
+        return {"valid": False, "reason": "instructions_truncated", "metrics": {}}
     reviews = [key(mapping(record.get("comparison")).get("status")) for record in (first, second)]
     if "invalid" in reviews:
         return {"valid": False, "reason": "review_marked_invalid", "metrics": {}}

@@ -22,7 +22,7 @@ The primary deliverable is a screen, flow, accessibility change, or interaction 
 
 ## Acceptance criteria
 
-Use approved design references. Identify the user task and its success condition, then check the flow and the visible interface separately. For new layouts, use [Interface Patterns](../skills/ui-ux-implementation/references/interface-patterns.md) to choose a pattern that suits the task and product type. Verify feedback, recovery, contrast, keyboard use, and responsive states where relevant. Report rendered checks, source inspection, and participant findings according to the evidence available.
+Identify the interface type, primary user action, and success condition before selecting references. Apply the [task-based reference research](../../core/skills/repository-changes/references/interface-visual-system.md#research-by-task-type) when the visual direction is open. Check the flow and the rendered interface separately. Verify feedback, recovery, contrast, keyboard use, and responsive states where relevant. Report rendered checks, source inspection, and participant findings according to the evidence available.
 
 ## Limits
 

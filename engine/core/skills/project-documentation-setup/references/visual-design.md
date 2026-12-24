@@ -13,3 +13,5 @@ Record established rules from the actual application and approved design sources
 - **Interaction and accessibility:** hover, focus, active and disabled states, loading and feedback, keyboard behavior, contrast, touch targets, and motion or reduced-motion rules.
 
 Document shared rules and intentional exceptions. Keep feature-specific screens in their feature pages and link to the applicable visual rules. Keep this reference current when approved design rules or shared UI behavior change.
+
+When designing or changing these rules, use the [Interface Visual System](../../repository-changes/references/interface-visual-system.md) to choose and verify the visual system before documenting the established decisions.

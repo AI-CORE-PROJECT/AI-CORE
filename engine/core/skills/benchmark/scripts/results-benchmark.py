@@ -178,7 +178,7 @@ def with_receipt(record):
         fields = (
             "first_arm", "position", "started_at", "ended_at", "gap_seconds", "scheduled_gap_seconds",
             "exit_code", "fresh_session", "workspace", "instruction_fingerprint", "retry_visibility",
-            "turns", "commands", "retry_events", "prompt_sha256",
+            "turns", "commands", "retry_events", "prompt_sha256", "instructions_truncated",
         )
         return dict(record, usage=usage, first_arm=receipt.get("first_arm"), execution={key: receipt.get(key) for key in fields})
     return dict(record, usage=usage)
@@ -202,7 +202,10 @@ def write_atomic(target, content):
 
 
 def session_evidence(events):
-    observed = {"session_id": None, "usage": None, "turns": 0, "commands": 0, "retry_events": 0}
+    observed = {
+        "session_id": None, "usage": None, "turns": 0, "commands": 0,
+        "retry_events": 0, "instructions_truncated": False,
+    }
     with events.open(encoding="utf-8") as stream:
         for line in stream:
             try:
@@ -211,6 +214,10 @@ def session_evidence(events):
                 continue
             kind = event.get("type", "")
             item = event.get("item") or {}
+            if kind == "error" or (kind == "item.completed" and item.get("type") == "error"):
+                message = str(item.get("message") or event.get("message") or "").lower()
+                if "loaded only" in message and "project instruction budget" in message:
+                    observed["instructions_truncated"] = True
             if kind == "thread.started":
                 observed["session_id"] = event.get("thread_id")
             elif kind == "turn.started":
@@ -326,7 +333,9 @@ def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, ga
         previous_end = ended
         write_atomic(pair / f"{arm}-run.json", json.dumps(receipt, indent=2) + "\n")
         print(f"{arm} exit code: {exit_code}. Events: {events}", flush=True)
-        if exit_code != 0 or usage is None:
+        if observed["instructions_truncated"]:
+            print(f"{arm} exceeded the project instruction budget.", flush=True)
+        if exit_code != 0 or usage is None or observed["instructions_truncated"]:
             failed.append(arm)
         if usage is not None:
             print(f"{arm} usage: {json.dumps(usage)}", flush=True)

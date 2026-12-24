@@ -2,6 +2,8 @@
 
 This catalog preserves the formerly bundled specialties. Use a named entry when requested by the user or referenced by project instructions. Resolve its linked skills as needed. The core fallback works independently.
 
+For a [paired benchmark](../core/skills/benchmark/SKILL.md#run), select the applicable specialty from this catalog in the guided workspace's override.
+
 ## Agents
 
 - [API Design](agents/api-design.md). An operation, request, response, or error contract is the deliverable.

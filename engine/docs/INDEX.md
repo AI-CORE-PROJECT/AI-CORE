@@ -11,7 +11,7 @@
 
 ## Features
 
-- [Benchmark](features/results-benchmark.md) to run `/benchmark` on a local project with the active model.
+- [Benchmark](features/results-benchmark.md) for measured results. Follow the [paired execution procedure](../core/skills/benchmark/SKILL.md#run) to compare a direct run with an AI-CORE run using task-relevant core and library resources.
 
 - [Client connection](features/client-connection.md) to connect or disconnect a local profile.
 - [Task routing](features/task-routing.md) to understand how instructions are selected, or use [task continuity and workflow diagnosis](features/task-routing.md#task-continuity-and-workflow-diagnosis) to save or resume a task and inspect its decisions.

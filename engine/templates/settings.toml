@@ -1,3 +1,6 @@
+# Global workflow switch. Reopen the client session for a clean comparison.
+ai_core_enabled = true
+
 # AI-CORE settings
 # Edit the values after the equals signs. Lines starting with # are comments.
 #

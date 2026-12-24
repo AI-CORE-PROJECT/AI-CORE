@@ -23,6 +23,8 @@ A general bugfix, refactor, or implementation is the primary deliverable. Use th
 
 ## Acceptance criteria
 
+For a new or redesigned interface, use the [Interface Visual System](../skills/repository-changes/references/interface-visual-system.md) to plan typography, spacing, and theme and review their rendered behavior.
+
 Deliver observable behavior through the normal entry point. Report compatibility effects, checks run, and unverified behavior.
 
 ## Limits

@@ -20,7 +20,11 @@ Use [Accessible Interfaces](../accessible-interfaces/SKILL.md) for applicable ke
 
 Use [Visual Reference Verification](../../../core/skills/visual-reference-verification/SKILL.md) when reviewing against a screenshot or mockup, including icon identity, alignment inside controls, and rendered evidence.
 
-Use [Interface Patterns](../ui-ux-implementation/references/interface-patterns.md) to review product-specific risks such as dashboard data density, ambiguous rates, or text contrast over photos. Check [color roles and composition](../ui-ux-implementation/references/interface-patterns.md#color-and-composition-standard) in the actual states, including the brightest part of effects and any color-coded meaning. Evaluate the selected pattern against the user's primary task.
+Use [Interface Patterns](../ui-ux-implementation/references/interface-patterns.md) to review product-specific risks such as dashboard data density or ambiguous rates. Evaluate the pattern against the user's primary task. When the visual system is in scope, use the [Interface Visual System review checks](../../../core/skills/repository-changes/references/interface-visual-system.md#implement-and-review) to inspect type, spacing, alignment, and theme in the rendered states.
+
+Review the initial screen, the deepest relevant expanded section, and representative interaction states before delivery. Apply the shared [art direction rules](../../../core/skills/repository-changes/references/interface-visual-system.md#art-direction), including the [first-viewport review](../../../core/skills/repository-changes/references/interface-visual-system.md#opening-section-and-hero) when a large header could obscure the primary task. If a highlighted card, selector, or comparison matrix looks generic or awkward, identify the exact treatment and how it harms hierarchy, scanning, or interaction. In a build or redesign task, correct in-scope findings and recheck the rendered result.
+
+Use the [visual quality checks](../../../core/skills/repository-changes/references/interface-visual-system.md#visual-quality-checks) across interface types to inspect typography, state treatments, optical balance, component consistency, and narrow layouts before sign-off. For pricing pages, also apply the [pricing comparison review](../../../core/skills/repository-changes/references/interface-visual-system.md#pricing-comparison-review) to billing, plan hierarchy, and feature comparisons.
 
 ### Make findings reproducible
 
