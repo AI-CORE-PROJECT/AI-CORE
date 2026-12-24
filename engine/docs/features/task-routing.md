@@ -4,6 +4,8 @@ The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instruc
 
 A [user meta-orchestrator](../../../ORCHESTRATOR.md#user-meta-orchestrators) owns its internal routing. Core checks critical gaps after the workflow finishes unless automatic gap-filling is disabled. Explicit core calls work in either mode.
 
+See the [Black Friday stock discrepancy example](../../examples/black-friday-stock-discrepancy.md) for a task that explicitly requests inline inference labels, safe actions for missing data, and an audit of blocked decisions.
+
 For work headed to review or release, include required project checks in the definition of done. Coverage added during the workflow can consume tokens upfront. If the same checks are deferred, their cost can appear later in follow-up prompts and fixes. Compare workflows through the same acceptance criteria, including any rework before acceptance. See the [benchmark discussion of delivery cost](results-benchmark.md#benchmark-1).
 
 Bind custom resources through the active project's override. Example files and human guides are outside default routing and execution.

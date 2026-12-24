@@ -10,3 +10,7 @@ These files are for manual adoption. AI-CORE excludes this directory from defaul
 | [Title editing skill](skills/edit-report-title/SKILL.md) | `skills/edit-report-title/SKILL.md` |
 
 The override expects `report.md` and uses the example agent and skill when present. Try the [cross-client smoke checklist](../evals/SMOKE-TESTS.md) to compare the two workflows.
+
+## Worked examples
+
+- [Black Friday stock discrepancy](black-friday-stock-discrepancy.md) shows how to mark an inference, contain the impact of missing data, and audit blocked decisions.
