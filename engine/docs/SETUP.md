@@ -57,9 +57,9 @@ Open an assistant with terminal access to the checkout or give it the repository
 
 ## Global settings
 
-Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/settings.toml`. With `true`, the connected client follows AI-CORE as usual. With `false`, the managed profile block skips the workflow entry, orchestrator, agents, and skills. Client defaults and independent user or project instructions still apply. The switch is checked before following or reusing the workflow. A missing key defaults to `true`.
+Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/settings.toml`. Only an explicit `true` in valid TOML enables AI-CORE. A missing file or key, `false`, or unreadable or invalid settings leave it disabled. Client defaults and independent user or project instructions still apply. New installations include an explicit `true`.
 
-If you connected a profile before this switch existed, rerun setup once for that client with `-SkipMigration` to refresh its managed block. Setup preserves your existing settings. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that must exclude even the managed activation check.
+For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
 
 Setup creates `~/.ai-core/settings.toml` from the [initial config](../templates/settings.toml) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
 
@@ -172,19 +172,12 @@ Kiro's default agent loads global steering. To use AI-CORE with a custom Kiro ag
 
 Vibe CLI may ask for permission to read the workflow outside the current project. Its user-level instructions point to the workflow entry file, which in turn points to the AI-CORE checkout. [Vibe instructions](https://docs.mistral.ai/vibe/code/cli/agents#agents-md-support) · [Vibe outside-directory permissions](https://docs.mistral.ai/vibe/code/safety-approvals-permissions)
 
-For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to [`~/.ai-core/ORCHESTRATOR.md`](../../ORCHESTRATOR.md) on the second. In the client profile, instruct it to read `ai_core_enabled` from the checkout's `settings.toml` before following or reusing the entry. Skip AI-CORE when false, unreadable, or invalid, and default to true when only the key is absent. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
+For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to [`~/.ai-core/ORCHESTRATOR.md`](../../ORCHESTRATOR.md) on the second. In the client profile, instruct it to require an explicit top-level `ai_core_enabled = true` in valid checkout settings before following or reusing the entry. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
 
 ## ChatGPT web or desktop
 
-Use a ChatGPT Project, or the equivalent workspace instructions and file sources in another chat client. Paste the [portable activation instructions](../templates/chat-activation.md) into project instructions. Keep the orchestrator as a separate source so the activation check runs first. Add `ORCHESTRATOR.md` and only the agent and skill files the project needs. If uploading separately, keep agent filenames, rename skill files to `<skill-name>-SKILL.md`, and provide the path mapping. [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)
+Paste the complete [portable workflow](../templates/chat-activation.md) into project instructions, or supply it directly in a fresh conversation if the client has no saved instructions. Change its inline switch to `true` to opt in. This block is the sole source for portable activation and contains enough guidance to run a basic task. Project files and optional skill references can be attached as needed. Provide an explicit mapping when filenames alone cannot identify linked files. The portable setup does not require the full checkout or its routing catalog. [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)
 
-Set one authoritative source for the switch:
+To migrate an existing chat project, replace the previous activation instructions with the complete block and remove the old switch attachment. If the client omits the block or supplies an incomplete copy, the assistant uses the usual client and project instructions. The portable switch is managed in the chat and is independent of the local checkout's switch.
 
-- **Connected workspace.** If the client can retrieve the current checkout file, designate its live `settings.toml` as the sole switch source. An edit affects the next task that reads that file.
-- **Attached files.** Add a text file named `ai-core-switch.toml.txt` with the single line `ai_core_enabled = true` or `ai_core_enabled = false`. Use the value in your local TOML. Optionally, run the read-only export command below from the checkout with Python 3.11 or later. It exports only the boolean. Replace the previous attachment when the local value changes, and keep only one switch file.
-
-```sh
-python engine/tools/export-switch.py > ai-core-switch.toml.txt
-```
-
-In a chat without saved project instructions, paste the portable activation instructions into a fresh conversation and attach the same sources. A client with no access to the switch and workflow files cannot activate the full workflow. For a clean default baseline, use a fresh chat outside the AI-CORE Project or a separate local profile. A new chat inside a Project can still use that Project's prior context.
+When live permission settings are unavailable, approval means that the assistant pauses before calling a tool that could carry out the action and waits for explicit authorization of the exact action and target. For example, a push needs the destination and branch. Client permissions still apply, and a client without a push tool cannot carry out a push after approval.

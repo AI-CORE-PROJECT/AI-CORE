@@ -1,6 +1,6 @@
 # AI-CORE
 
-Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `settings.toml`. When false, skip the AI-CORE workflow and continue under the other applicable project and client instructions. The default is true if the key is absent. If the setting cannot be read or is invalid, skip the workflow. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
+Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `settings.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
 
 Use [the AI-CORE documentation index](engine/docs/INDEX.md) for this repository. Keep personal resources in the root `agents/` and `skills/` directories and built-in resources under `engine/`.
 

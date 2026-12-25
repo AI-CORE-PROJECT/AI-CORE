@@ -168,7 +168,7 @@ function New-ManagedBlock($clientName, $lineEnding) {
     @(
         $begin
         "Before following or reusing the AI-CORE workflow, read the current top-level ai_core_enabled boolean in $settingsPath."
-        'If false, ignore this workflow block and any previously loaded AI-CORE workflow for the task. Use the client defaults and other applicable instructions without opening the workflow entry, orchestrator, or AI-CORE resources. If the key is absent, default to true. If its value cannot be read or is invalid, skip the AI-CORE workflow.'
+        'Only an explicit top-level true in valid TOML enables AI-CORE. If the key or file is missing, false, invalid, or unreadable, use the client defaults and other applicable instructions without opening or reusing the workflow entry, orchestrator, or AI-CORE resources.'
         'Only when enabled, read the workflow path from the file below and follow it. Reuse it when already in context.'
         $WorkflowFile
         "Installed client profile: $clientName. Use session context to determine the active surface, workspace, and tools."

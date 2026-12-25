@@ -14,7 +14,7 @@ def main():
 
     try:
         with args.settings.open("rb") as source:
-            enabled = tomllib.load(source).get("ai_core_enabled", True)
+            enabled = tomllib.load(source).get("ai_core_enabled", False)
     except (OSError, UnicodeError, tomllib.TOMLDecodeError):
         sys.exit("Unable to read valid TOML from the AI-CORE settings file.")
     if not isinstance(enabled, bool):

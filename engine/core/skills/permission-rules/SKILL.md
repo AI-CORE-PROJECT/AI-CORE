@@ -11,6 +11,8 @@ covers: [verification]
 
 The requested action, its target, governing restrictions, and `settings.toml` at the AI-CORE checkout root. Consult permission values only for a configured action or a permission request. Reuse them in the task and reread after edits.
 
+In chat clients without access to the checkout's live permission settings, use the approval behavior in the [portable workflow](../../../templates/chat-activation.md).
+
 ## Execution steps
 
 1. Parse TOML and use only values, excluding comments and the top-level workflow keys `ai_core_enabled`, `output_language`, `use_lexicon_enricher`, and `migrate_docs_to_ai_core_structure`. Use the [defaults](../../../templates/settings.toml) for missing permission keys or when no file exists. Require booleans for action and branch values. If permissions are unreadable, malformed, contain duplicate keys, or use unknown settings, rely on current user approval until the user fixes them.
