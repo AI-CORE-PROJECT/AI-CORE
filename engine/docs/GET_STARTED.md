@@ -16,7 +16,7 @@ Attach a short document you are allowed to share, or paste its text. Then paste 
 
 > Help me work through the material I share. Start with the result I need and use the smallest amount of context that supports it. If a missing decision would change the result, ask one focused question. Use concrete evidence and tell me what you could verify. For this first task, summarize the material, explain the next action in plain language, and flag anything that needs my decision.
 
-This starter demonstrates the workflow using the files and capabilities available in the chat. For reusable project instructions and selected AI-CORE resources, use the [ChatGPT Project setup](SETUP.md#chatgpt-web-or-desktop). Add only the resources your work needs.
+This starter demonstrates the approach for one task. To enable the portable workflow, paste the complete [chat setup block](SETUP.md#chatgpt-web-or-desktop) into project instructions or a fresh conversation and set its inline switch to `true`. Attach project files when the task needs them.
 
 ## Connect one local client
 
@@ -33,6 +33,8 @@ Check that the answer names the intended project and distinguishes instructions 
 Use your project repository for project-specific instructions and the [project override template](../templates/override.md) for a recurring convention such as which check to run for bug fixes. Use [personal agents](../../agents/README.md) and [personal skills](../../skills/README.md) when the same procedure is useful across projects. Keep local permissions in your [settings file](SETUP.md#global-settings).
 
 For a first writable task, give the assistant one behavior to change and an observable success condition. For example, ask it to fix a CLI error message, preserve the existing exit code, and run the relevant CLI check. Confirm the result before adding more workflow rules.
+
+If you also want a Git commit, include it in the request and ask the assistant to report the resulting subject and hash. Add the remote and destination branch when you want the change published. See [Git permissions and commit conventions](SETUP.md#global-permissions).
 
 ## Start a team pilot
 

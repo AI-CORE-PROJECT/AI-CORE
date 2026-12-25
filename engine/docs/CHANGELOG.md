@@ -2,6 +2,9 @@
 
 ## 1.0
 
+- Require explicit activation in local settings and use one instruction block for portable chat activation. Clarify approval in clients without access to local permissions. See [Setup](SETUP.md).
+- Check the proposed Git commit subject before committing and the recorded subject before publishing. See [Git Workflow](../core/skills/git-workflow/SKILL.md#check-the-commit-message).
+
 - Add `/create-agent` for guided authoring of reusable agents and skills. Let Lexicon expand handoffs for longer requests that contain material constraints. See [Author agents and skills](AUTHORING.md).
 - Add Spanish and English defaults for user-facing responses and keep benchmark runs explicit. Report token usage and command output by phase and source. See [Setup](SETUP.md#global-settings) and [Benchmark](features/results-benchmark.md).
 
@@ -9,7 +12,7 @@
 
 - Use a focused implementation route for known low-risk changes and keep documentation setup on its own route. Bound first-pass reads and preserve project-required checks. See [Task routing](features/task-routing.md).
 
-- Use `settings.toml` as the sole configuration file for permissions and workflow settings.
+- Consolidate local permissions and workflow settings in `settings.toml`.
 
 - Run [`/benchmark`](features/results-benchmark.md) on a local project with the active model. The report compares three paired tasks and summarizes token consumption.
 

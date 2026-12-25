@@ -63,7 +63,7 @@ For an existing profile, rerun setup with `-SkipMigration` to refresh its manage
 
 Setup creates `~/.ai-core/settings.toml` from the [initial config](../templates/settings.toml) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
 
-Setup creates `settings.toml` from the default template if the file is missing and preserves an existing file. For an older installation that still stores custom permissions in a separate file, copy those values into `settings.toml` before updating.
+For an older installation that still stores custom permissions in a separate file, copy those values into `settings.toml` before updating.
 
 The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment before routing. [Project documentation](features/project-documentation.md) always uses Lexicon for terminology.
 
@@ -86,7 +86,9 @@ For general actions, use `true` to allow in-scope work without another AI-CORE p
 | `install_project_dependencies` | `false` | Installs from the project's existing dependency declarations. |
 | `run_project_scripts` | `false` | Runs project scripts outside the usual local checks. |
 | `network_requests` | `false` | Read-only network requests from commands to a named destination. |
-| `[git_push]` | Empty | One explicit remote URL and destination branch per push approval. Empty means every push needs approval. |
+| `[git_push]` | Empty | Standing rules keyed by the exact push URL and branch. With an empty table, every push needs current approval. |
+
+When you ask for a commit, AI-CORE checks the exact subject against the repository's conventions and defaults to Conventional Commits when the project has no convention. It checks the recorded subject before publishing. See the [commit message check](../core/skills/git-workflow/SKILL.md#check-the-commit-message).
 
 For example, to allow normal pushes to `preview` and block pushes to `main`, set `git_push` like this:
 

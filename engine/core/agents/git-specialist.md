@@ -18,7 +18,7 @@ Use for requested staging, commits, branch changes, synchronization, conflict re
 
 ## Allowed skills
 
-- [Git Workflow](../skills/git-workflow/SKILL.md) for the requested Git operation.
+- [Git Workflow](../skills/git-workflow/SKILL.md) for the requested Git operation. Use its [commit message check](../skills/git-workflow/SKILL.md#check-the-commit-message) before each commit and confirm the recorded subject before publishing.
 - [Behavioral Test Design](../skills/behavioral-test-design/SKILL.md) when a merge or conflict resolution leaves a verification gap.
 - [Permission Rules](../skills/permission-rules/SKILL.md) to check standing Git push grants and denials against the exact push URL and branch.
 

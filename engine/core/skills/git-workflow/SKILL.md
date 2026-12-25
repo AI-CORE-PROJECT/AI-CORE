@@ -19,6 +19,12 @@ The repository, authorized operation, target paths or branch, and base, upstream
 4. **Synchronize and resolve conflicts.** Check upstream and ancestry before integration. Sync a branch against its confirmed base at useful checkpoints to surface incompatibilities early. Prefer rebase for an authorized synchronization only when the branch is private and the repository allows it. On shared history, use the repository's integration method and obtain explicit authorization before rebasing. Inspect both sides of conflicts, preserve behavior, and run relevant checks after resolving unmerged paths. Before pushing, review the entire outgoing diff, apply [Permission Rules](../permission-rules/SKILL.md), and check protected-branch requirements. For a single branch push, use an explicit source and destination ref and `--no-follow-tags`, and check that the remote is not configured for mirror pushes. Apply the safety gate before any force push or destructive command.
 5. **Verify the result.** Run `git status -sb`, `git log -n 3 --stat` when commits exist, and `git diff --check`. Check the staged diff or new commits for whitespace errors and scan resolved files for lines beginning with `<<<<<<<`, `=======`, or `>>>>>>>`. Confirm the resulting branch, commit IDs, and any published tip. Explain remaining changes, retained stashes, or blocked checks.
 
+### Check the commit message
+
+Before running `git commit`, verify the exact subject you will submit against the repository's rules and recent history. Follow its documented format and hooks. When the repository provides no convention, use `type(scope): summary` or `type: summary`, with an imperative summary and a subject of at most 72 characters. Choose the type from the staged change, such as `feat` for new behavior or `fix` for a correction. Correct any mismatch before committing.
+
+After committing, run `git log -1 --format=%s` and compare the recorded subject with the one you checked before publishing.
+
 ### Prepare a reviewable pull request
 
 When PR preparation is in scope, group the change by purpose. Separate a feature, an independent refactor, and bulk formatting when each can be verified on its own. Prefer commits that can be reviewed or reverted independently where the repository permits it.
