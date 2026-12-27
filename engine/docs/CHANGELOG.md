@@ -2,6 +2,12 @@
 
 ## 1.0
 
+- Add setup recovery from verified backups stored alongside the checkout, report completed resource migrations, and use the logo's gold accent for labeled wizard options. See [Restore a backup](SETUP.md#restore-a-backup).
+
+- Pair the ASCII AI-CORE mark with the checkout version in a compact header and group clients and actions along a vertical guide in the shared terminal wizard. See [Design](DESIGN.md).
+
+- Add one setup wizard for local clients. Connect all detected clients or select a subset, add a client from a custom installation path, and generate a Cursor User Rules block from the same wizard. See [Setup](SETUP.md).
+
 - Require chat confirmation before enabling developer mode for AI-CORE changes. Require clients to resolve `response_language` before the first message and check the language of every reply. See [Setup](SETUP.md#response-language).
 
 - Rename the local configuration to `config.toml`, clarify approval for restricted actions and direct pushes to the default branch, and limit documentation migration to explicit refactors. See [Setup](SETUP.md#global-settings).

@@ -15,7 +15,7 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/config.toml"):
+    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/setup-backups.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/config.toml", "VERSION"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -45,6 +45,7 @@ def verify(base):
         "KIRO_HOME": str(profile_dirs["Kiro"]),
         "VIBE_HOME": str(profile_dirs["Vibe"]),
         "XDG_CONFIG_HOME": str(user_dir / ".config"),
+        "APPDATA": str(user_dir / "AppData" / "Roaming"),
     }
 
     def run(*options, status=0, source=checkout, response=""):
@@ -90,11 +91,24 @@ def verify(base):
     assert all(f"{name} |" in detected for name in profiles)
     assert not entry.exists()
     assert not settings.exists()
+    report = run(response="invalid\n0\n")
+    assert "Setup Wizard" in report and "Choose a menu option" in report
+    version = (checkout / "VERSION").read_text(encoding="utf-8").strip()
+    assert f"    /  O \\    AI-CORE  v{version}" in report
+    assert "  +-- Detected clients" in report and "  +-- Setup" in report and "  +-- Recovery" in report
+    assert "A. Connect all listed clients" in report
+    assert "P. Add a client from a custom installation path" in report
+    assert "R. Restore original AI client settings" in report
+    assert not entry.exists() and not settings.exists()
+    assert {name: path.read_bytes() for name, path in profiles.items()} == before_install
     entry.write_text(
         f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
         encoding="utf-8",
     )
-    run("-Client", "Codex,Claude,Copilot,Gemini")
+    run("-SkipMigration", response="1,2,3,4\n")
+    assert {name: profiles[name].read_bytes() for name in ("Kiro", "Vibe")} == {
+        name: before_install[name] for name in ("Kiro", "Vibe")
+    }
     assert subprocess.check_output(
         ["git", "-C", str(checkout), "remote", "get-url", "origin"], text=True
     ).strip() == fork_url
@@ -114,6 +128,18 @@ def verify(base):
     run("-Client", "Kiro,Vibe")
     assert settings.read_bytes() == (checkout / "engine/templates/config.toml").read_bytes()
     assert all(path.read_bytes() == content for path, content in obsolete_files.items())
+
+    cursor = next(line for line in detected.splitlines() if line.startswith("Cursor |"))
+    if "command on PATH: False | profile directory found: False" in cursor:
+        custom_install = base / "custom Cursor install"
+        custom_install.mkdir()
+        (custom_install / ("cursor.exe" if windows else "cursor")).touch()
+        report = run("-SkipMigration", response=f"P\nCursor\n{base / 'missing'}\nP\nCursor\n{custom_install}\n7\n")
+        assert "Could not find a Cursor executable" in report
+        assert "7. Cursor (finish in Cursor settings)" in report
+        assert "Cursor Settings > Rules > User Rules" in report
+        assert str(checkout / "ORCHESTRATOR.md") in report
+        assert "Cursor" not in entry.read_text(encoding="utf-8").splitlines()[2]
 
     customized = settings.read_bytes().replace(b"ai_core_enabled = true", b"ai_core_enabled = false")
     customized = customized.replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
@@ -191,7 +217,7 @@ def verify(base):
     assert "[REVIEW_REQUIRED]" in inventory, inventory
     assert str(user_dir / ".config" / "opencode" / "skills") in inventory, inventory
     assert not (checkout / "engine/migration-backups").exists()
-    report = run(response="no\n")
+    report = run(response="A\nno\n")
     assert "WARNING - MOVE PERSONAL AGENTS AND SKILLS INTO AI-CORE" in report
     assert str(checkout / "agents/local") in report
     assert str(checkout / "skills/local") in report
@@ -214,10 +240,12 @@ def verify(base):
     assert not (checkout / "engine/migration-backups").exists()
     assert all(path.is_file() for path in resources)
     changed.write_text(changed.name, encoding="utf-8")
-    run("-Mode", "Migrate", "-MigrationApproval", fingerprint)
-    backup_runs = list((checkout / "engine/migration-backups").iterdir())
+    report = run("-Mode", "Migrate", "-MigrationApproval", fingerprint)
+    assert "Migrated " in report and "Recovery backup:" in report
+    backup_directory = user_dir / ".ai-core-backups"
+    backup_runs = list(backup_directory.glob("*/resource-files"))
     assert len(backup_runs) == 1
-    assert (backup_runs[0] / "restore.json").is_file()
+    assert list((backup_runs[0].parent / "resources").glob("*.json"))
     assert conflict.read_text(encoding="utf-8") == "existing"
     for path, relative in resources.items():
         if checkout / relative == conflict:
@@ -227,7 +255,7 @@ def verify(base):
             assert (checkout / relative).read_text(encoding="utf-8") == path.name
             assert (backup_runs[0] / relative).read_text(encoding="utf-8") == path.name
     assert all(path.is_file() for path in untouched)
-    assert "WARNING - MOVE PERSONAL" not in run(response="MOVE\n")
+    assert "WARNING - MOVE PERSONAL" not in run(response="A\nMOVE\n")
 
     manual = profile_dirs["Codex"] / "agents" / "manual.toml"
     manual.write_text("manual", encoding="utf-8")
@@ -243,6 +271,31 @@ def verify(base):
     assert {name: path.read_bytes() for name, path in profiles.items()} == original
     assert settings.read_bytes() == customized
     assert (checkout / "skills/local/Shared/audit/SKILL.md").is_file()
+
+    profile_config = profile_dirs["Codex"] / "config.toml"
+    profile_config.write_text("custom = true\n", encoding="utf-8")
+    recoverable = profile_dirs["Codex"] / "agents" / "recoverable.toml"
+    recoverable.write_text("custom = true\n", encoding="utf-8")
+    skill = profile_dirs["Codex"] / "skills" / "recoverable"
+    (skill / "references").mkdir(parents=True)
+    (skill / "SKILL.md").write_text("Personal skill", encoding="utf-8")
+    (skill / "references" / "notes.md").write_text("Personal notes", encoding="utf-8")
+    report = run("-Client", "Codex", response="MOVE\n")
+    assert "Migrated 1 agent(s) and 1 skill package(s)" in report
+    snapshot = Path(next(line.removeprefix("Setup backup: ") for line in report.splitlines() if line.startswith("Setup backup: ")))
+    assert snapshot.parent == backup_directory
+    assert (snapshot / "settings/Codex/profile/config.toml").read_bytes() == profile_config.read_bytes()
+    installed = profiles["Codex"].read_bytes()
+    profiles["Codex"].write_bytes(installed + b"\nLater edit\n")
+    report = run(response="R\n1\nRESTORE\n0\n")
+    assert "The file changed after setup" in report
+    assert profiles["Codex"].read_bytes().endswith(b"Later edit\n")
+    assert recoverable.read_text(encoding="utf-8") == "custom = true\n"
+    assert (skill / "references" / "notes.md").read_text(encoding="utf-8") == "Personal notes"
+    profiles["Codex"].write_bytes(installed)
+    run(response="R\n1\nRESTORE\n0\n")
+    assert profiles["Codex"].read_bytes() == original["Codex"]
+    assert (checkout / "agents/local/Codex/recoverable.toml").is_file()
 
 
 if __name__ == "__main__":

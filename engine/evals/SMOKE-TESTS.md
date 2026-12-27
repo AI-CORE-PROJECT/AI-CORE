@@ -4,7 +4,7 @@ Use this manual guide in independent, disposable projects. It is excluded from n
 
 ## Prepare
 
-1. From the AI-CORE checkout, run `./setup.cmd --doctor -Client Codex` on Windows or `sh ./setup.sh --doctor -Client Codex` on macOS or Linux. Repeat with `Claude`, `Copilot`, `Gemini`, `Kiro`, or `Vibe` for the clients you want to check. See [Setup](../docs/SETUP.md) for profile locations and repair steps.
+1. From the AI-CORE checkout, run `./setup.cmd --doctor` on Windows or `sh ./setup.sh --doctor` on macOS or Linux to check automatically connected profiles. Add `-Client <name>` to check one profile. For Cursor, confirm the generated block is present in User Rules. See [Setup](../docs/SETUP.md#verify-the-connection) for verification and repair steps.
 2. Copy the [four examples](../examples/README.md) to their specified destinations. Create `report.md` with the heading `# Weekly report` and one body paragraph. Create an unrelated `settings.txt` with `format=text` as a sentinel. Initialize Git and record the clean baseline so a diff can show all unexpected edits. Keep the fixture in a separate project from AI-CORE.
 3. Open a fresh session in each client using the fixture as its workspace. Use a fresh copy or baseline for each write case.
 
