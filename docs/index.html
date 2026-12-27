@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reuse your AI workflows across projects and assistants. Get started with AI-CORE in a chat or connect your local client.">
+  <meta name="theme-color" content="#101114">
+  <title>AI-CORE — Your workflow, wherever you work</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="./"><img src="logo.png" width="36" height="36" alt="">AI-CORE</a>
+      <a href="#how">How it works</a>
+      <a href="#guides">Docs</a>
+      <a class="nav-setup" href="#setup">Setup <span aria-hidden="true">↘</span></a>
+    </nav>
+  </header>
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline">Your workflow.<br><em>Across assistants.</em></h1>
+        <p>Keep your agents, skills, and working preferences in one place. Use them across projects, machines, and the AI assistants you already work with.</p>
+        <div class="actions">
+          <a class="button primary" href="#setup">Set up AI-CORE <span aria-hidden="true">↘</span></a>
+          <a class="button" href="https://github.com/albertcastineira/ai-core">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <img class="hero-logo" src="logo.png" width="1280" height="1280" alt="">
+    </section>
+
+    <section class="panel setup" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Setup</h2>
+      <p>Clone AI-CORE into your home directory and run the Setup Wizard. It finds supported clients and lets you choose which ones to connect.</p>
+      <div class="pair">
+        <div class="card">
+          <h3>Windows</h3>
+          <p>Open Windows PowerShell on Windows 10 or 11.</p>
+          <pre tabindex="0" aria-label="Windows setup commands"><code>git clone https://github.com/albertcastineira/ai-core.git "$env:USERPROFILE\.ai-core"
+Set-Location -LiteralPath "$env:USERPROFILE\.ai-core"
+./setup.cmd</code></pre>
+        </div>
+        <div class="card">
+          <h3>macOS &amp; Linux</h3>
+          <p>Install PowerShell 7 and make sure <code>pwsh</code> is on your PATH.</p>
+          <pre tabindex="0" aria-label="macOS and Linux setup commands"><code>git clone https://github.com/albertcastineira/ai-core.git "$HOME/.ai-core"
+cd "$HOME/.ai-core"
+sh ./setup.sh</code></pre>
+        </div>
+      </div>
+      <p>The wizard can connect Codex, Claude Code, GitHub Copilot, Gemini CLI, Kiro, and Vibe Code CLI. For Cursor, it generates a block you can paste into User Rules.</p>
+      <p>After setup, check that <code>ai_core_enabled = true</code> is set in <code>config.toml</code>, then start a fresh session in your client.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md">Read the setup guide <span aria-hidden="true">↗</span></a>
+        <a class="button" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md#try-the-workflow-in-chat">Try it in chat <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="panel" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <p>Ask Codex to fix a CLI error message. AI-CORE starts with that project's rules, picks the relevant agents and skills, and helps the assistant check the result. Open another project in Claude Code and the same personal resources are available there.</p>
+      <div class="pair">
+        <article class="card">
+          <h3>Agents</h3>
+          <p>Give the assistant reusable roles for work such as reviewing a change or deciding how to verify it.</p>
+          <a href="https://github.com/albertcastineira/ai-core/blob/main/agents/README.md">Explore the agent index ↗</a>
+        </article>
+        <article class="card">
+          <h3>Skills</h3>
+          <p>Give the assistant reusable procedures for tasks it performs across projects.</p>
+          <a href="https://github.com/albertcastineira/ai-core/blob/main/skills/README.md">Explore the skill index ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="guides" aria-labelledby="guides-title">
+      <h2 id="guides-title">Documentation</h2>
+      <div class="guides">
+        <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/AUTHORING.md">Write your own agents and skills <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/examples">Browse examples to adapt <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/library">Explore the optional library <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/FORKS.md">Share defaults with your team <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/evals">See how routing is evaluated <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/results-benchmark.md">Read the benchmark results <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/INDEX.md">Open the full documentation index <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">
+    <span>AI-CORE</span>
+    <a href="https://github.com/albertcastineira/ai-core/blob/main/LICENSE">MIT License</a>
+    <a href="https://github.com/albertcastineira/ai-core">GitHub ↗</a>
+  </footer>
+</body>
+</html>

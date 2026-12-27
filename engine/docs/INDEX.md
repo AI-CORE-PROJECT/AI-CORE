@@ -1,5 +1,6 @@
 # AI-CORE project documentation
 
+- [Project website](https://albertcastineira.github.io/ai-core/) for a plain-language introduction and platform setup commands.
 - [Project overview](PROJECT.md) for purpose and source locations.
 - [Technology stack](TECH_STACK.md) for script runtimes.
 - [Design](DESIGN.md) for the interface scope.
