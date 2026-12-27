@@ -20,9 +20,9 @@ This starter demonstrates the approach for one task. To enable the portable work
 
 ## Connect one local client
 
-Follow the [platform installation steps](SETUP.md#clone-the-repository). Start with your usual client and skip personal resource migration for the first connection. For Codex, run `./setup.cmd -Client Codex -SkipMigration` on Windows or `sh ./setup.sh -Client Codex -SkipMigration` on macOS or Linux. Substitute the setup option for your [supported client](SETUP.md#options-and-troubleshooting).
+Follow the [platform installation steps](SETUP.md#clone-the-repository). Run `./setup.cmd` on Windows or `sh ./setup.sh` on macOS or Linux. Select your usual client from the wizard. Use its custom path option if the client is missing from the list. If the wizard offers to move personal resources, press Enter to keep them in place.
 
-Run the matching launcher with `--doctor -Client Codex`, substituting your client name as needed. Open a new session in a project you already know and try:
+For Cursor, paste the generated block into User Rules. Open a new session in a project you already know and try:
 
 > Find this project's entry point and tell me how to run it. Use the existing project instructions and cite the relevant files. Keep this read-only.
 

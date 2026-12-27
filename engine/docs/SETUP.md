@@ -35,9 +35,23 @@ From the repository root, run the command for your platform. The launchers locat
 
 On macOS or Linux, install PowerShell using the [instructions for your operating system](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell). Python 3.9 or later is used only by the optional header reader and repository checks. Use `python3` if your system has no `python` command. The Windows launcher requires Windows PowerShell 5.1, available on Windows 10 version 1607 and newer and on Windows 11. See the [PowerShell lifecycle reference](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
 
-The installer connects detected Codex, Claude Code, GitHub Copilot, Gemini CLI, Kiro, and Vibe Code CLI profiles. Detection checks for a client command on `PATH` or an existing profile directory. Use `-Client` with the profile names below to limit the operation. Open a new client session after installation.
+Both launchers open the same **AI-CORE Setup Wizard**. It finds supported clients for the current user by checking commands on `PATH` and known profile directories.
 
-The installer updates the block delimited by the exact lines below. Rerunning setup migrates legacy HTML comment markers and leaves a single managed block. Fix unmatched or duplicate markers before retrying.
+| Wizard input | What it does |
+| --- | --- |
+| `A` | Connect all clients currently listed. |
+| One or more numbers, such as `1,3` | Connect those clients. |
+| `P` | Add a supported client from a custom installation path. |
+| `R` | Recover client instructions and personal resources from a previous setup backup. |
+| `0` | Exit before making changes. |
+
+If a client is missing, enter `P`, choose its name, and provide its executable path or installation directory. Setup looks for a recognized executable in the directory, its `bin` folder, or `Contents/MacOS` inside an application bundle. The validated client then appears in the list for selection. If your client also stores its instructions in a custom location, set the corresponding [profile environment variable](#options-and-troubleshooting) before running setup.
+
+Setup backs up the selected profiles' instructions before editing them. To disconnect a client and recover its previous instructions and resources, use [recovery](#restore-a-backup). If you select Cursor, save your current User Rules in the backup directory printed by setup, then paste the generated block into **Cursor Settings → Rules → User Rules**. Open a fresh session in each connected client and [verify the connection](#verify-the-connection). [Cursor User Rules](https://forum.cursor.com/t/how-do-i-configure-a-global-rules-file-that-gets-picked-up-by-agent-mode/157335)
+
+Use `-SkipMigration` to skip the personal resource migration prompt. In scripts, pass `-Client` with one or more names, such as `-Client Codex,Claude -SkipMigration`, to bypass the wizard.
+
+For automatically connected profiles, setup manages the block delimited by the lines below. Rerunning setup for the same client updates legacy HTML comment markers and leaves a single managed block. Fix unmatched or duplicate markers before retrying.
 
 ```text
 # >>> AI-CORE START >>>
@@ -51,7 +65,7 @@ Open an assistant with terminal access to the checkout or give it the repository
 > Help me connect AI-CORE to the AI client I already use. Identify the client and tell me if a required capability is missing. Use the checkout at ~/.ai-core or clone the repository there. Follow engine/docs/SETUP.md, keep my existing resources in place, and verify the connection. If I ask to move resources, show me what would move and ask before applying the migration.
 
 1. Identify the current client and execution environment. Use the launcher's `-Mode Detect` when client selection is unclear. If the assistant has no local terminal access, provide the [chat-only starting path](GET_STARTED.md#try-the-workflow-in-chat) or the relevant local setup steps.
-2. Connect the identified client with `-Client <name> -SkipMigration`. This installs the connection without requiring interactive terminal input for resource moves. Run `--doctor -Client <name>` and report the result in plain language.
+2. Connect the identified client with `-Client <name> -SkipMigration`. Run `--doctor -Client <name>` for an automatically connected profile. For Cursor, provide the generated block and use the [Cursor verification steps](#verify-the-connection).
 3. If the user asks to migrate resources, run `-Mode Inventory -Client <name>` first. Show the candidate sources, destinations, and skipped items. Keep the reported plan fingerprint and request approval for those moves.
 4. After explicit approval, run `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. If the plan changes, preview it and obtain fresh approval. Check the connection again after migration.
 
@@ -61,7 +75,7 @@ Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/config.to
 
 For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
 
-Setup creates `~/.ai-core/config.toml` if it is missing. It carries forward values from a legacy `settings.toml` when present and otherwise uses the [initial config](../templates/config.toml). An existing `config.toml` takes precedence. Git ignores both local files, and setup preserves them. Rerun setup with `-SkipMigration` to update existing client activation blocks to the new path.
+Setup preserves an existing `~/.ai-core/config.toml`. If it is missing, setup carries forward a legacy `settings.toml` when present and otherwise uses the [initial config](../templates/config.toml). The root `config.toml` can be versioned. The legacy `settings.toml` is ignored by Git.
 
 For an older installation that still stores custom permissions in a separate file, copy those values into `config.toml` before updating.
 
@@ -127,15 +141,34 @@ Use `~/.ai-core/agents/` and `~/.ai-core/skills/` as the central folders for per
 
 When setup finds eligible resources, it displays a warning with each source and destination. Type `MOVE` to confirm or press Enter to keep the resources where they are. Setup moves complete skill packages with their assets and preserves the original agent files. Native client discovery and references to the original paths may stop working after the move.
 
-Use `-Mode Inventory` before installation to see the absolute roots checked, eligible agents and skills, proposed destinations, and skipped items. The preview flags identical file contents and candidates with the same filename or directory name. Setup keeps separately named client locations so a duplicate can be reviewed or restored without deleting another copy. Without `-Client`, inventory and migration also recognize conventional personal locations for Cursor, Windsurf, OpenCode, Cline, Roo Code, and OpenClaw. These additional locations support resource import. See [automatic local connection](../../README.md#supported-clients) for clients that the installer can configure. Use `XDG_CONFIG_HOME` to locate the OpenCode user configuration when it differs from `~/.config`. Packages containing executable files, scripts, or common credential filenames are flagged for manual review.
+Use `-Mode Inventory` before installation to see the absolute roots checked, eligible resources, proposed destinations, and skipped items. The preview flags identical contents and matching names. Setup keeps separate destinations by client so each copy can be reviewed or restored separately. For Cursor skills, use `-Mode Inventory -Client Cursor` and run migration separately from the User Rules setup. Unfiltered inventory and migration also check resource locations for Windsurf, OpenCode, Cline, Roo Code, and OpenClaw. Use `XDG_CONFIG_HOME` to locate the OpenCode user configuration when it differs from `~/.config`. Packages containing executable files, scripts, or common credential filenames are flagged for manual review.
 
-AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories and the backup folder. Setup skips linked resources and existing destinations. Before moving a resource, setup preserves a copy and checks its file hashes in `~/.ai-core/engine/migration-backups/`. Use the source and backup paths in that run's `restore.json` to recover an original. Uninstall leaves migrated resources and backups in place. Older backups stay in the original `migration-backups/` directory.
+AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories. Setup skips linked resources and existing destinations. It verifies a backup of each resource before moving it and reports how many agents and skill packages were actually moved. When there are no eligible resources or you skip migration, setup reports that instead.
+
+## Restore a backup
+
+The setup backup directory is **`%USERPROFILE%\.ai-core-backups` on Windows** and **`~/.ai-core-backups` on macOS and Linux**. It lives alongside the checkout. Each run that saves a backup prints the full path of a dated snapshot.
+
+| Snapshot folder | Contents |
+| --- | --- |
+| `profiles/` | Original bytes represented as UTF-8 text and a BOM flag, the original path, and the instructions written by setup. A record also indicates when no original file existed. |
+| `settings/<client>/` | Copies of recognized settings files, such as `config.toml`, `settings.json`, and `mcp.json`, when present. Profile and desktop copies are kept separately. |
+| `resource-files/` and `resources/` | Verified copies of migrated agents and skill packages, plus their original paths and file hashes. |
+
+Setup copies selected configuration files and migrated resources. Authentication stores, caches, and the rest of the profile directory are outside the backup. Keep the backup private because configuration files may contain personal values. For Cursor, save your existing User Rules in the snapshot's `settings/Cursor/` folder yourself. Cursor stores those rules in its settings and setup generates only the activation block.
+
+1. Run the normal setup launcher and choose **R**. If the original installation used a custom profile environment or entry file, use those same settings.
+2. Choose a dated snapshot and review the listed paths. Type **RESTORE** to confirm. A snapshot can cover several clients. To undo multiple runs, work from the newest relevant snapshot back to the one taken before the first installation.
+3. Setup restores the previous client instructions or removes an instruction file created by that run. It copies migrated resources back to missing original paths and retains the copies in AI-CORE and in the backup.
+4. If a client instruction file changed after setup or a resource already exists at its original path, setup keeps the current file. To recover later edits alongside the old configuration, open the relevant `profiles/*.json` record and merge its `Original.Text` into the file named by `Path`. Copy settings files back manually only when you want to replace those settings. For Cursor, restore the saved User Rules in Cursor settings or remove the AI-CORE block there.
+
+For backups created before the wizard offered recovery, look under `~/.ai-core/engine/migration-backups/` or `~/.ai-core/migration-backups/`. Use `restore.json` to find the stored copies and original paths.
 
 ## Verify the connection
 
-Run `./setup.cmd --doctor` on Windows or `sh ./setup.sh --doctor` on macOS or Linux. Doctor reads the entry file and checks that it points to this checkout's orchestrator. It checks blocks in recorded and discovered profiles. It reports an error for missing recorded blocks and for malformed, duplicate, or legacy blocks. It returns a nonzero exit code for failed checks and performs no writes. Use `-Client` to require a specific profile, including a legacy profile that has lost its entire block.
+For automatically connected clients, run `./setup.cmd --doctor` on Windows or `sh ./setup.sh --doctor` on macOS or Linux. Doctor checks the shared entry file and the blocks in recorded profiles or profiles with an existing managed block. It reports missing recorded blocks and malformed, duplicate, or legacy blocks. Use `-Client` to check a specific profile. Doctor performs no writes and returns a nonzero exit code when a check fails.
 
-Start a fresh session in a disposable project and request a read-only scan. Expect relevant reads and deferred documentation setup. In a project without documentation, request a writable scan and verify that it creates the initial guides. In another project with a sparse README and guides in a different directory, verify that it retains those points and adds verified coverage. Run the writable scans with `use_lexicon_enricher = false` and check that additions still use verified project terminology. Use the [routing cases](../evals/README.md) to check a project-owned implementation procedure paired with core verification.
+For Cursor, check that **Cursor Settings → Rules → User Rules** contains the block generated by setup. It points directly to the checkout's orchestrator. Then open a fresh session with `ai_core_enabled = true` and ask the client to identify the workflow and do a read-only project scan. For broader checks, see the [smoke tests](../evals/SMOKE-TESTS.md).
 
 When upgrading an existing checkout, prefix direct references to built-in resources with `engine/`. The [core routing table](../../ORCHESTRATOR.md#task-routing) lists the fallback files and the [specialty catalog](../library/README.md) lists optional resources. Keep your own extensions in the active project or the checkout's user directories. Existing profile connections continue to use `ORCHESTRATOR.md` at the root. The root launchers still accept the same arguments. For scripts that used the PowerShell installer directly, update its path to `engine/tools/setup.ps1`.
 
@@ -155,6 +188,8 @@ Run `./setup.cmd --uninstall` on Windows or `sh ./setup.sh --uninstall` on macOS
 
 Use the same profile environment and `-WorkflowFile` value used at installation if you customized them. A custom profile in another environment must be handled from that environment.
 
+For Cursor, remove the AI-CORE block from **Cursor Settings → Rules → User Rules**.
+
 ## Options and troubleshooting
 
 | What you want to do | Option |
@@ -164,7 +199,8 @@ Use the same profile environment and `-WorkflowFile` value used at installation 
 | Connect the client without offering migration | `-SkipMigration` |
 | Run migration separately and confirm in the terminal | `-Mode Migrate` |
 | Run a previously reviewed migration after explicit approval | `-Mode Migrate -MigrationApproval <fingerprint>` |
-| Select one or more profiles | `-Client Codex` or `-Client Codex,Claude` |
+| Select profiles in the wizard | Run the launcher without `-Client` |
+| Select profiles in a script | `-Client Codex` or `-Client Codex,Claude` |
 | Check without modifying files | `--doctor`, `--check`, or `-Mode Doctor` |
 | Remove the connection | `--uninstall`, `-Mode Uninstall`, or `-Mode Remove` |
 | Select an alternate entry file | `-WorkflowFile` followed by its path |
@@ -179,6 +215,7 @@ For WSL or a remote workspace, clone AI-CORE into `~/.ai-core` in the environmen
 | Gemini CLI | `Gemini` | `~/.gemini/GEMINI.md` | `GEMINI_CLI_HOME` sets the parent of `.gemini` |
 | Kiro IDE and CLI | `Kiro` | `~/.kiro/steering/ai-core.md` | `KIRO_HOME` in supported versions |
 | Vibe Code CLI | `Vibe` | `~/.vibe/AGENTS.md` | `VIBE_HOME` |
+| Cursor | `Cursor` | Paste the generated block into Cursor User Rules | |
 
 Kiro's default agent loads global steering. To use AI-CORE with a custom Kiro agent, include the AI-CORE steering file in that agent's resources. [Kiro steering](https://kiro.dev/docs/steering/)
 

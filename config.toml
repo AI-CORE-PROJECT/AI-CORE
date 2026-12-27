@@ -1,0 +1,93 @@
+#       /\
+#      /  \
+#     /  O \    AI-CORE  v1.0
+#    /______\
+#
+# ==============================================================================
+# AI-CORE CONFIGURATION
+# Lines starting with # are comments. Edit the values after the equals signs.
+# ==============================================================================
+
+# ==============================================================================
+# WORKFLOW
+# ==============================================================================
+
+# --- Activation and language --------------------------------------------------
+# Open a new client session after changing the activation switch.
+ai_core_enabled = true
+response_language = "es"  # Required chat language: "es" for Spanish, "en" for English.
+
+# --- Developer mode -----------------------------------------------------------
+# When false, the assistant asks for confirmation before modifying AI-CORE.
+ai_core_dev = false
+
+# --- Terminology and documentation --------------------------------------------
+# Use Lexicon before routing when wording needs clarification.
+# Documentation always uses Lexicon for terminology.
+use_lexicon_enricher = true
+
+# Enable only for an explicitly requested refactor that moves existing guides.
+# With false, structured documentation can link to existing guides in place.
+migrate_docs_to_ai_core_structure = false
+
+
+# ==============================================================================
+# ORDINARY PERMISSIONS
+# true: allow in-scope work.  false: require current approval.
+# ==============================================================================
+
+# --- Workspace and local checks -----------------------------------------------
+edit_workspace   = true   # Reversible edits in the requested workspace.
+run_local_checks = true   # Local tests, builds, and linters.
+
+# --- Dependencies, scripts, and network ----------------------------------------
+install_project_dependencies = false  # Install from existing project manifests.
+run_project_scripts          = false  # Scripts outside ordinary local checks.
+network_requests             = false  # Read-only requests to verified destinations.
+
+# --- Local Git operations -----------------------------------------------------
+git_commit = true   # Create a scoped local commit when requested.
+git_fetch  = false  # Fetch from a verified project remote.
+
+
+# ==============================================================================
+# GIT PUSH RULES
+# Use the exact push URL and destination branch.
+# ==============================================================================
+# true: allow a normal, in-scope push to a verified working branch.
+# false: block that destination.
+# Unlisted branches and direct pushes to main or the default branch need approval.
+# An empty [git_push] table gives no standing push permissions.
+[git_push]
+
+# --- Example: allow pushes to a working branch --------------------------------
+# [git_push."https://github.com/example/project.git"]
+# preview = true
+
+
+# ==============================================================================
+# RESTRICTED ACTIONS
+# true: require current approval for the exact action and target.
+# false: block the action.
+# ==============================================================================
+[restricted]
+
+# --- Destructive changes and publication ---------------------------------------
+destructive_actions = true  # Irreversible edits, force pushes, and ref deletions.
+deploy              = true  # Deployment to an environment.
+publish_artifacts   = true  # Publication or uploads outside Git.
+
+# --- Workspace boundaries and secrets ------------------------------------------
+edit_outside_workspace = true  # Writes outside the requested workspace.
+access_secrets         = true  # Access or edit secrets. Keep values out of this file.
+
+
+# ==============================================================================
+# PER-PROJECT OVERRIDES
+# Use the exact absolute project root. Omitted values inherit global permissions.
+# ==============================================================================
+
+# --- Example: override an ordinary permission ---------------------------------
+# Single quotes preserve Windows backslashes in paths.
+# [projects.'/path/to/project']
+# install_project_dependencies = true

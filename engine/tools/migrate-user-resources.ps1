@@ -79,9 +79,10 @@ function Get-MigrationFingerprint($plan) {
     }
 }
 
-function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Inventory, [string]$Approval) {
+function Get-MigrationRoots($profiles) {
     $roots = @(foreach ($profile in $profiles) {
-        foreach ($kind in 'agents', 'skills') {
+        $kinds = if ($profile.Name -eq 'Cursor') { 'skills' } else { 'agents', 'skills' }
+        foreach ($kind in $kinds) {
             @{ Scope = $profile.Name; Kind = $kind; Path = (Join-Path $profile.Directory $kind) }
         }
     })
@@ -91,7 +92,6 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
     if (-not $Client) {
         $xdgConfig = Get-ProfilePath $env:XDG_CONFIG_HOME (Join-Path $HOME '.config')
         $roots += @(
-            @{ Scope = 'Cursor'; Kind = 'skills'; Path = (Join-Path $HOME '.cursor/skills') }
             @{ Scope = 'Windsurf'; Kind = 'skills'; Path = (Join-Path $HOME '.codeium/windsurf/skills') }
             @{ Scope = 'OpenCode'; Kind = 'skills'; Path = (Join-Path $xdgConfig 'opencode/skills') }
             @{ Scope = 'OpenCode'; Kind = 'agents'; Path = (Join-Path $xdgConfig 'opencode/agents') }
@@ -102,6 +102,11 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
         )
     }
 
+    return $roots
+}
+
+function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Inventory, [string]$Approval) {
+    $roots = @(Get-MigrationRoots $profiles)
     $comparer = if ($pathComparison -eq [StringComparison]::OrdinalIgnoreCase) {
         [StringComparer]::OrdinalIgnoreCase
     } else {
@@ -171,7 +176,7 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
         Write-Output 'No eligible personal agents or skills found.'
         return
     }
-    $backupRoot = Join-Path (Join-Path $checkoutPath 'engine/migration-backups') ([guid]::NewGuid().ToString('N'))
+    $backupRoot = Join-Path $backupRun 'resource-files'
     if (-not $Inventory) {
         Write-Host ''
         Write-Host '============================================================' -ForegroundColor Yellow
@@ -207,17 +212,9 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
         }
     }
 
-    if (-not (Test-MigrationPath $backupRoot $checkoutPath $false)) {
-        throw "Backup location uses a link at $backupRoot."
-    }
-    [void][IO.Directory]::CreateDirectory($backupRoot)
-    $backupPlan = @(foreach ($move in $plan) {
-        $backup = Join-Path $backupRoot $move.Destination.Substring($checkoutPath.Length + 1)
-        [pscustomobject]@{ Source = $move.Source; Destination = $move.Destination; Backup = $backup }
-    })
-    ConvertTo-Json -InputObject $backupPlan | Set-Content -LiteralPath (Join-Path $backupRoot 'restore.json') -Encoding UTF8
-    for ($index = 0; $index -lt $plan.Count; $index++) {
-        $move = $plan[$index]
+    Initialize-BackupDirectory $backupRoot
+    $counts = @{ agents = 0; skills = 0 }
+    foreach ($move in $plan) {
         try {
             if (-not (Test-MigrationPath $move.Source $HOME $true) -or
                 -not (Test-MigrationPath $move.Destination $checkoutPath $false)) {
@@ -228,13 +225,24 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
                 (Compare-Object $move.Manifest $currentManifest -Property Path, Hash -CaseSensitive)) {
                 throw 'The source changed after the preview. Rerun setup to review the update.'
             }
-            foreach ($file in $move.Manifest) {
-                $backup = $backupPlan[$index].Backup + $file.Path.Substring($move.Source.Length)
+            $backupRelative = 'resource-files/' + $move.Destination.Substring($checkoutPath.Length + 1)
+            $backupTarget = Join-Path $backupRun $backupRelative
+            Assert-BackupPath $backupTarget
+            $files = @(foreach ($file in $move.Manifest) {
+                $relative = $file.Path.Substring($move.Source.Length)
+                $backup = $backupTarget + $relative
                 [void][IO.Directory]::CreateDirectory((Split-Path -LiteralPath $backup))
                 [IO.File]::Copy($file.Path, $backup)
                 if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $file.Hash) {
                     throw "Backup verification failed at $backup."
                 }
+                @{ RelativePath = $relative; Hash = $file.Hash }
+            })
+            Save-SetupRecord (Join-Path $backupRun 'resources') @{
+                Source = $move.Source
+                Backup = $backupRelative
+                Directory = $move.Kind -eq 'skills'
+                Files = $files
             }
             [void][IO.Directory]::CreateDirectory((Split-Path -LiteralPath $move.Destination))
             if ($move.Kind -eq 'skills') {
@@ -242,10 +250,13 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
             } else {
                 [IO.File]::Move($move.Source, $move.Destination)
             }
+            $counts[$move.Kind]++
             Write-Output "Moved $($move.Source) to $($move.Destination)"
         } catch {
             $script:failed += 'personal resource migration'
             Write-Warning "Could not move $($move.Source). $($_.Exception.Message)"
         }
     }
+    Write-Output "Migrated $($counts.agents) agent(s) and $($counts.skills) skill package(s) into $checkoutPath."
+    Write-Output "Recovery backup: $backupRun"
 }

@@ -4,7 +4,7 @@ param(
     [ValidateSet('Detect', 'Inventory', 'Install', 'Migrate', 'Remove', 'Doctor', 'Uninstall')]
     [string]$Mode = 'Install',
 
-    [ValidatePattern('^(Codex|Claude|Copilot|Gemini|Kiro|Vibe)(\s*,\s*(Codex|Claude|Copilot|Gemini|Kiro|Vibe))*$')]
+    [ValidatePattern('^(Codex|Claude|Copilot|Gemini|Kiro|Vibe|Cursor)(\s*,\s*(Codex|Claude|Copilot|Gemini|Kiro|Vibe|Cursor))*$')]
     [string[]]$Client,
 
     [string]$WorkflowFile,
@@ -63,6 +63,34 @@ function Get-ProfilePath($override, $default) {
         return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($override)
     }
     return $default
+}
+
+function Read-SetupInput($prompt) {
+    Write-Host $prompt -NoNewline:(-not [Console]::IsOutputRedirected)
+    $answer = [Console]::ReadLine()
+    if ($null -eq $answer) {
+        throw 'No selection received. Run setup in a terminal or pass -Client.'
+    }
+    return $answer.Trim()
+}
+
+function Test-ClientInstallation($profile, $location) {
+    if (-not $location) { return $false }
+    $item = Get-Item -LiteralPath $location -ErrorAction SilentlyContinue
+    if (-not $item) { return $false }
+    $names = @(foreach ($command in $profile.Command) {
+        $command
+        if ($pathComparison -eq [StringComparison]::OrdinalIgnoreCase) {
+            foreach ($extension in '.exe', '.cmd', '.bat', '.ps1') { "$command$extension" }
+        }
+    })
+    if (-not $item.PSIsContainer) { return $item.Name -in $names }
+    foreach ($directory in $item.FullName, (Join-Path $item.FullName 'bin'), (Join-Path $item.FullName 'Contents/MacOS')) {
+        foreach ($name in $names) {
+            if (Test-Path -LiteralPath (Join-Path $directory $name) -PathType Leaf) { return $true }
+        }
+    }
+    return $false
 }
 
 function Get-InstructionFile($path) {
@@ -164,7 +192,7 @@ function Get-ManagedBlock($path, $original) {
     }
 }
 
-function New-ManagedBlock($clientName, $lineEnding) {
+function New-ManagedBlock($clientName, $lineEnding, $entryPath = $WorkflowFile) {
     $settingsPath = Join-Path $checkoutPath 'config.toml'
     @(
         $begin
@@ -172,8 +200,12 @@ function New-ManagedBlock($clientName, $lineEnding) {
         'Only an explicit top-level true in valid TOML enables AI-CORE. If the key or file is missing, false, invalid, or unreadable, use the client defaults and other applicable instructions without opening or reusing the workflow entry, orchestrator, or AI-CORE resources.'
         'When AI-CORE is enabled, resolve the chat language from the same TOML before sending any user-visible message, including the first progress update or question. If needed, use a silent configuration read first. Use the top-level response_language, or output_language only if response_language is absent. "en" means English and "es" means Spanish. Default to Spanish for a missing, unsupported, or unreadable preference.'
         'Use that language for every user-visible message, including tool titles, questions, warnings, and final replies. Check the language before sending each message. The language of the user message does not override this setting. Read it again if the configuration changes.'
-        'Only when enabled, read the workflow path from the file below and follow it. Reuse it when already in context.'
-        $WorkflowFile
+        if ($entryPath -ceq $WorkflowFile) {
+            'Only when enabled, read the workflow path from the file below and follow it. Reuse it when already in context.'
+        } else {
+            'Only when enabled, read and follow the workflow file below. Reuse it when already in context.'
+        }
+        $entryPath
         "Installed client profile: $clientName. Use session context to determine the active surface, workspace, and tools."
         $end
         ''
@@ -202,6 +234,7 @@ function Update-InstructionFile($entry, $clientName, [bool]$install) {
         $newContent = $before + $separator + $after
     }
     if ($newContent -cne $original.Text) {
+        if ($Mode -eq 'Install') { Save-ProfileBackup $clientName $entry $newContent }
         Write-InstructionFile $entry.Path $original $newContent
         Write-Output "$Mode completed for $($entry.Path)"
     } else {
@@ -235,6 +268,13 @@ function Test-WorkflowReference($content) {
 
 $geminiHome = Get-ProfilePath $env:GEMINI_CLI_HOME $HOME
 $WorkflowFile = Get-ProfilePath $WorkflowFile (Join-Path $HOME '.project-workflow.md')
+$cursorDesktopProfile = if ($pathComparison -eq [StringComparison]::OrdinalIgnoreCase) {
+    Join-Path (Get-ProfilePath $env:APPDATA (Join-Path $HOME 'AppData/Roaming')) 'Cursor'
+} elseif ($PSVersionTable.OS -like 'Darwin*') {
+    Join-Path $HOME 'Library/Application Support/Cursor'
+} else {
+    Join-Path (Get-ProfilePath $env:XDG_CONFIG_HOME (Join-Path $HOME '.config')) 'Cursor'
+}
 $profiles = @(
     @{ Name = 'Codex'; Command = 'codex'; Directory = (Get-ProfilePath $env:CODEX_HOME (Join-Path $HOME '.codex')); File = 'AGENTS.md' }
     @{ Name = 'Claude'; Command = 'claude'; Directory = (Get-ProfilePath $env:CLAUDE_CONFIG_DIR (Join-Path $HOME '.claude')); File = 'CLAUDE.md' }
@@ -242,14 +282,150 @@ $profiles = @(
     @{ Name = 'Gemini'; Command = 'gemini'; Directory = (Join-Path $geminiHome '.gemini'); File = 'GEMINI.md' }
     @{ Name = 'Kiro'; Command = @('kiro-cli', 'kiro'); Directory = (Get-ProfilePath $env:KIRO_HOME (Join-Path $HOME '.kiro')); File = 'steering/ai-core.md' }
     @{ Name = 'Vibe'; Command = 'vibe'; Directory = (Get-ProfilePath $env:VIBE_HOME (Join-Path $HOME '.vibe')); File = 'AGENTS.md' }
+    @{ Name = 'Cursor'; Command = @('cursor', 'cursor-agent'); Directory = (Join-Path $HOME '.cursor'); DesktopProfile = $cursorDesktopProfile; Manual = $true }
 )
 
+. (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
+. (Join-Path $PSScriptRoot 'setup-backups.ps1')
+
 if ($Mode -in 'Inventory', 'Migrate') {
-    . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
     $failed = @()
     Invoke-UserResourceMigration @($profiles | Where-Object { -not $Client -or $_.Name -in $Client }) $checkoutPath -Inventory:($Mode -eq 'Inventory') -Approval $MigrationApproval
     if ($failed.Count) { exit 1 }
     exit 0
+}
+
+if ($Client.Count -eq 1 -and $Client[0] -eq 'Cursor') {
+    if ($Mode -eq 'Doctor') {
+        Write-Output 'Verify the AI-CORE block in Cursor Settings > Rules > User Rules. Setup cannot inspect this setting.'
+        exit 0
+    }
+    if ($Mode -eq 'Uninstall') {
+        Write-Output 'Remove the AI-CORE block from Cursor Settings > Rules > User Rules.'
+        exit 0
+    }
+}
+
+if ($Mode -eq 'Detect' -or ($Mode -eq 'Install' -and -not $Client)) {
+    $detectedProfiles = @()
+    foreach ($profile in $profiles) {
+        $commandFound = [bool](Get-Command $profile.Command -CommandType Application, ExternalScript -ErrorAction SilentlyContinue)
+        $profileFound = Test-Path -LiteralPath $profile.Directory -PathType Container
+        $desktopFound = $profile.DesktopProfile -and (Test-Path -LiteralPath $profile.DesktopProfile -PathType Container)
+        if ($Mode -eq 'Detect' -and (-not $Client -or $profile.Name -in $Client)) {
+            Write-Output ('{0} | command on PATH: {1} | profile directory found: {2} | {3}' -f
+                $profile.Name, $commandFound, $profileFound, $profile.Directory)
+            if ($desktopFound) { Write-Output "  Desktop profile found: $($profile.DesktopProfile)" }
+        }
+        if ($commandFound -or $profileFound -or $desktopFound) {
+            $detectedProfiles += $profile
+        }
+    }
+    if ($Mode -eq 'Detect') { exit 0 }
+
+    if (-not [Console]::IsOutputRedirected) {
+        if ($pathComparison -eq [StringComparison]::OrdinalIgnoreCase) {
+            try {
+                $Host.UI.RawUI.WindowTitle = 'AI-CORE Setup'
+            } catch {
+                Write-Verbose 'The current host does not support setting the terminal title.'
+            }
+        } elseif ($env:TERM -and $env:TERM -ne 'dumb') {
+            [Console]::Write(('{0}]0;AI-CORE Setup{1}' -f [char]27, [char]7))
+        }
+    }
+
+    $version = [IO.File]::ReadAllText((Join-Path $checkoutPath 'VERSION')).Trim()
+    $accent = @{}
+    $lightBackgrounds = 'White', 'Gray', 'Yellow', 'Cyan', 'Green'
+    if (-not [Console]::IsOutputRedirected -and $null -eq [Environment]::GetEnvironmentVariable('NO_COLOR') -and
+        $Host.UI.RawUI.BackgroundColor -notin $lightBackgrounds) {
+        $accent.ForegroundColor = 'Yellow'
+    }
+
+    Write-Host ''
+    Write-Host '      /\'
+    Write-Host '     /  \'
+    Write-Host '    /  ' -NoNewline
+    Write-Host 'O' -NoNewline @accent
+    Write-Host (' \    AI-CORE  v{0}' -f $version)
+    Write-Host '   /______\   Setup Wizard'
+
+    while (-not $Client) {
+        $choices = @($profiles | Where-Object { $_.Name -in $detectedProfiles.Name })
+        Write-Host ''
+        Write-Host '  +-- Detected clients' @accent
+        if ($choices.Count) {
+            for ($index = 0; $index -lt $choices.Count; $index++) {
+                $profile = $choices[$index]
+                $note = if ($profile.Manual) { ' (finish in Cursor settings)' } else { '' }
+                Write-Host ('  |  {0}. ' -f ($index + 1)) -NoNewline @accent
+                Write-Host ($profile.Name + $note)
+            }
+        } else {
+            Write-Host '  |  No supported clients found.'
+        }
+        Write-Host '  |'
+        Write-Host '  +-- Setup' @accent
+        if ($choices.Count) {
+            Write-Host '  |  A. ' -NoNewline @accent
+            Write-Host 'Connect all listed clients'
+        }
+        Write-Host '  |  P. ' -NoNewline @accent
+        Write-Host 'Add a client from a custom installation path'
+        Write-Host '  |'
+        Write-Host '  +-- Recovery' @accent
+        Write-Host '  |  R. ' -NoNewline @accent
+        Write-Host 'Restore original AI client settings'
+        Write-Host '  |     Go back to your settings from before installing AI-CORE.'
+        Write-Host '  +--------------------------------------------------------' @accent
+        Write-Host '     0. ' -NoNewline @accent
+        Write-Host 'Exit'
+        Write-Host ''
+        $prompt = if ($choices.Count) { '  > Select a number, list (1,3), or action: ' } else { '  > Select an action: ' }
+        $selection = Read-SetupInput $prompt
+        if ($selection -eq '0') { exit 0 }
+        if ($selection -eq 'R') {
+            Invoke-SetupRecovery
+            continue
+        }
+        if ($selection -eq 'P') {
+            $available = @($profiles | Where-Object { $_.Name -notin $detectedProfiles.Name })
+            if (-not $available.Count) {
+                Write-Output 'All supported clients are already listed.'
+                continue
+            }
+            Write-Host ''
+            Write-Host '  +-- Custom installation path' @accent
+            Write-Host "  |  Available clients: $($available.Name -join ', ')"
+            $name = Read-SetupInput '  > Client name (0 to go back): '
+            if ($name -eq '0') { continue }
+            $profile = $available | Where-Object { $_.Name -eq $name }
+            if (-not $profile) {
+                Write-Output 'Choose one of the client names shown.'
+                continue
+            }
+            $location = Read-SetupInput '  > Installation directory or executable (0 to go back): '
+            if ($location -eq '0') { continue }
+            if (Test-ClientInstallation $profile $location.Trim('"')) {
+                $detectedProfiles += $profile
+            } else {
+                Write-Output "Could not find a $($profile.Name) executable at that location."
+            }
+            continue
+        }
+        if ($selection -eq 'A' -and $choices.Count) {
+            $Client = $choices.Name
+            continue
+        }
+        $validNumbers = @(for ($index = 1; $index -le $choices.Count; $index++) { [string]$index })
+        $numbers = $selection -split '\s*,\s*'
+        if ($numbers | Where-Object { $_ -notin $validNumbers }) {
+            Write-Output 'Choose a menu option or enter numbers from the list.'
+            continue
+        }
+        $Client = @($numbers | ForEach-Object { $choices[[int]$_ - 1].Name } | Select-Object -Unique)
+    }
 }
 
 if ($Mode -eq 'Install' -and ($orchestratorPath -match '[\r\n]' -or $WorkflowFile -match '[\r\n]' -or
@@ -286,15 +462,23 @@ if ($Mode -eq 'Doctor') {
 foreach ($profile in $profiles) {
     if ($Client -and $profile.Name -notin $Client) { continue }
     try {
-        if ($Mode -in 'Detect', 'Install') {
-            $commandFound = [bool](Get-Command $profile.Command -CommandType Application, ExternalScript -ErrorAction SilentlyContinue)
-            $profileFound = Test-Path -LiteralPath $profile.Directory -PathType Container -ErrorAction SilentlyContinue
-            if ($Mode -eq 'Detect') {
-                Write-Output ('{0} | command on PATH: {1} | profile directory found: {2} | {3}' -f
-                    $profile.Name, $commandFound, $profileFound, $profile.Directory)
-                continue
+        if ($Mode -eq 'Install') { Save-ClientSettings $profile }
+        if ($profile.Manual) {
+            if ($Mode -eq 'Install') {
+                Initialize-Settings $checkoutPath
+                $cursorBackup = Join-Path $backupRun 'settings/Cursor'
+                Initialize-BackupDirectory $cursorBackup
+                Write-Output "Before pasting, save your current Cursor User Rules in $cursorBackup."
+                Write-Output 'To finish connecting Cursor, paste the following block into Cursor Settings > Rules > User Rules.'
+                Write-Output (New-ManagedBlock $profile.Name "`n" $orchestratorPath)
+                $connectedProfiles += $profile
+                $selectedCount++
+            } elseif ($Client -and $Mode -eq 'Doctor') {
+                Write-Output 'Verify the AI-CORE block in Cursor Settings > Rules > User Rules.'
+            } elseif ($Client) {
+                Write-Output 'Remove the AI-CORE block from Cursor Settings > Rules > User Rules.'
             }
-            if (-not ($Client -or $commandFound -or $profileFound)) { continue }
+            continue
         }
 
         $entries = @(Get-ProfileEntries $profile)
@@ -353,6 +537,7 @@ if ($Mode -eq 'Uninstall' -and -not $failed.Count) {
         $referenced = $false
         if (Test-WorkflowFile $workflow) {
             foreach ($profile in $profiles) {
+                if ($profile.Manual) { continue }
                 foreach ($entry in (Get-ProfileEntries $profile)) {
                     if (Test-WorkflowReference $entry.Original.Text) {
                         $referenced = $true
@@ -383,7 +568,6 @@ if ($Mode -eq 'Uninstall' -and -not $failed.Count) {
 if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
     Initialize-Settings $checkoutPath
     if (-not $SkipMigration) {
-        . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
         Invoke-UserResourceMigration $connectedProfiles $checkoutPath
     }
 }
@@ -397,7 +581,12 @@ if ($Mode -in 'Install', 'Doctor' -and $selectedCount -eq 0) {
     exit 1
 }
 switch ($Mode) {
-    'Install' { Write-Output 'Setup complete. Start a new session in your AI client.' }
+    'Install' {
+        if (Test-Path -LiteralPath $backupRun) { Write-Output "Setup backup: $backupRun" }
+        if ($connectedProfiles | Where-Object { -not $_.Manual }) {
+            Write-Output 'Setup complete for automatically connected profiles. Start a new session in your AI client.'
+        }
+    }
     'Doctor' { Write-Output 'Doctor complete. No files changed.' }
     'Uninstall' { Write-Output 'Uninstall complete.' }
 }
