@@ -1,25 +1,13 @@
 # AI-CORE benchmark results
 
-## Combined benchmark results
+## Summary
 
-[Benchmark 1](#benchmark-1) and [Benchmark 2](#benchmark-2) each carry 50% weight in the combined results. For each token metric, the combined value averages the two percentage changes against their respective controls using the underlying token counts.
+- [Benchmark 1](#benchmark-1) (30 pairs, large project). With AI-CORE, total tokens increased by 24.3% and uncached workload increased by 18.9%. Both variants passed the acceptance checks in all 30 pairs.
+- [Benchmark 2](#benchmark-2) (one pair, small project). With AI-CORE, total tokens decreased by 18.5% and uncached workload decreased by 58.4%. Both variants passed all 11 acceptance checks.
 
-| Metric with AI-CORE | Benchmark 1 (50%) | Benchmark 2 (50%) | Combined |
-| --- | ---: | ---: | ---: |
-| Total tokens | +24.3% | −18.5% | **+2.9%** |
-| Uncached workload | +18.9% | −58.4% | **−19.8%** |
-| Acceptance | Both variants passed in all 30 pairs | Both variants passed 11/11 checks | **Tie** |
-
-Total tokens count all input plus output. Uncached workload counts uncached input plus output. These are two distinct benchmarks, and the combined results give each equal weight.
+A single pair provides too little evidence to generalize the Benchmark 2 results. Neither benchmark demonstrates a quality advantage.
 
 ## Results by benchmark
-
-| Metric | Benchmark 1 | Benchmark 2 |
-| --- | --- | --- |
-| Total tokens, without → with AI-CORE | 6,277,452 → 7,802,510 | 119,735 → 97,579 |
-| Uncached workload, without → with AI-CORE | 490,095 → 582,703 | 17,824 → 7,411 |
-| Pairs with lower uncached workload under AI-CORE | 3 of 30 | 1 of 1 |
-| Wall-clock time, without → with AI-CORE | Unavailable in the historical aggregate | 90.88 s → 79.19 s |
 
 <a name="web-application-benchmark"></a>
 
@@ -44,7 +32,7 @@ Each arm starts in a fresh session with an isolated profile and a clean copy of 
 
 The mean gives each pair equal weight. The summed comparison gives more weight to larger sessions. Billing depends on the applicable rates for cached input, uncached input, and output.
 
-AI-CORE used more uncached tokens in 27 of the 30 pairs and fewer in three. The summed uncached overhead ranged from 3.2% to 30.7% across the five executions. In one pair, total usage fell by 19.6% while uncached workload rose by 1.8%, because the reduction came from cached input. The traces show additional project guidance and exploration in some sessions. They do not assign an exact share of the overhead to individual reads or checks.
+Historical wall-clock times are unavailable. AI-CORE used more uncached tokens in 27 of the 30 pairs and fewer in three. The summed uncached overhead ranged from 3.2% to 30.7% across the five executions. In one pair, total usage fell by 19.6% while uncached workload rose by 1.8%, because the reduction came from cached input. The traces show additional project guidance and exploration in some sessions. They do not assign an exact share of the overhead to individual reads or checks.
 
 AI-CORE can add context by reading the project's instructions, locating relevant guidance, and selecting and verifying the work against the project's requirements. Those operations help it adapt to local contracts, conventions, checks, and existing workflows. The goal is a more precise, reviewable deliverable and fewer rounds of correction. The same guidance and checks can be assembled manually with a standalone model, which takes effort to recreate and keep consistent across projects and sessions. AI-CORE makes that work reusable.
 

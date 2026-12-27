@@ -3,7 +3,7 @@
   <p>
     Reuse your AI workflows across projects and assistants.
     <br>
-    <a href="https://albertcastineira.github.io/ai-core/"><strong>Project website</strong></a> ?
+    <a href="https://albertcastineira.github.io/ai-core/"><strong>Project website</strong></a> ·
     <a href="#quickstart"><strong>Quickstart</strong></a> ·
     <a href="#supported-clients">Supported clients</a> ·
     <a href="engine/docs/INDEX.md">Documentation</a>

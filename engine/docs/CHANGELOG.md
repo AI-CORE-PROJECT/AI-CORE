@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Report benchmark results separately, clarify their limits, and fix the README navigation separator.
+
 - Remove the chat language override, clarify how AI-CORE permissions are applied, and remove retrospective estimates from the benchmark report.
 
 - Add English, Spanish, and Simplified Chinese website pages, a language selector, and mobile layout and setup guidance updates.
