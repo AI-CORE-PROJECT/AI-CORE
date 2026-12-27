@@ -39,6 +39,38 @@ menuLinks.addEventListener("click", (event) => {
   }
 });
 
+const languagePicker = document.querySelector(".language-picker");
+const languageToggle = languagePicker.querySelector("summary");
+
+languagePicker.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && languagePicker.open) {
+    languagePicker.open = false;
+    languageToggle.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (languagePicker.open && !languagePicker.contains(event.target)) {
+    languagePicker.open = false;
+  }
+});
+
+const copyMessages = {
+  en: {
+    success: "Commands copied.",
+    failure: "Clipboard unavailable. Copy the commands manually."
+  },
+  es: {
+    success: "Comandos copiados.",
+    failure: "No se pudo acceder al portapapeles. Copia los comandos manualmente."
+  },
+  "zh-Hans": {
+    success: "命令已复制。",
+    failure: "无法访问剪贴板，请手动复制命令。"
+  }
+};
+const copyMessage = copyMessages[document.documentElement.lang] ?? copyMessages.en;
+
 const osPicker = document.querySelector(".os-picker");
 const platforms = document.querySelectorAll("[data-platform]");
 
@@ -66,7 +98,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     try {
       await navigator.clipboard.writeText(code.textContent.trim());
       button.classList.add("is-copied");
-      status.textContent = "Commands copied.";
+      status.textContent = copyMessage.success;
       reset = setTimeout(() => {
         button.classList.remove("is-copied");
         status.textContent = "";
@@ -80,7 +112,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
         selection.removeAllRanges();
         selection.addRange(range);
       }
-      status.textContent = "Clipboard unavailable. Copy the commands manually.";
+      status.textContent = copyMessage.failure;
     } finally {
       button.removeAttribute("aria-disabled");
     }

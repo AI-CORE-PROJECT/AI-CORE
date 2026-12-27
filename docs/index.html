@@ -10,20 +10,34 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="es" href="es/">
+  <link rel="alternate" hreflang="zh-Hans" href="zh/">
+  <link rel="alternate" hreflang="x-default" href="./">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="shell">
     <nav aria-label="Main navigation">
-      <a class="brand" href="./"><img src="logo.png" width="36" height="36" alt="">AI-CORE</a>
+      <a class="brand" href="index.html"><img src="logo.png" width="36" height="36" alt="">AI-CORE</a>
       <button class="menu-toggle" type="button" aria-controls="nav-links" aria-expanded="false" hidden>
         <svg class="icon menu-open" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg><svg class="icon menu-close" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg> Menu
       </button>
       <div class="nav-links" id="nav-links">
         <a href="#how"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2" /><path d="M7 11v4a2 2 0 0 0 2 2h4" /><rect width="8" height="8" x="13" y="13" rx="2" /></svg> How it works</a>
         <a href="#guides"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> Docs</a>
-        <a class="nav-setup" href="#setup"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg> Setup</a>
+        <a class="nav-setup" href="#setup"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> Setup</a>
       </div>
+      <details class="language-picker">
+        <summary aria-label="Change language (English)">
+          <svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span class="language-name">English</span><span class="language-short">EN</span><svg class="icon language-chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <ul class="language-options" role="list">
+          <li><a href="./index.html" hreflang="en" lang="en" aria-current="page">English<svg class="icon language-check" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></a></li>
+          <li><a href="es/index.html" hreflang="es" lang="es">Español</a></li>
+          <li><a href="zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+        </ul>
+      </details>
     </nav>
   </header>
   <main class="shell" id="main">
@@ -32,15 +46,15 @@
         <h1 id="headline">Your workflow.<br><em>Across assistants.</em></h1>
         <p>Keep your agents, skills, and working preferences in one place. Use them across projects, machines, and the AI assistants you already work with.</p>
         <div class="actions">
-          <a class="button primary" href="#setup"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg> Set up AI-CORE</a>
-          <a class="button" href="https://github.com/albertcastineira/ai-core"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></svg> View on GitHub</a>
+          <a class="button primary" href="#setup"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> Set up AI-CORE</a>
+          <a class="button" href="https://github.com/albertcastineira/ai-core"><svg class="icon github-logo" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> View on GitHub</a>
         </div>
       </div>
       <img class="hero-image" src="hero-img.png" width="1312" height="1199" alt="">
     </section>
 
     <section class="panel setup" tabindex="-1" id="setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">Setup</h2>
+      <h2 id="setup-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> Setup</h2>
       <p>Clone AI-CORE into your home directory and run the Setup Wizard. It finds supported clients and lets you choose which ones to connect.</p>
       <fieldset class="os-picker" hidden>
         <legend>Operating system</legend>
@@ -79,15 +93,16 @@ sh ./setup.sh</code></pre>
         </div>
       </div>
       <p>The wizard can connect Codex, Claude Code, GitHub Copilot, Gemini CLI, Kiro, and Vibe Code CLI. For Cursor, it generates a block you can paste into User Rules.</p>
-      <p>After setup, check that <code>ai_core_enabled = true</code> is set in <code>config.toml</code>, then start a fresh session in your client.</p>
+      <p class="wizard-quickstart"><strong>Quick setup.</strong> In the wizard, enter <kbd>A</kbd> to connect all listed clients, or enter their numbers separated by commas (for example, <kbd>1,3</kbd>). Press <kbd>Enter</kbd> and follow the prompts.</p>
+      <p class="setup-reminder"><strong>Remember</strong> After setup, check that <code class="activation-setting">ai_core_enabled = true</code> is set in <code>config.toml</code>, then start a fresh session in your client.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> Read the setup guide</a>
-        <a class="button" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md#try-the-workflow-in-chat"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg> Try it in chat</a>
+        <a class="button primary" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md" hreflang="en"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> Read the setup guide</a>
+        <a class="button" href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md#try-the-workflow-in-chat" hreflang="en"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg> Try it in chat</a>
       </div>
     </section>
 
     <section class="panel" tabindex="-1" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
+      <h2 id="how-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2" /><path d="M7 11v4a2 2 0 0 0 2 2h4" /><rect width="8" height="8" x="13" y="13" rx="2" /></svg> How it works</h2>
       <p>AI-CORE gives your assistant a shared workflow. Once you connect a compatible client or add the portable instructions to a chat, your assistant can follow your project rules and reuse the agents and skills you keep in AI-CORE.</p>
       <h3 class="workflow-title">From a request to a verified change</h3>
       <p>Say you ask Codex to improve the error message shown when a CLI argument is missing. You want the exit code to stay the same.</p>
@@ -101,29 +116,29 @@ sh ./setup.sh</code></pre>
         <article class="card">
           <h3><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg> Agents</h3>
           <p>An agent defines a role and what it should look for. A review agent can inspect a change for regressions and explain what the developer should check before merging.</p>
-          <a href="https://github.com/albertcastineira/ai-core/blob/main/agents/README.md">Explore the agent index <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+          <a href="https://github.com/albertcastineira/ai-core/blob/main/agents/README.md" hreflang="en">Explore the agent index <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
         </article>
         <article class="card">
           <h3><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg> Skills</h3>
           <p>A skill describes how to carry out a task. A verification skill can guide the assistant through choosing a check, running it, and reporting the result. Keep personal skills in your shared skill directory so you can use them across projects.</p>
-          <a href="https://github.com/albertcastineira/ai-core/blob/main/skills/README.md">Explore the skill index <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+          <a href="https://github.com/albertcastineira/ai-core/blob/main/skills/README.md" hreflang="en">Explore the skill index <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
         </article>
       </div>
     </section>
 
     <section class="panel" tabindex="-1" id="guides" aria-labelledby="guides-title">
-      <h2 id="guides-title">Documentation</h2>
+      <h2 id="guides-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> Documentation</h2>
       <p>Choose a guide based on what you want to do. Each link opens the relevant page on GitHub.</p>
       <div class="guide-groups">
         <div class="guide-group">
           <h3>Get started</h3>
           <ul class="guides" role="list">
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Choose how to start</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Choose how to start</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Decide whether to try a task in chat, connect a local assistant, or test AI-CORE with your team.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Install and verify a local connection</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Install and verify a local connection</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Find prerequisites for your system, connect a supported client, and check that it loads AI-CORE. The guide also covers restoring a setup backup.</p>
             </li>
           </ul>
@@ -132,19 +147,19 @@ sh ./setup.sh</code></pre>
           <h3>Create and share workflows</h3>
           <ul class="guides" role="list">
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/AUTHORING.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg> <span>Write your own agents and skills</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/AUTHORING.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg> <span>Write your own agents and skills</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Learn what belongs in an agent or a skill and where to store resources for yourself or a single project.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/examples"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg> <span>Browse examples to adapt</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/examples" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg> <span>Browse examples to adapt</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Start from a worked example and adapt its instructions to the task and tools in your project.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/library"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg> <span>Explore the optional library</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/library" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg> <span>Explore the optional library</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Find specialist agents and skills to select when your task needs their expertise.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/FORKS.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> <span>Share defaults with your team</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/FORKS.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> <span>Share defaults with your team</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Set up an organization fork so your team can version shared workflows and defaults together.</p>
             </li>
           </ul>
@@ -153,19 +168,19 @@ sh ./setup.sh</code></pre>
           <h3>Understand and evaluate AI-CORE</h3>
           <ul class="guides" role="list">
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/task-routing.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Learn how AI-CORE selects resources</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/task-routing.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Learn how AI-CORE selects resources</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>See how project instructions, personal resources, and built-in guidance determine which workflow an assistant follows.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/evals"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg> <span>See how routing is evaluated</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/evals" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg> <span>See how routing is evaluated</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Find checks for platform compatibility and client behavior, including how to run them.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/results-benchmark.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> <span>Read the benchmark results</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/results-benchmark.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> <span>Read the benchmark results</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>See how matched tasks with and without AI-CORE compared on token use and acceptance checks, and what the trials measured.</p>
             </li>
             <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/INDEX.md"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Open the full documentation index</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/INDEX.md" hreflang="en"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>Open the full documentation index</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
               <p>Find technical references for architecture, configuration, policy, development checks, and individual features.</p>
             </li>
           </ul>
@@ -174,9 +189,11 @@ sh ./setup.sh</code></pre>
     </section>
   </main>
   <footer class="shell">
-    <span>Made by <a href="https://www.albertcasti.com/es">Albert Casti&ntilde;eira <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a></span>
-    <a href="https://github.com/albertcastineira/ai-core/blob/main/LICENSE"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg> MIT License</a>
-    <a href="https://github.com/albertcastineira/ai-core"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></svg> GitHub</a>
+    <span>Made by <a href="https://www.albertcasti.com/" target="_blank" rel="noopener">Albert Casti&ntilde;eira <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a></span>
+    <div class="footer-links">
+      <a href="https://github.com/albertcastineira/ai-core/blob/main/LICENSE" hreflang="en"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg> MIT License</a>
+      <a href="https://github.com/albertcastineira/ai-core"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></svg> GitHub</a>
+    </div>
   </footer>
 </body>
 </html>
