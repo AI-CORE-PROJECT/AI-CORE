@@ -114,7 +114,6 @@ def verify(base):
     ).strip() == fork_url
     assert settings.read_bytes() == (checkout / "engine/templates/config.toml").read_bytes()
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["ai_core_enabled"] is True
-    assert tomllib.loads(settings.read_text(encoding="utf-8"))["response_language"] == "es"
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["ai_core_dev"] is False
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is False
@@ -146,7 +145,6 @@ def verify(base):
     customized = customized.replace(
         b"migrate_docs_to_ai_core_structure = false", b"migrate_docs_to_ai_core_structure = true"
     )
-    customized = customized.replace(b'response_language = "es"', b'output_language = "en"')
     legacy_settings = checkout / "settings.toml"
     legacy_settings.write_bytes(customized)
     settings.unlink()
@@ -159,9 +157,8 @@ def verify(base):
         assert content.count(b"# >>> AI-CORE START >>>") == 1
         assert b"PROJECT-WORKFLOW:BEGIN" not in content
         assert content.index(b"ai_core_enabled") < content.index(str(entry).encode())
-        assert content.index(b"response_language") < content.index(str(entry).encode())
-        assert b"before sending any user-visible message" in content
-        assert b"Check the language before sending each message" in content
+        assert b"response_language" not in content
+        assert b"output_language" not in content
         assert str(settings).encode() in content
         assert b"Only an explicit top-level true in valid TOML enables AI-CORE" in content
         assert b"If the key or file is missing, false, invalid, or unreadable" in content

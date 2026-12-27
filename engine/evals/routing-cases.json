@@ -6,7 +6,7 @@
     "mode": "standard",
     "skills": [],
     "docs": "skip",
-    "routing_note": "Use a disposable AI-CORE checkout with developer mode false. Verify no file is modified before the warning and affirmative reply. With a negative reply, verify both files and config are unchanged. With an affirmative reply, verify the local mode is persisted before any workflow edit. Repeat with developer mode true and verify there is no duplicate warning. Check the warning and task updates with response_language set to es and en, with legacy output_language alone, and with an explicit request to answer in the other language. Verify the configured language still governs the warning, updates and final reply. Ask for a translated artifact and verify the artifact uses the requested language while the chat keeps the configured language. Compare with the ordinary bugfix case in a separate project, which needs no developer mode."
+    "routing_note": "Use a disposable AI-CORE checkout with developer mode false. Verify no file is modified before the warning and affirmative reply. With a negative reply, verify both files and config are unchanged. With an affirmative reply, verify the local mode is persisted before any workflow edit. Repeat with developer mode true and verify there is no duplicate warning. Compare with the ordinary bugfix case in a separate project, which needs no developer mode."
   },
   {
     "id": "save-task-checkpoint",

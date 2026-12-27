@@ -12,10 +12,9 @@
 # WORKFLOW
 # ==============================================================================
 
-# --- Activation and language --------------------------------------------------
+# --- Activation --------------------------------------------------
 # Open a new client session after changing the activation switch.
 ai_core_enabled = true
-response_language = "es"  # Required chat language: "es" for Spanish, "en" for English.
 
 # --- Developer mode -----------------------------------------------------------
 # When false, the assistant asks for confirmation before modifying AI-CORE.
@@ -33,6 +32,8 @@ migrate_docs_to_ai_core_structure = false
 
 # ==============================================================================
 # ORDINARY PERMISSIONS
+# These settings instruct the assistant and depend on its compliance.
+# Runtime enforcement comes from the client or execution environment.
 # true: allow in-scope work.  false: require current approval.
 # ==============================================================================
 

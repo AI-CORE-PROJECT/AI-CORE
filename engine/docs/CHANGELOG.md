@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Remove the chat language override, clarify how AI-CORE permissions are applied, and remove retrospective estimates from the benchmark report.
+
 - Add English, Spanish, and Simplified Chinese website pages, a language selector, and mobile layout and setup guidance updates.
 
 - Add copyable setup commands, Lucide icons, accessible mobile navigation, and author attribution to the project website.
@@ -14,7 +16,7 @@
 
 - Add one setup wizard for local clients. Connect all detected clients or select a subset, add a client from a custom installation path, and generate a Cursor User Rules block from the same wizard. See [Setup](SETUP.md).
 
-- Require chat confirmation before enabling developer mode for AI-CORE changes. Require clients to resolve `response_language` before the first message and check the language of every reply. See [Setup](SETUP.md#response-language).
+- Require chat confirmation before enabling developer mode for AI-CORE changes.
 
 - Rename the local configuration to `config.toml`, clarify approval for restricted actions and direct pushes to the default branch, and limit documentation migration to explicit refactors. See [Setup](SETUP.md#global-settings).
 

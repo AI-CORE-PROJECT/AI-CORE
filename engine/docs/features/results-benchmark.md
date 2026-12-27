@@ -25,6 +25,8 @@ Total tokens count all input plus output. Uncached workload counts uncached inpu
 
 ### Benchmark 1
 
+This benchmark used a large, complex project.
+
 This benchmark aggregates 30 valid pairs. Each pair compared the same task with and without AI-CORE. The initial multi-model execution, re-exports, and standalone smoke tests are excluded.
 
 Each arm starts in a fresh session with an isolated profile and a clean copy of the same project snapshot. It has to reconstruct its working context from the project files. For AI-CORE, that can include finding project rules, reading relevant documentation, and identifying the checks the task requires, which adds input tokens on each run. The snapshot already contained documentation. Creating or completing missing guides during initial onboarding is additional work outside this benchmark. Provider-side cache reuse can still occur across fresh sessions.
@@ -39,8 +41,6 @@ Each arm starts in a fresh session with an isolated profile and a clean copy of 
 **Average per session:** AI-CORE processed **260.1K total tokens** and **19.4K uncached workload tokens**. The baseline processed **209.2K total tokens** and **16.3K uncached workload tokens**. These averages sum usage across the model calls in each session. A context indicator in an IDE shows how much of the model's window is occupied at a given moment.
 
 > **Fresh sessions, measured:** The table covers complete tasks in sessions that rebuild project context from a fresh start.
->
-> **Routine sessions, author estimate:** Once project documentation is in place and reused, typical tasks settled at around **5% more tokens** than the same model without AI-CORE in the author's earlier experience. See [author-reported results](#author-reported-results-from-other-projects).
 
 The mean gives each pair equal weight. The summed comparison gives more weight to larger sessions. Billing depends on the applicable rates for cached input, uncached input, and output.
 
@@ -52,25 +52,11 @@ Both arms passed the recorded acceptance checks in all 30 pairs. The benchmark q
 
 For professional delivery, compare tokens through acceptance under equivalent coverage. If a standalone run leaves project constraints, edge cases, or required checks unaddressed, count the follow-up prompts, reviews, fixes, and retesting needed to close those gaps. That work can offset or exceed the first-pass token difference. The recorded benchmark stopped at its frozen acceptance checks, so it leaves the size of that downstream effect unmeasured.
 
-#### Author-reported results from other projects
-
-In earlier project reviews, the author estimates that AI-CORE helped identify **78% of gaps on average**, including omissions and design decisions that could have led to defects. In projects evaluated against multiple design references, the author reports improved usability and visual design in **84% of cases**.
-
-The author reports this pattern as projects move from [initial onboarding](project-documentation.md) to routine work:
-
-```mermaid
-flowchart LR
-    A["Initial onboarding<br/>Learn conventions and document the project<br/>Higher token use"]
-    B["Later sessions<br/>Reuse project guides and checks<br/>Less repeated discovery"]
-    C["Routine work on a documented project<br/>About 5% more tokens than the same model without AI-CORE<br/>Author estimate"]
-    A --> B --> C
-```
-
-These are retrospective estimates. The 5% figure describes routine work after onboarding.
-
 <a name="inventory-replay-benchmark"></a>
 
 ### Benchmark 2
+
+This benchmark used a typical small project.
 
 Both variants received the same prompt and fixture and were evaluated with the same acceptance checker.
 

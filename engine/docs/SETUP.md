@@ -85,17 +85,13 @@ The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichmen
 
 `migrate_docs_to_ai_core_structure` defaults to `false`. Set it to `true` for an explicitly requested documentation refactor that includes moving guides to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The user approves the moves before setup applies them. Structured setup otherwise links to existing guides in place.
 
-### Response language
-
-While AI-CORE is active, client instructions require the assistant to resolve the top-level `response_language` from `config.toml` before its first message and check every progress update, tool title, question, warning, confirmation, and final reply against it. `"es"` selects Spanish and `"en"` selects English. Change the configuration to switch the chat language. If the key is absent, use the legacy `output_language` with the same values. A missing, unsupported, or unreadable preference defaults to Spanish. Project files and deliverables follow their own language requirements.
-
-Run setup again with `-SkipMigration` and open a fresh session to load the updated client instructions. The client model applies this rule through its instructions, so AI-CORE cannot intercept messages the client sends.
-
 ### Developer mode
 
 `ai_core_dev` defaults to `false`. When a user asks the assistant to change AI-CORE itself, the assistant explains the risks and asks for confirmation in chat. After an affirmative reply it saves `ai_core_dev = true` in the local configuration and continues the requested work. The setting stays enabled until reset to `false`. The [developer mode gate](../../AGENTS.md#developer-mode) also covers installed AI-CORE workflow instructions. It is an assistant-side safeguard. Filesystem permissions still govern edits made outside the assistant.
 
 ## Global permissions
+
+The settings in `config.toml` and the rules in [restrictions.md](../../restrictions/restrictions.md) instruct the assistant and depend on its compliance. Technical enforcement, including filesystem and network isolation, comes from the client or execution environment.
 
 Lines starting with `#` explain the settings and include a Git push example. AI-CORE uses only the parsed values.
 

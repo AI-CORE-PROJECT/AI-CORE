@@ -12,17 +12,11 @@
 
 - Use conversation context to interpret the request. Follow confirmed project conventions, maintained references, and working examples after checking that they fit the requested behavior. Use established practices for routine, reversible details within scope. When evidence is sparse, recommend a pattern with its applicability, trade-offs, and a way to verify it. Ask before committing an unresolved choice that materially changes behavior, scope, architecture, cost, or creative direction. Follow [Requirements and Design Direction](engine/core/skills/requirements-and-design-direction/SKILL.md) when a decision blocks work.
 
-- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. Apply the mandatory [response language](#response-language) to all user-facing chat. Follow the task and project rules for artifact language.
+- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. Follow the task and project rules for artifact language.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - When two applicable project rules conflict, always identify both rules and ask the user which to follow before doing the affected work. Apply governing instructions and permission limits to any resolution.
 - Identify the primary intent and any additional deliverables separately from the execution mode. If terminology could change the intent, route, or deliverable, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before finalizing the route when `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
 - Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
-
-### Response language
-
-Resolve the top-level `response_language` from the AI-CORE checkout's `config.toml` during activation, before any user-visible message. If needed, read the configuration silently before sending the first update or asking a question. Use the legacy `output_language` only if the new key is absent. `"en"` selects English and `"es"` selects Spanish. Missing, unsupported, or unreadable preferences default to Spanish.
-
-Check that each user-visible message uses the resolved language before sending it. This applies to progress updates, tool titles, questions, warnings, confirmation prompts, and final replies, including after handoffs. Recheck the configuration if it changes. The language of the user's message and one-off requests to switch chat languages do not override the setting. Requested translations and other deliverables follow their own language requirements.
 
 ## Safety gate
 
