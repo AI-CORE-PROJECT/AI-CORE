@@ -15,6 +15,8 @@ In chat clients without access to the checkout's live permission settings, use t
 
 ## Execution steps
 
+Apply the [checkout restrictions](../../../../restrictions/restrictions.md) before resolving any grant. A grant or current approval cannot authorize an action prohibited by that policy.
+
 1. Parse TOML and use only values, excluding comments and the top-level workflow keys `ai_core_enabled`, `ai_core_dev`, `response_language`, legacy `output_language`, `use_lexicon_enricher`, and `migrate_docs_to_ai_core_structure`. Use the [defaults](../../../templates/config.toml) for missing permission keys or when no file exists. Require booleans for action and branch values. If permissions are unreadable, malformed, contain duplicate keys, or use unknown settings, rely on current user approval until the user fixes them.
 2. Resolve ordinary action settings from `projects[absolute project root]` first, then the global values. Use the canonical root of the active project, matching the exact path under the platform's filesystem rules. Apply no overrides for an unknown or ambiguous root. Project overrides accept only the top-level boolean action keys, and project rules can further restrict them. An ordinary action set to `true` can proceed within scope. `false` requires current approval. Check every applicable rule for combined operations.
 3. Use `run_project_scripts` for scripts outside the usual local checks and `network_requests` for read-only network requests made by commands to a verified, named destination. Local inspection and built-in web research follow their existing rules. `git_fetch` covers plain fetches from verified project remotes. `install_project_dependencies` covers project-local installs from existing dependency declarations.

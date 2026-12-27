@@ -4,6 +4,7 @@
 - [Technology stack](TECH_STACK.md) for script runtimes.
 - [Design](DESIGN.md) for the interface scope.
 - [Business rules](BUSINESS_RULES.md) for workflow and installer constraints.
+- [AI-CORE restrictions](../../restrictions/restrictions.md) to review or maintain the checkout-wide policy.
 - [Data contracts](DATA_CONTRACTS.md) for profile files and project documentation.
 - [Architecture](ARCHITECTURE.md) for entry points and responsibilities.
 - [Development](DEVELOPMENT.md) for local setup and verification.

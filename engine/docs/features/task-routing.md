@@ -1,5 +1,7 @@
 # Task routing
 
+Connected local clients load the mandatory [checkout restrictions](../../../restrictions/restrictions.md) before any task action, including delegation, regardless of the workflow activation setting. The [safety gate](../../../ORCHESTRATOR.md#safety-gate) applies the policy during routing.
+
 The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instructions, existing features, available tools, and user resources before choosing a fallback. Filter by compact metadata before opening the selected files. Use covers to resolve clarification, execution or design, review, and verification separately. Apply core only to uncovered requirements and keep existing commands, tests, and features within the requested scope.
 
 Classify the requested outcome before selecting resources. A request to document an existing feature belongs to documentation. A request to change a feature and update its guide has implementation as its primary intent and documentation as a deliverable. A request to initialize or assess project-wide documentation uses documentation preflight. Use the execution mode to decide whether these tasks need a separate plan.

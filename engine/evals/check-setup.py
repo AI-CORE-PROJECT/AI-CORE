@@ -165,6 +165,8 @@ def verify(base):
         assert str(settings).encode() in content
         assert b"Only an explicit top-level true in valid TOML enables AI-CORE" in content
         assert b"If the key or file is missing, false, invalid, or unreadable" in content
+        assert content.index(str(checkout / "restrictions" / "restrictions.md").encode()) < content.index(str(entry).encode())
+        assert b"regardless of the workflow activation setting" in content
     run("-Client", ",".join(profiles))
     report = run("--doctor")
     assert all(f"{name} block OK" in report for name in profiles), report

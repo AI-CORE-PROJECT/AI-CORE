@@ -26,6 +26,8 @@ Check that each user-visible message uses the resolved language before sending i
 
 ## Safety gate
 
+Connected local clients apply the mandatory [restrictions policy](restrictions/restrictions.md) independently of workflow activation. Before routing, delegating, or taking task actions, ensure the policy has been read and reread it if it changes. A prohibition here takes precedence over project overrides, local grants, and task requests. Apply the same restrictions to delegated work. If the policy cannot be read, report the issue and pause task execution. Read-only diagnosis of the policy path may continue.
+
 Apply the [developer mode gate](AGENTS.md#developer-mode) before editing AI-CORE itself or its installed workflow. Read the current setting before any such write, even if a routing decision already exists.
 
 Before a configured action, consult the checkout's `config.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply. Before creating any Git commit, including as the last step of another task, apply the [commit message check](engine/core/skills/git-workflow/SKILL.md#check-the-commit-message).

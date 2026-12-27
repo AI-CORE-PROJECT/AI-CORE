@@ -73,7 +73,9 @@ Open an assistant with terminal access to the checkout or give it the repository
 
 Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/config.toml`. Only an explicit `true` in valid TOML enables AI-CORE. A missing file or key, `false`, or unreadable or invalid settings leave it disabled. Client defaults and independent user or project instructions still apply. New installations include an explicit `true`.
 
-For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
+Connected local clients apply the [mandatory restrictions](../../restrictions/restrictions.md) even when `ai_core_enabled` is false or unavailable. The switch controls workflow routing only.
+
+For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block and pick up the mandatory policy path. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
 
 Setup preserves an existing `~/.ai-core/config.toml`. If it is missing, setup carries forward a legacy `settings.toml` when present and otherwise uses the [initial config](../templates/config.toml). The root `config.toml` can be versioned. The legacy `settings.toml` is ignored by Git.
 

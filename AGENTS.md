@@ -1,5 +1,7 @@
 # AI-CORE
 
+Read and apply [restrictions/restrictions.md](restrictions/restrictions.md) before task actions, even if the workflow is disabled or its configuration cannot be read. If the policy cannot be read, pause task execution and report the issue. Read-only diagnosis of the policy path may continue.
+
 Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `config.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
 
 When AI-CORE is enabled, resolve the mandatory [response language](ORCHESTRATOR.md#response-language) from the same configuration read before sending any user-visible message. Check the language before sending each update, question, or reply.

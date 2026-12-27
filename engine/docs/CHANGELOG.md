@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Apply a mandatory [restrictions policy](../../restrictions/restrictions.md) in connected local clients regardless of workflow activation. Use synthetic data and fictional names in application mocks and tests.
+
 - Add setup recovery from verified backups stored alongside the checkout, report completed resource migrations, and use the logo's gold accent for labeled wizard options. See [Restore a backup](SETUP.md#restore-a-backup).
 
 - Pair the ASCII AI-CORE mark with the checkout version in a compact header and group clients and actions along a vertical guide in the shared terminal wizard. See [Design](DESIGN.md).
