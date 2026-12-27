@@ -169,6 +169,15 @@ def check_cases(errors):
     if len(orchestrator.splitlines()) >= 60:
         errors.append("ORCHESTRATOR.md must be under 60 lines")
     route_links = {target for _, target in LINK.findall(orchestrator)}
+    routing_doc = ENGINE / "docs/features/task-routing.md"
+    route_catalog = routing_doc.read_text(encoding="utf-8").split("## Core route catalog\n", 1)
+    if len(route_catalog) == 1:
+        errors.append("Task routing documentation must include the core route catalog")
+    else:
+        route_links.update(
+            (routing_doc.parent / urlsplit(target).path).resolve().relative_to(ROOT).as_posix()
+            for _, target in LINK.findall(route_catalog[1])
+        )
     core_roles = set()
     user_targets = {}
     for folder in ("agents", "skills"):

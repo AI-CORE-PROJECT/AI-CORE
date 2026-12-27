@@ -27,7 +27,7 @@ For `/workflow-diagnosis` or “Explain what rules and checks you used for this 
 
 ## Routing trace
 
-In strict mode or on explicit trace or debug request, append these three lines. Omit the trace in ordinary fast and standard responses. Reuse observed reads.
+On an explicit trace or debug request, report these three lines. Reuse observed reads.
 
 - Origin: actual project override, user agent or skill, or core.
 - Mode: fast, standard, or strict, including pass-through and gap-filling status.

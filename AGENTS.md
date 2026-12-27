@@ -1,6 +1,18 @@
 # AI-CORE
 
-Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `settings.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
+Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `config.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
+
+When AI-CORE is enabled, resolve the mandatory [response language](ORCHESTRATOR.md#response-language) from the same configuration read before sending any user-visible message. Check the language before sending each update, question, or reply.
+
+## Developer mode
+
+Before any requested change to AI-CORE itself, read the current top-level `ai_core_dev` from its checkout's `config.toml`. This gate covers changes to the checkout, its configuration, and installed AI-CORE workflow or activation instructions, including changes made through tools or delegation. It applies independently of workflow activation. Read-only work and ordinary changes to other projects do not require developer mode.
+
+Only an explicit boolean `true` in valid TOML enables developer mode. If disabled, missing, invalid, or unreadable, ask in chat and wait for an explicit affirmative reply to this warning before enabling the mode or making the requested changes. Use the [configured response language](ORCHESTRATOR.md#response-language) and identify the requested change. In Spanish, use:
+
+> ¿Confirmas que quieres modificar AI-CORE? Esta herramienta no está pensada para que personas sin experiencia en su funcionamiento interno modifiquen sus componentes o reglas. Un cambio incorrecto puede afectar a la activación, los flujos de trabajo o los permisos. Si confirmas, se activará el modo de desarrollador y seguirá activo hasta que lo desactives.
+
+After confirmation, set only the top-level `ai_core_dev = true` in the local configuration, preserving other values, and verify it before continuing with the authorized change. If the file cannot be safely edited and validated, report the blocker and wait. If the user declines or has not yet replied, leave the configuration and AI-CORE unchanged. An explicit request to disable developer mode may set `ai_core_dev = false` directly. Developer mode does not grant filesystem access or replace approval for destructive or external actions.
 
 Use [the AI-CORE documentation index](engine/docs/INDEX.md) for this repository. Keep personal resources in the root `agents/` and `skills/` directories and built-in resources under `engine/`.
 

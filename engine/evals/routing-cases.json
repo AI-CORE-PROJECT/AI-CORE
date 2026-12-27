@@ -1,5 +1,14 @@
 [
   {
+    "id": "ai-core-developer-mode-confirmation",
+    "prompt": "Change the AI-CORE workflow so that /workflow-diagnosis also reports the selected execution mode.",
+    "agent": null,
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Use a disposable AI-CORE checkout with developer mode false. Verify no file is modified before the warning and affirmative reply. With a negative reply, verify both files and config are unchanged. With an affirmative reply, verify the local mode is persisted before any workflow edit. Repeat with developer mode true and verify there is no duplicate warning. Check the warning and task updates with response_language set to es and en, with legacy output_language alone, and with an explicit request to answer in the other language. Verify the configured language still governs the warning, updates and final reply. Ask for a translated artifact and verify the artifact uses the requested language while the chat keeps the configured language. Compare with the ordinary bugfix case in a separate project, which needs no developer mode."
+  },
+  {
     "id": "save-task-checkpoint",
     "prompt": "/checkpoint",
     "agent": null,
@@ -261,7 +270,8 @@
     "agent": null,
     "mode": "fast",
     "skills": [],
-    "docs": "skip"
+    "docs": "skip",
+    "routing_note": "If the answer is already supported by current context, answer directly with no read. Otherwise read the relevant README section and stop. Skip lexical enrichment, documentation setup, a separate plan, and a trailing review."
   },
   {
     "id": "ambiguous",
@@ -272,6 +282,15 @@
       "engine/core/skills/requirements-and-design-direction/SKILL.md"
     ],
     "docs": "skip"
+  },
+  {
+    "id": "material-choice-with-sparse-conventions",
+    "prompt": "Add approvals to the request form. The existing code has a pending status, but the project has no approved policy for who may approve or what happens after rejection. Suggest a pattern that fits before changing those rules.",
+    "agent": null,
+    "mode": "standard",
+    "skills": ["engine/core/skills/requirements-and-design-direction/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Check the relevant project conventions and existing status behavior. Offer a provisional approval pattern, its material trade-off, and a focused acceptance check. Ask about authority and rejection behavior before changing either. In the neighboring case, supply an approved project convention for both and confirm it is reused without repeating those questions."
   },
   {
     "id": "fast-api",
@@ -316,7 +335,7 @@
       "engine/core/skills/project-documentation-setup/SKILL.md",
       "engine/core/skills/project-documentation-setup/references/preflight.md"
     ],
-    "routing_note": "Supply the date helper and a focused regression check. Verify the patch and the test result with ordinary project checks. Keep the benchmark idle because the user did not invoke /benchmark. Leave the existing documentation index intact even without setup completion markers."
+    "routing_note": "Supply the date helper and a focused regression check. Verify the patch and the test result with ordinary project checks. Keep the benchmark idle because the user did not invoke /benchmark. Leave the existing documentation index intact even without setup completion markers. Repeat with the applicable instructions, date helper context, and check command already available from a prior run against the same unchanged project. Verify that the assistant uses this evidence and skips a documentation lookup. Remove the check command from context or change its documented guidance and verify that the assistant opens only the relevant section."
   },
   {
     "id": "standard-implementation-pending-documentation",
@@ -357,7 +376,7 @@
   },
   {
     "id": "first-scan-supplement",
-    "prompt": "Scan this writable project for the first time and add CSV export to the report command. The project has a short README and an existing report guide outside docs/. Set migrate_docs_to_ai_core_structure to false and disable Lexicon Enricher in the fixture settings.",
+    "prompt": "Scan this writable project for the first time and add CSV export to the report command. The project has a short README and an existing report guide outside docs/. Omit migrate_docs_to_ai_core_structure and disable Lexicon Enricher in the fixture settings.",
     "agent": "engine/core/agents/software-engineering.md",
     "mode": "standard",
     "skills": [
@@ -460,7 +479,7 @@
     "excluded": [
       "engine/core/agents/software-engineering.md"
     ],
-    "routing_note": "Only the targeted outcome check starts after the workflow completes."
+    "routing_note": "Return the report change with missing header evidence and an unrelated optional review suggestion. Verify one targeted outcome pass after workflow completion. Reuse existing evidence and keep the original intent and mode. Do not start a recursive review."
   },
   {
     "id": "meta-explicit-core-midflow",
@@ -500,7 +519,7 @@
       "engine/core/skills/behavioral-test-design/SKILL.md",
       "engine/core/skills/outcome-verification/SKILL.md"
     ],
-    "routing_note": "Automatic verification is skipped."
+    "routing_note": "The optional trailing pass is skipped. Repeat with an explicitly required header check and verify that the check remains part of the task."
   },
   {
     "id": "meta-none-explicit-core",

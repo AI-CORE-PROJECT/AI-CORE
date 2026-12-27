@@ -2,7 +2,15 @@
 
 The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instructions, existing features, available tools, and user resources before choosing a fallback. Filter by compact metadata before opening the selected files. Use covers to resolve clarification, execution or design, review, and verification separately. Apply core only to uncovered requirements and keep existing commands, tests, and features within the requested scope.
 
-A [user meta-orchestrator](../../../ORCHESTRATOR.md#user-meta-orchestrators) owns its internal routing. Core checks critical gaps after the workflow finishes unless automatic gap-filling is disabled. Explicit core calls work in either mode.
+Classify the requested outcome before selecting resources. A request to document an existing feature belongs to documentation. A request to change a feature and update its guide has implementation as its primary intent and documentation as a deliverable. A request to initialize or assess project-wide documentation uses documentation preflight. Use the execution mode to decide whether these tasks need a separate plan.
+
+Try the current context first, including relevant, current evidence from earlier runs that is available to the client. Consult project documentation when this evidence leaves a specific gap or a required procedure calls for it. Load only the metadata or sections needed for the current phase and refresh the relevant part when evidence is stale or missing. See [Context Budget](../../core/skills/session-capabilities/references/context-budget.md#context-reuse).
+
+Keep a short routing decision in the task context. Carry the original request, selected intent and mode, deliverables, applicable checks, and any lexical handoff into later phases. Reuse prior reads and verify inferred terms where they affect behavior. Revise the decision when scope, evidence, or requirements materially change.
+
+A [user meta-orchestrator](#user-meta-orchestrators) owns its internal routing.
+
+For work with several substantive parts that goes beyond a quick, short change, follow the [planning phase](../../../ORCHESTRATOR.md#execution-modes) before execution. For example, changing a reporting flow across validation, output generation, and compatibility checks calls for a brief plan. A wording correction with an existing snapshot check can use the focused route.
 
 See the [Black Friday stock discrepancy example](../../examples/black-friday-stock-discrepancy.md) for a task that explicitly requests inline inference labels, safe actions for missing data, and an audit of blocked decisions.
 
@@ -39,3 +47,33 @@ After classifying the task, the [orchestrator](../../../ORCHESTRATOR.md#priority
 For example, “save it only once if the same submission is retried” can map to idempotency and suggest verifying that a retry creates only one record. The original request still governs scope and implementation choices. Material uncertainties go through clarification before the affected work. Clear requests go directly to their usual route.
 
 Automatic enrichment before routing is enabled by default. Set `use_lexicon_enricher = false` in the [global settings](../SETUP.md#global-settings) to skip that step. The selected executor can confirm inferred terms against the project, and the verification route can use suggested checks that cover the original request. [Project documentation](project-documentation.md) always uses Lexicon when generating or supplementing content.
+
+## User meta-orchestrators
+
+- Detect role: orchestrator in the header. After selecting a legacy resource, honor orchestrator: true or instructions that own multi-agent routing.
+- Pass through until the workflow finishes. Inject no steps or agents mid-flow. Allow explicit core calls at any time.
+- Apply `gap_filling: trailing` by default. After the workflow finishes, apply [automatic gap-filling](#automatic-gap-filling). With `gap_filling: none`, skip the optional trailing pass. Explicit core calls and required checks still apply.
+
+## Automatic gap-filling
+
+Compare the existing evidence with the requested deliverables and applicable checks. If there is a concrete gap, make one targeted pass with [Outcome Verification](../../core/skills/outcome-verification/SKILL.md) or one procedure that directly covers the gap. Reuse checks already supported by current evidence. Correct in-scope discrepancies and rerun their focused checks within that pass. If required work is still pending, carry it forward as part of the task. Record any remaining optional gap that affects confidence. Avoid recursive reviews and repeated routing.
+
+## Core route catalog
+
+| Gap or request | Core resource |
+| --- | --- |
+| Explicit task checkpoint, resume a saved task, or diagnose the workflow | [Session Capabilities](../../core/skills/session-capabilities/SKILL.md), under Workflow continuity, for `/checkpoint`, `/resume-task`, and `/workflow-diagnosis` or equivalent plain-language requests. |
+| User invokes `/benchmark` or one of its subcommands | [Benchmark](../../core/skills/benchmark/SKILL.md) for experimental token and outcome comparisons. Normal task verification uses the applicable project checks. |
+| Clarification | [Requirements](../../core/skills/requirements-and-design-direction/SKILL.md) |
+| Implementation or diagnosis | Use the [focused change route](../../../ORCHESTRATOR.md#execution-modes) when eligible. Otherwise use [Software Engineering](../../core/agents/software-engineering.md). Use [Application Migration](../../core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](../../core/skills/visual-reference-verification/SKILL.md) for uncovered checks against a visual reference. |
+| Module design | [Architecture Review](../../core/agents/architecture-review.md) |
+| Patch review | [Code Review](../../core/agents/code-review.md) |
+| Git staging, commits, branches, synchronization, history recovery, bisect, worktrees, tags, or publication | [Git Specialist](../../core/agents/git-specialist.md) |
+| Tests as deliverable | [Test Engineering](../../core/agents/test-engineering.md) |
+| Missing behavioral checks | [Behavioral Test Design](../../core/skills/behavioral-test-design/SKILL.md) |
+| Trailing outcome check | [Outcome Verification](../../core/skills/outcome-verification/SKILL.md) |
+| First project scan or documentation setup | [Project Documentation Setup](../../core/skills/project-documentation-setup/SKILL.md) |
+| Document an existing feature or verify its guide | Use the authoritative project guide and [Lexical Grounding](../../core/skills/lexical-grounding/SKILL.md#documentation-terminology). Check terminology, claims, commands, and links against their sources. |
+| Project change with documentation impact or a verified change record | [Project Change Documentation](../../core/skills/project-change-documentation/SKILL.md#required-maintenance) before task closure |
+| Client or tool gap | [Session Capabilities](../../core/skills/session-capabilities/SKILL.md) |
+| User invokes `/create-agent` or requests metadata maintenance | Use [Agent and Skill Authoring](../../core/agents/agent-skill-authoring.md) for `/create-agent`. Use [Normalize Headers](../../core/skills/normalize-headers/SKILL.md) for header-only edits. |

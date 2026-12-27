@@ -9,7 +9,7 @@ covers: [design, implementation, verification]
 
 ## Required inputs
 
-The confirmed project, requested scope, source stack and version evidence, target stack or version, project contracts, and available checks. Resolve decisions that affect the target or acceptable behavior through [Requirements and Design Direction](../requirements-and-design-direction/SKILL.md). Use at least standard mode for planning or executing migrations. A clear, low-risk inventory can use fast. In strict mode, review material discrepancies and recovery evidence and use the orchestrator's routing trace.
+The confirmed project, requested scope, source stack and version evidence, target stack or version, project contracts, and available checks. Resolve decisions that affect the target or acceptable behavior through [Requirements and Design Direction](../requirements-and-design-direction/SKILL.md). Use at least standard mode for planning or executing migrations. A clear, low-risk inventory can use fast. In strict mode, review material discrepancies and recovery evidence.
 
 ## Execution steps
 

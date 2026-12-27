@@ -15,7 +15,7 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/settings.toml"):
+    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/config.toml"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -25,7 +25,7 @@ def verify(base):
     subprocess.run(["git", "-C", str(checkout), "remote", "add", "origin", fork_url], check=True)
 
     entry = base / "workflow entry.md"
-    settings = checkout / "settings.toml"
+    settings = checkout / "config.toml"
     profile_dirs = {name: user_dir / name for name in ("Codex", "Claude", "Copilot", "Gemini", "Kiro", "Vibe")}
     profiles = {
         "Codex": profile_dirs["Codex"] / "AGENTS.override.md",
@@ -98,11 +98,12 @@ def verify(base):
     assert subprocess.check_output(
         ["git", "-C", str(checkout), "remote", "get-url", "origin"], text=True
     ).strip() == fork_url
-    assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert settings.read_bytes() == (checkout / "engine/templates/config.toml").read_bytes()
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["ai_core_enabled"] is True
-    assert tomllib.loads(settings.read_text(encoding="utf-8"))["output_language"] == "es"
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["response_language"] == "es"
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["ai_core_dev"] is False
     assert tomllib.loads(settings.read_text(encoding="utf-8"))["use_lexicon_enricher"] is True
-    assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is True
+    assert tomllib.loads(settings.read_text(encoding="utf-8"))["migrate_docs_to_ai_core_structure"] is False
     settings.unlink()
     obsolete_files = {
         checkout / "permissions.toml": b"edit_workspace = false\n",
@@ -111,22 +112,30 @@ def verify(base):
     for path, content in obsolete_files.items():
         path.write_bytes(content)
     run("-Client", "Kiro,Vibe")
-    assert settings.read_bytes() == (checkout / "engine/templates/settings.toml").read_bytes()
+    assert settings.read_bytes() == (checkout / "engine/templates/config.toml").read_bytes()
     assert all(path.read_bytes() == content for path, content in obsolete_files.items())
 
     customized = settings.read_bytes().replace(b"ai_core_enabled = true", b"ai_core_enabled = false")
     customized = customized.replace(b"use_lexicon_enricher = true", b"use_lexicon_enricher = false")
     customized = customized.replace(
-        b"migrate_docs_to_ai_core_structure = true", b"migrate_docs_to_ai_core_structure = false"
+        b"migrate_docs_to_ai_core_structure = false", b"migrate_docs_to_ai_core_structure = true"
     )
-    customized = customized.replace(b'output_language = "es"', b'output_language = "en"')
-    settings.write_bytes(customized)
+    customized = customized.replace(b'response_language = "es"', b'output_language = "en"')
+    legacy_settings = checkout / "settings.toml"
+    legacy_settings.write_bytes(customized)
+    settings.unlink()
+    run("-Client", "Codex", "-SkipMigration")
+    assert settings.read_bytes() == legacy_settings.read_bytes() == customized
+    legacy_settings.write_bytes(b"ai_core_enabled = true\n")
     assert entry.read_text(encoding="utf-8").splitlines()[2] == f"Configured clients: {','.join(profiles)}"
     installed = {name: path.read_bytes() for name, path in profiles.items()}
     for content in installed.values():
         assert content.count(b"# >>> AI-CORE START >>>") == 1
         assert b"PROJECT-WORKFLOW:BEGIN" not in content
         assert content.index(b"ai_core_enabled") < content.index(str(entry).encode())
+        assert content.index(b"response_language") < content.index(str(entry).encode())
+        assert b"before sending any user-visible message" in content
+        assert b"Check the language before sending each message" in content
         assert str(settings).encode() in content
         assert b"Only an explicit top-level true in valid TOML enables AI-CORE" in content
         assert b"If the key or file is missing, false, invalid, or unreadable" in content

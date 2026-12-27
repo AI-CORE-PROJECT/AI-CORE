@@ -8,7 +8,7 @@ import tomllib
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    default_settings = Path(__file__).resolve().parents[2] / "settings.toml"
+    default_settings = Path(__file__).resolve().parents[2] / "config.toml"
     parser.add_argument("--settings", type=Path, default=default_settings)
     args = parser.parse_args()
 

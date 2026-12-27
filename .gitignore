@@ -3,6 +3,7 @@
 /permissions.json
 /permissions.toml
 /settings.toml
+/config.toml
 /migration-backups/
 /engine/migration-backups/
 /playground/

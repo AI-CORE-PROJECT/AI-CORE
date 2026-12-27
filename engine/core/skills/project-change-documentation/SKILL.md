@@ -19,9 +19,13 @@ The verified project change, affected references, and the existing log conventio
 4. Keep recent entries easy to scan. When a managed log grows unwieldy, move older entries into dated archive files and link them from the log. Follow the project's own history conventions where they exist.
 5. Check that the updated documentation agrees with the project and that new links resolve. If writing is blocked, report what documentation remains pending. Leave history and project files untouched for explicitly read-only tasks. Recording a change takes one entry for the original work, including its documentation.
 
+### Required maintenance
+
+For every project change, assess documentation impact before closing the task. In an initialized documentation set, creating missing applicable references and updating affected references is part of the change. Use the existing layout and maintain `docs/` and `docs/features/` where the standard layout is in use. Update the index whenever the set of linked pages changes. If a feature is retired, update its page and remove stale navigation or mark it retired where readers still need migration or historical guidance. Changes with no documentation impact need no reference or feature page edits.
+
 ### Feature pages
 
-In initialized project documentation, for each confirmed existing feature found at setup or later added or materially changed, reuse its existing page or create one at `docs/features/<feature-slug>.md`. Apply [documentation terminology](../lexical-grounding/SKILL.md#documentation-terminology) to new content. Use a stable, lowercase hyphenated filename for new pages. Update the same page for related fixes or follow-up work. Record what the feature does, its entry point or usage, important behavior and limits, and verified checks when relevant. Link to authoritative guides and source paths in place of repeating them. Link the page once from the project documentation index.
+In initialized project documentation, for each confirmed existing feature found at setup or later added or materially changed, reuse its existing page or create one in the project's established feature guide location. Use `docs/features/<feature-slug>.md` when no location is established or an enabled migration selects the standard layout. Apply [documentation terminology](../lexical-grounding/SKILL.md#documentation-terminology) to new content. Use a stable, lowercase hyphenated filename for new pages. Update the same page for related fixes or follow-up work. Record what the feature does, its entry point or usage, important behavior and limits, and verified checks when relevant. Link to authoritative guides and source paths in place of repeating them. Link the page once from the project documentation index.
 
 ### Select the destination
 

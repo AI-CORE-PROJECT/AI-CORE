@@ -2,10 +2,10 @@
 
 ## Short project memory
 
-- Use `DECISIONS.md` for confirmed decisions and constraints that still apply. Give each a terse reason or an authoritative link when relevant.
-- Use `SESSION_HANDOFF.md` for unfinished work, blockers, and the next concrete check. Remove completed or superseded items when updating. Keep durable history in the project's change log.
+- Reuse existing project records. When there is a confirmed decision to record and no project convention, use `DECISIONS.md` for confirmed decisions and constraints that still apply. Give each a terse reason or an authoritative link when relevant.
+- For a requested session handoff, follow [Workflow Continuity](../../session-capabilities/references/workflow-continuity.md#save-a-task). Reuse a project-designated handoff when applicable. Keep durable history in the project's change log.
 - Add a heading and `<!-- project-memory:managed -->` to each new file. Only maintain files with that marker. Leave unmarked pre-existing files untouched. Preserve user-authored notes and report conflicts with paths.
-- Before saving, count all lines including headings, markers, and blank lines. Replace superseded entries or prune stale managed entries to stay within 45 lines per file. If complying would require losing still-relevant facts or user content, leave the file intact and report the conflict. Open either file only when it matters to the current task.
+- Replace superseded managed entries when the current task changes them. Open these records only when they matter to the current task.
 
 ## Choose the smallest index
 

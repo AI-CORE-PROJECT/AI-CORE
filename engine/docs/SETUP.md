@@ -57,19 +57,27 @@ Open an assistant with terminal access to the checkout or give it the repository
 
 ## Global settings
 
-Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/settings.toml`. Only an explicit `true` in valid TOML enables AI-CORE. A missing file or key, `false`, or unreadable or invalid settings leave it disabled. Client defaults and independent user or project instructions still apply. New installations include an explicit `true`.
+Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/config.toml`. Only an explicit `true` in valid TOML enables AI-CORE. A missing file or key, `false`, or unreadable or invalid settings leave it disabled. Client defaults and independent user or project instructions still apply. New installations include an explicit `true`.
 
 For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
 
-Setup creates `~/.ai-core/settings.toml` from the [initial config](../templates/settings.toml) if it is missing. Git ignores the file, and reinstalling or uninstalling preserves your changes. Edit it directly or ask your AI assistant to update a specific rule.
+Setup creates `~/.ai-core/config.toml` if it is missing. It carries forward values from a legacy `settings.toml` when present and otherwise uses the [initial config](../templates/config.toml). An existing `config.toml` takes precedence. Git ignores both local files, and setup preserves them. Rerun setup with `-SkipMigration` to update existing client activation blocks to the new path.
 
-For an older installation that still stores custom permissions in a separate file, copy those values into `settings.toml` before updating.
+For an older installation that still stores custom permissions in a separate file, copy those values into `config.toml` before updating.
 
 The top-level `use_lexicon_enricher = true` enables [automatic lexical enrichment](features/task-routing.md#lexical-grounding) for tasks whose wording needs it. Set it to `false` to skip automatic enrichment before routing. [Project documentation](features/project-documentation.md) always uses Lexicon for terminology.
 
-`output_language = "es"` sets Spanish as the default for user-facing responses. Set it to `"en"` for English. A missing or invalid value defaults to Spanish. An explicit language request takes precedence for the current task. Project files and deliverables follow their own language requirements.
+`migrate_docs_to_ai_core_structure` defaults to `false`. Set it to `true` for an explicitly requested documentation refactor that includes moving guides to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The user approves the moves before setup applies them. Structured setup otherwise links to existing guides in place.
 
-`migrate_docs_to_ai_core_structure = true` moves existing project documentation to the [standard AI-CORE structure](features/project-documentation.md#migration-to-standard-paths). The default also applies to existing settings files without this key. Set it to `false` to keep existing files and folders in place while filling documentation gaps.
+### Response language
+
+While AI-CORE is active, client instructions require the assistant to resolve the top-level `response_language` from `config.toml` before its first message and check every progress update, tool title, question, warning, confirmation, and final reply against it. `"es"` selects Spanish and `"en"` selects English. Change the configuration to switch the chat language. If the key is absent, use the legacy `output_language` with the same values. A missing, unsupported, or unreadable preference defaults to Spanish. Project files and deliverables follow their own language requirements.
+
+Run setup again with `-SkipMigration` and open a fresh session to load the updated client instructions. The client model applies this rule through its instructions, so AI-CORE cannot intercept messages the client sends.
+
+### Developer mode
+
+`ai_core_dev` defaults to `false`. When a user asks the assistant to change AI-CORE itself, the assistant explains the risks and asks for confirmation in chat. After an affirmative reply it saves `ai_core_dev = true` in the local configuration and continues the requested work. The setting stays enabled until reset to `false`. The [developer mode gate](../../AGENTS.md#developer-mode) also covers installed AI-CORE workflow instructions. It is an assistant-side safeguard. Filesystem permissions still govern edits made outside the assistant.
 
 ## Global permissions
 
@@ -109,7 +117,9 @@ install_project_dependencies = true
 
 Settings omitted from that project table use the global values. Project overrides cover only the ordinary boolean settings in the table. Git pushes use the URL and branch rules.
 
-The `[restricted]` section covers destructive actions, deployments, external publication, edits outside the workspace, and access to secrets. These actions always require approval for the specific target. Set an entry to `false` to block it entirely.
+Use standing push rules for working branches. Direct pushes to `main` or the repository's default branch require current approval even if an older configuration sets the branch to `true`. An explicit `false` blocks the destination.
+
+The `[restricted]` section defines whether each sensitive action can be approved. `true` means ask for current approval of the exact action and target. `false` means deny the action. This applies to destructive changes, deployments, external publication, writes outside the workspace, and access to secrets.
 
 ## Migrate personal agents and skills
 

@@ -1,6 +1,18 @@
 # Context Budget
 
-Use this guide when repeated reads, large outputs, or long-running tasks threaten to bury relevant evidence. Keep the user's goal, permissions, and quality requirements in scope.
+Apply [reuse before reading](../../../../../ORCHESTRATOR.md#rule-0--token--context-budget) at every phase. Keep the user's goal, permissions, and required checks in scope.
+
+## Context reuse
+
+1. **Keep the useful evidence.** For a fact needed later, retain the source path and section or symbol, the fact or short exact excerpt, and the relevant revision or change boundary when known. Carry permissions and unresolved choices separately. Keep this in current task context, with no separate file for ordinary work.
+2. **Check coverage first.** If current context answers the next question, proceed. This includes evidence from prior executions that is actually available and still applies to the same project and relevant version or files. For an answer or edit that can proceed on that basis, skip fresh documentation lookup. If the context leaves a gap, consult the specific project reference that can resolve it. Apply current project instructions and required checks. When a new question remains, identify what is missing and start with metadata, a heading, or a scoped search. Open a complete source only when the task needs the complete source or a smaller read cannot establish the result.
+3. **Refresh only what is stale or missing.** After a known edit, inspect the affected section or diff. If freshness is uncertain across sessions, compare relevant revisions or file fingerprints where available. If an exact rule, contract, or check result was lost during compaction, recover only that source section. Once the evidence is current, reuse it again.
+
+## Stop conditions
+
+- A clear answer with current evidence can be delivered immediately. For a scoped change, stop discovery once the affected behavior, applicable constraints, and check are known. For complex work, expand only when a dependency, failure, or required check leaves a material gap.
+- Bound each query or tool result to the question it must answer. Keep relevant paths, commands, exit codes, and actionable evidence. If more analysis is needed, narrow the next read to the unresolved point. Reuse scoped excerpts and verified results rather than copying full outputs into plans or handoffs.
+- Completion depends on the requested outcome and applicable verification. When a resource limit blocks a required check, report the exact missing evidence and mark the result as unverified.
 
 | Context source | Working rule |
 | --- | --- |
@@ -13,7 +25,7 @@ Use this guide when repeated reads, large outputs, or long-running tasks threate
 
 ## Continuity
 
-Before compaction or a planned handoff, keep a short record of the objective, accepted decisions, changed paths or revision, checks and their results, current blocker, and next step. Preserve open user decisions and relevant permissions. Refer to code and logs by location. Resume from that state after compaction and reread only evidence that changed or needs verification. Continue in the current session where it remains suitable. Use a new session only when the user's workflow or the host's limits make that necessary.
+Before compaction or a planned handoff, keep a short record of the objective, accepted decisions, changed paths or revision, checks and their results, current blocker, and next step. Preserve open user decisions and relevant permissions. Keep source locations and relevant freshness information for decisions and checks still needed. Resume from that state after compaction and recover only evidence that is missing or needs refresh. Continue in the current session where it remains suitable. Use a new session only when the user's workflow or the host's limits make that necessary.
 
 Use [Workflow Continuity](workflow-continuity.md#save-a-task) when the user asks to save that state across sessions.
 

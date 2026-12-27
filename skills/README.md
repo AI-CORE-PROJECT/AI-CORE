@@ -4,4 +4,4 @@ Keep personal skills for use across projects in this directory. List active user
 
 Invoke `/create-agent` and select a skill to use [Skill Creation](../engine/core/skills/skill-creation/SKILL.md) for a standalone procedure or a companion skill.
 
-See [user-layer discovery](../ORCHESTRATOR.md#individual-agents-and-skills) when routing user skill packages moved into AI-CORE.
+See [user-layer discovery](../ORCHESTRATOR.md#task-routing) when routing user skill packages moved into AI-CORE.

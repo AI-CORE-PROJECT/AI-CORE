@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="engine/docs/assets/banner.svg" alt="AI-CORE version 1.0, MIT licensed, by Albert Castiñeira" width="100%">
+  <img src="engine/docs/assets/banner.png" alt="AI-CORE version 1.0, MIT licensed, by Albert Castiñeira" width="100%">
   <p>
     Reuse your AI workflows across projects and assistants.
     <br>
@@ -20,9 +20,9 @@ Choose the setup that matches your client.
 
 [Clone AI-CORE into `~/.ai-core`](engine/docs/SETUP.md#clone-the-repository), or `%USERPROFILE%\.ai-core` on Windows. The installer requires that exact location. From the checkout, connect one client and verify its connection. This example uses Codex, with personal resource migration skipped.
 
-| Platform | Connect | Verify |
-| --- | --- | --- |
-| Windows 10 or 11 | `./setup.cmd -Client Codex -SkipMigration` | `./setup.cmd --doctor -Client Codex` |
+| Platform                         | Connect                                      | Verify                                 |
+| -------------------------------- | -------------------------------------------- | -------------------------------------- |
+| Windows 10 or 11                 | `./setup.cmd -Client Codex -SkipMigration`   | `./setup.cmd --doctor -Client Codex`   |
 | macOS or Linux with PowerShell 7 | `sh ./setup.sh -Client Codex -SkipMigration` | `sh ./setup.sh --doctor -Client Codex` |
 
 Open a new session in a project you know. Local activation requires an explicit `ai_core_enabled = true` in valid checkout settings. Use the [settings guide](engine/docs/SETUP.md#global-settings) to update an existing profile or pause the workflow.
@@ -39,12 +39,12 @@ The [benchmark results](engine/docs/features/results-benchmark.md) compare token
 
 ## Supported clients
 
-| Setup | Clients |
-| --- | --- |
-| [Automatic local connection](engine/docs/SETUP.md#options-and-troubleshooting) | Codex CLI and IDE (`-Client Codex`), Claude Code (`-Client Claude`), GitHub Copilot CLI and the Copilot harness in VS Code (`-Client Copilot`), Gemini CLI (`-Client Gemini`), Kiro IDE and CLI (`-Client Kiro`), Vibe Code CLI (`-Client Vibe`) |
-| [Portable activation with one instruction block](engine/docs/SETUP.md#chatgpt-web-or-desktop) | ChatGPT web, desktop, and mobile, and other chat clients with equivalent capabilities |
-| [Personal agent and skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills) | OpenCode |
-| [Personal skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills) | Cursor, Windsurf / Cascade, Cline, Roo Code, OpenClaw |
+| Setup                                                                                         | Clients                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Automatic local connection](engine/docs/SETUP.md#options-and-troubleshooting)                | Codex CLI and IDE (`-Client Codex`), Claude Code (`-Client Claude`), GitHub Copilot CLI and the Copilot harness in VS Code (`-Client Copilot`), Gemini CLI (`-Client Gemini`), Kiro IDE and CLI (`-Client Kiro`), Vibe Code CLI (`-Client Vibe`) |
+| [Portable activation with one instruction block](engine/docs/SETUP.md#chatgpt-web-or-desktop) | ChatGPT web, desktop, and mobile, and other chat clients with equivalent capabilities                                                                                                                                                            |
+| [Personal agent and skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills)    | OpenCode                                                                                                                                                                                                                                         |
+| [Personal skill import](engine/docs/SETUP.md#migrate-personal-agents-and-skills)              | Cursor, Windsurf / Cascade, Cline, Roo Code, OpenClaw                                                                                                                                                                                            |
 
 Import-only clients keep their existing workflow configuration. Use `-Mode Inventory` to preview resource paths before approving any moves.
 

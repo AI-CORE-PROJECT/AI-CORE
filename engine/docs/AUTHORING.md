@@ -24,7 +24,7 @@ role: orchestrator  # Header field
 gap_filling: trailing  # Body directive below the header
 ```
 
-State what the workflow owns, how it finishes, what evidence it returns, and which phases it explicitly hands back. AI-CORE leaves internal routing to that workflow within project rules and session permissions. Automatic trailing checks run after the workflow finishes. Set `gap_filling: none` to skip automatic gap-filling. You can explicitly call a named core agent or skill with either setting. See the [runtime rules](../../ORCHESTRATOR.md#user-meta-orchestrators).
+State what the workflow owns, how it finishes, what evidence it returns, and which phases it explicitly hands back. AI-CORE leaves internal routing to that workflow within project rules and session permissions. One bounded automatic gap-filling pass can run after the workflow finishes when its evidence leaves a concrete gap. Set `gap_filling: none` to skip that pass. Required checks remain part of the task. You can explicitly call a named core agent or skill with either setting. See the [runtime rules](features/task-routing.md#user-meta-orchestrators).
 
 ## Maintain existing roles
 

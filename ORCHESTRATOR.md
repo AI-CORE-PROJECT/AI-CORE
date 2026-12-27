@@ -2,58 +2,48 @@
 
 ## Rule #0 · Token & Context Budget
 
-- Before routing, check the current top-level `ai_core_enabled` in the checkout's `settings.toml` if it was not already checked for this task. Only an explicit top-level true in valid TOML enables AI-CORE. Otherwise, stop applying this workflow and continue under the client defaults and other applicable instructions. When enabled, start with the override, requested paths or symbols, and required project sources. Limit resource access to the authorized scope needed for the task. Carry explicit exclusions and non-goals through implementation and verification. Discover resources by index or bounded headers (path, name, description, triggers, role, covers). Filter by intent and phase. Open examples, adoption guides, manual tests, and troubleshooting only on explicit request.
-- Phase 2: open selected resources and relevant sections. Search linked documents by heading or term before expanding. Reuse unchanged evidence and inspect changed hunks. Bound each read and search, preserving failures and exit status. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for verbose tools, repeated reads, or long sessions.
+- Before routing, check the top-level `ai_core_enabled` if it was not checked for this task. Only an explicit `true` in valid TOML enables the workflow. Otherwise, use the client defaults and other applicable instructions.
+- **Reuse before reading.** Start from current context, including verified evidence from earlier runs when it is available, relevant, and current for this project. If it is sufficient, proceed directly. Consult project documentation only for a specific missing fact, convention, or required check. A new phase, follow-up, or handoff alone gives no reason to reload a source. Carry only the relevant fact, source location, and any freshness constraint forward.
+- **Load on demand.** Open a source only for a current decision, task step, or required check. Start with the requested paths, applicable override, and required project rules. Discover by index or bounded metadata, then open the smallest relevant section of the selected resource. Keep examples, adoption guides, manual tests, and troubleshooting on explicit request. Preserve scope, permissions, and required checks.
+- **Stop when the evidence is sufficient.** Treat context, model calls, and tool output as finite. Before expanding, identify the missing information and the decision or check it will support. Bound the result, stop discovery when you can proceed reliably, and run the checks required by the task.
+- **Refresh narrowly.** Reopen only when relevant content changed or may be stale, the earlier evidence is missing, or a new dependency or check needs information outside the previous read. Inspect the affected hunk or section first. Apply [context reuse and continuity](engine/core/skills/session-capabilities/references/context-budget.md) for handoffs, compaction, and large outputs.
 
 ## Priority and context
 
-- Lead with the answer. Use concrete evidence or steps and flag real risks. Cut filler and repetition. Use conversation context to interpret brief prompts. If the goal, target, or deliverable remains unclear, ask a focused question before further workflow reads, project scans, or planning. The user decides product requirements and creative direction. Reserve brief progress updates for material findings, blockers, decisions, or changes in direction. In the final response, summarize the changes, verification, and pending work. Reserve the AI-CORE name for discussions about the project, its development, or changes to it.
+- Use conversation context to interpret the request. Follow confirmed project conventions, maintained references, and working examples after checking that they fit the requested behavior. Use established practices for routine, reversible details within scope. When evidence is sparse, recommend a pattern with its applicability, trade-offs, and a way to verify it. Ask before committing an unresolved choice that materially changes behavior, scope, architecture, cost, or creative direction. Follow [Requirements and Design Direction](engine/core/skills/requirements-and-design-direction/SKILL.md) when a decision blocks work.
 
-- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. For user-facing responses, use top-level `output_language` in the AI-CORE checkout's `settings.toml` unless the user requests a language. `en` selects English and `es` selects Spanish. Missing, invalid, or unreadable settings default to Spanish. Follow the task and project rules for artifact language.
+- Follow governing instructions, permissions, and direct user requirements. Resolve conflicts in order: active project settings, overrides, and rules > user settings, orchestrators, agents, and skills > core. Apply the mandatory [response language](#response-language) to all user-facing chat. Follow the task and project rules for artifact language.
 - Check the project override (.ai-core/override.md, else .ai-core-override.md) and relevant project rules or docs. Resolve links from their source. For names, search project, user, then core. Use engine/library/ only by explicit selection.
 - When two applicable project rules conflict, always identify both rules and ask the user which to follow before doing the affected work. Apply governing instructions and permission limits to any resolution.
-- After classifying the task, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before routing when unclear terminology could affect the route and `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
+- Identify the primary intent and any additional deliverables separately from the execution mode. If terminology could change the intent, route, or deliverable, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before finalizing the route when `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
 - Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
+
+### Response language
+
+Resolve the top-level `response_language` from the AI-CORE checkout's `config.toml` during activation, before any user-visible message. If needed, read the configuration silently before sending the first update or asking a question. Use the legacy `output_language` only if the new key is absent. `"en"` selects English and `"es"` selects Spanish. Missing, unsupported, or unreadable preferences default to Spanish.
+
+Check that each user-visible message uses the resolved language before sending it. This applies to progress updates, tool titles, questions, warnings, confirmation prompts, and final replies, including after handoffs. Recheck the configuration if it changes. The language of the user's message and one-off requests to switch chat languages do not override the setting. Requested translations and other deliverables follow their own language requirements.
 
 ## Safety gate
 
-Before a configured action, consult the checkout's `settings.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply. Before creating any Git commit, including as the last step of another task, apply the [commit message check](engine/core/skills/git-workflow/SKILL.md#check-the-commit-message).
+Apply the [developer mode gate](AGENTS.md#developer-mode) before editing AI-CORE itself or its installed workflow. Read the current setting before any such write, even if a routing decision already exists.
 
-## User meta-orchestrators
-
-- Detect role: orchestrator in the header. After selecting a legacy resource, honor orchestrator: true or instructions that own multi-agent routing.
-- Pass through until the workflow finishes. Inject no steps or agents mid-flow. Allow explicit core calls at any time.
-- Apply gap_filling: trailing by default. After completion, check output evidence for concrete gaps only. Load one targeted core skill per gap. Fix only in scope. With gap_filling: none, skip automatic checks.
-
-## Individual agents and skills
-
-- Use project and user resources first. Match required phases against covers. Confirm actual coverage from selected work. Fill only missing phases or concrete inconsistencies. Respect explicit exclusions. Clarify material ambiguity before affected work. Use the checkout's root [agents/](agents/README.md) and [skills/](skills/README.md) as the central user resource directories across projects. Include their `local/` subdirectories and migrated profile folders in user-tier discovery. For native TOML or JSON agents, discover by filename and bounded name and description fields, then interpret selected definitions under the active client's capabilities.
+Before a configured action, consult the checkout's `config.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply. Before creating any Git commit, including as the last step of another task, apply the [commit message check](engine/core/skills/git-workflow/SKILL.md#check-the-commit-message).
 
 ## Execution modes
 
-- Use fast for clear, low-risk work and standard by default. Use at least standard for authorization, schemas, migrations, APIs, security, and new modules. Explicit standard beats automatic fast.
-- For a clear correction in one existing component or utility with unchanged supported contracts and known checks, use the fast implementation route. Read the relevant code, callers, and checks. Make the scoped edit and run the focused check plus any project-required checks. Open a fallback resource only for an unresolved step. Switch to standard when evidence reveals a contract, integration, or higher-risk change.
-- If project speed or scope conflicts with a core review, run only minimum non-destructive checks. Add applicable reviews for uncovered risks on explicit strict request. Strict never expands edit scope or bypasses the safety gate.
+1. **Direct answer.** Answer a clear quick question directly.
+2. **Focused change.** Use fast for a clear, low-risk correction in one existing component with stable contracts and a known check. Read the relevant code, callers, and checks. Make the scoped edit and run the focused check plus any project-required checks. Use a fallback for an unresolved step. Switch to standard if the work crosses a contract or integration boundary or exposes higher risk.
+3. **Complex work.** Use standard by default for other project work and at least standard for authorization, schemas, migrations, APIs, security, and new modules. If a task has several substantive work items and goes beyond a quick, short change, plan after initial discovery and before executing the work. Share a brief plan with the intended outcome, ordered steps, material dependencies, and how you will verify completion. Continue authorized work once the plan is shared and update it if findings change the approach.
 
-## Routing trace
-
-Append the [three-line routing trace](engine/core/skills/session-capabilities/references/workflow-continuity.md#routing-trace) in strict or when explicitly requested. Use the on-demand diagnosis route below for a fuller explanation.
+Explicit standard takes precedence over automatic fast. If project speed or scope conflicts with a core review, run only minimum non-destructive checks. Add reviews for uncovered risks on explicit strict request. Strict keeps edit scope and permission limits in force.
 
 ## Task routing
-| Gap or request | Core resource |
-| --- | --- |
-| Clear quick question | Answer directly |
-| Explicit task checkpoint, resume a saved task, or diagnose the workflow | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md), under Workflow continuity, for `/checkpoint`, `/resume-task`, and `/workflow-diagnosis` or equivalent plain-language requests. |
-| User invokes `/benchmark` or one of its subcommands | [Benchmark](engine/core/skills/benchmark/SKILL.md) for experimental token and outcome comparisons. Normal task verification uses the applicable project checks. |
-| Clarification | [Requirements](engine/core/skills/requirements-and-design-direction/SKILL.md) |
-| Implementation or diagnosis | Use the fast route above when eligible. Otherwise use [Software Engineering](engine/core/agents/software-engineering.md). Use [Application Migration](engine/core/skills/application-migration/SKILL.md) for uncovered migration phases and [Visual Reference Verification](engine/core/skills/visual-reference-verification/SKILL.md) for uncovered checks against a visual reference. |
-| Module design | [Architecture Review](engine/core/agents/architecture-review.md) |
-| Patch review | [Code Review](engine/core/agents/code-review.md) |
-| Git staging, commits, branches, synchronization, history recovery, bisect, worktrees, tags, or publication | [Git Specialist](engine/core/agents/git-specialist.md) |
-| Tests as deliverable | [Test Engineering](engine/core/agents/test-engineering.md) |
-| Missing behavioral checks | [Behavioral Test Design](engine/core/skills/behavioral-test-design/SKILL.md) |
-| Trailing outcome check | [Outcome Verification](engine/core/skills/outcome-verification/SKILL.md) |
-| First project scan or documentation setup | [Project Documentation Setup](engine/core/skills/project-documentation-setup/SKILL.md) |
-| Verified change record | [Project Change Documentation](engine/core/skills/project-change-documentation/SKILL.md) |
-| Client or tool gap | [Session Capabilities](engine/core/skills/session-capabilities/SKILL.md) |
-| User invokes `/create-agent` or requests metadata maintenance | Use [Agent and Skill Authoring](engine/core/agents/agent-skill-authoring.md) for `/create-agent`. Use [Normalize Headers](engine/core/skills/normalize-headers/SKILL.md) for header-only edits. |
+
+For every project change, check documentation impact before closing the task. When an initialized documentation set is affected, update and verify the relevant references, feature pages, and index using [Project Change Documentation](engine/core/skills/project-change-documentation/SKILL.md). This applies in every implementation mode and after delegated workflows. Report any required update blocked by scope or write permissions as pending.
+
+Carry a compact routing decision in task context: intent, deliverables, mode, applicable checks, and any terminology handoff. Reuse it across phases and revise it only when the request or material evidence changes. Use project and user resources first. Match required phases against actual coverage and use the [core route catalog](engine/docs/features/task-routing.md#core-route-catalog) for uncovered work. After execution, use at most one [automatic gap-filling pass](engine/docs/features/task-routing.md#automatic-gap-filling) for concrete gaps. For a selected [user meta-orchestrator](engine/docs/features/task-routing.md#user-meta-orchestrators), follow its workflow and handoff rules.
+
+Use the central [agents](agents/README.md) and [skills](skills/README.md) directories, including their local subdirectories and migrated profile folders. Discover native TOML or JSON agents by filename and bounded name and description fields, then use selected definitions within the active client's capabilities.
+
+Provide a [routing trace or workflow diagnosis](engine/core/skills/session-capabilities/references/workflow-continuity.md#diagnose-the-workflow) on request.

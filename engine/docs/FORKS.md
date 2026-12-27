@@ -14,8 +14,8 @@ If a client already uses another AI-CORE checkout at that location, inventory lo
 | --- | --- |
 | One project | Use the [project override template](../templates/override.md) and keep the override, rules, and project-specific resources in the target repository. |
 | Shared across the organization | Track shared agents in the fork's root `agents/` and skills in `skills/`. Add index cues so the orchestrator can discover the relevant resources from compact metadata. |
-| Per-user resources and settings | Keep private agents and skills in the ignored `local/` directories under `agents/` and `skills/`. Keep per-user values in the ignored checkout `settings.toml`. |
-| Defaults for fresh installs | Edit the fork's [settings template](../templates/settings.toml). Existing local settings are preserved by setup. Document the settings changes teammates should apply to existing installs. |
+| Per-user resources and settings | Keep private agents and skills in the ignored `local/` directories under `agents/` and `skills/`. Keep per-user values in the ignored checkout `config.toml`. |
+| Defaults for fresh installs | Edit the fork's [settings template](../templates/config.toml). Existing local settings are preserved by setup. Document the settings changes teammates should apply to existing installs. |
 | Routing or built-in behavior | Change the fork's `ORCHESTRATOR.md`, `engine/core/`, or the explicit specialties in `engine/library/` when the change belongs in those layers. Follow the [authoring guide](AUTHORING.md) and keep selected instructions concise. |
 
 Keep tokens, personal paths, and private configuration values outside tracked files. Store enforceable controls such as branch protection, credentials, and tool restrictions in the systems that enforce them. Use the fork's instructions and defaults to guide AI-CORE's behavior within those controls.

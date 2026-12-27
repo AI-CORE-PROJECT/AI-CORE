@@ -15,9 +15,9 @@ Convert the user's wording into a concise, precise handoff for the execution age
 
 ## When to activate
 
-Follow the [orchestrator's routing precedence](../../../ORCHESTRATOR.md#priority-and-context) once the task has been classified and wording needs grounding. Skip this step for clear requests and while a user meta-orchestrator owns routing unless core enrichment is explicitly requested.
+Follow the [orchestrator's routing precedence](../../../ORCHESTRATOR.md#priority-and-context) after identifying a provisional intent, when wording could change the intent, route, or deliverable. Skip this step for clear requests and while a user meta-orchestrator owns routing unless core enrichment is explicitly requested.
 
-Use the top-level boolean `use_lexicon_enricher` from the checkout's `settings.toml`. A missing file or key uses the default `true`. Skip automatic enrichment when the value is false, invalid, or the file cannot be parsed reliably. An explicit request for enrichment can still select this agent.
+Use the top-level boolean `use_lexicon_enricher` from the checkout's `config.toml`. A missing file or key uses the default `true`. Skip automatic enrichment when the value is false, invalid, or the file cannot be parsed reliably. An explicit request for enrichment can still select this agent.
 
 [Documentation terminology](../skills/lexical-grounding/SKILL.md#documentation-terminology) is applied by documentation workflows independently of this agent's routing switch.
 
@@ -29,7 +29,7 @@ Use the top-level boolean `use_lexicon_enricher` from the checkout's `settings.t
 
 Return only a valid YAML block with the skill's six fields. Include only relevant mappings and at most three ambiguities that would change the solution.
 
-The orchestrator uses the handoff internally alongside the original request and shows the YAML to the user on request. Apply the [handoff length rule](../skills/lexical-grounding/SKILL.md#execution-steps) to preserve distinct requirements and exceptions in longer requests.
+The orchestrator uses the handoff internally alongside the original request, reuses it across phases, and shows the YAML to the user on request. Apply the [handoff length rule](../skills/lexical-grounding/SKILL.md#execution-steps) to preserve distinct requirements and exceptions in longer requests.
 
 - Pass blocking ambiguities to [Requirements and Design Direction](../skills/requirements-and-design-direction/SKILL.md) with the original wording so it can ask a focused question.
 - Pass supported mappings to the selected executor. For technical changes, [Software Engineering](software-engineering.md) can confirm inferred terms against the repository before acting.

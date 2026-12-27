@@ -117,15 +117,16 @@ function Get-WorkflowClients($workflow) {
 }
 
 function Initialize-Settings($checkoutPath) {
-    $target = Join-Path $checkoutPath 'settings.toml'
+    $target = Join-Path $checkoutPath 'config.toml'
     $original = Get-InstructionFile $target
     if ($original.Exists) { return }
 
-    $template = Join-Path $checkoutPath 'engine/templates/settings.toml'
-    $content = [IO.File]::ReadAllText($template)
+    $template = Join-Path $checkoutPath 'engine/templates/config.toml'
+    $legacy = Get-InstructionFile (Join-Path $checkoutPath 'settings.toml')
+    $content = if ($legacy.Exists) { $legacy.Text } else { [IO.File]::ReadAllText($template) }
     try {
         Write-InstructionFile $target $original $content
-        Write-Output "Created global settings at $target"
+        Write-Output "Created global configuration at $target"
     } catch {
         if (-not (Get-InstructionFile $target).Exists) { throw }
     }
@@ -164,11 +165,13 @@ function Get-ManagedBlock($path, $original) {
 }
 
 function New-ManagedBlock($clientName, $lineEnding) {
-    $settingsPath = Join-Path $checkoutPath 'settings.toml'
+    $settingsPath = Join-Path $checkoutPath 'config.toml'
     @(
         $begin
         "Before following or reusing the AI-CORE workflow, read the current top-level ai_core_enabled boolean in $settingsPath."
         'Only an explicit top-level true in valid TOML enables AI-CORE. If the key or file is missing, false, invalid, or unreadable, use the client defaults and other applicable instructions without opening or reusing the workflow entry, orchestrator, or AI-CORE resources.'
+        'When AI-CORE is enabled, resolve the chat language from the same TOML before sending any user-visible message, including the first progress update or question. If needed, use a silent configuration read first. Use the top-level response_language, or output_language only if response_language is absent. "en" means English and "es" means Spanish. Default to Spanish for a missing, unsupported, or unreadable preference.'
+        'Use that language for every user-visible message, including tool titles, questions, warnings, and final replies. Check the language before sending each message. The language of the user message does not override this setting. Read it again if the configuration changes.'
         'Only when enabled, read the workflow path from the file below and follow it. Reuse it when already in context.'
         $WorkflowFile
         "Installed client profile: $clientName. Use session context to determine the active surface, workspace, and tools."

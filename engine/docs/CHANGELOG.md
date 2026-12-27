@@ -2,8 +2,18 @@
 
 ## 1.0
 
+- Require chat confirmation before enabling developer mode for AI-CORE changes. Require clients to resolve `response_language` before the first message and check the language of every reply. See [Setup](SETUP.md#response-language).
+
+- Rename the local configuration to `config.toml`, clarify approval for restricted actions and direct pushes to the default branch, and limit documentation migration to explicit refactors. See [Setup](SETUP.md#global-settings).
+
 - Require explicit activation in local settings and use one instruction block for portable chat activation. Clarify approval in clients without access to local permissions. See [Setup](SETUP.md).
 - Check the proposed Git commit subject before committing and the recorded subject before publishing. See [Git Workflow](../core/skills/git-workflow/SKILL.md#check-the-commit-message).
+
+- Prioritize reuse of current evidence before loading sources. Read only sections needed for the current phase and refresh affected evidence after edits, handoffs, or compaction. See [Context Budget](../core/skills/session-capabilities/references/context-budget.md).
+
+- Reuse project conventions before recommending new patterns. Keep material choices with the user, make documentation layout migration opt-in for new settings, and create project memory only for actual records. Show routing diagnostics on request. See [Task routing](features/task-routing.md) and [Project documentation](features/project-documentation.md).
+
+- Reuse the intent and execution mode across task phases. Keep documentation routing and terminology grounding, and limit optional gap-filling to one targeted pass. See [Task routing](features/task-routing.md).
 
 - Add `/create-agent` for guided authoring of reusable agents and skills. Let Lexicon expand handoffs for longer requests that contain material constraints. See [Author agents and skills](AUTHORING.md).
 - Add Spanish and English defaults for user-facing responses and keep benchmark runs explicit. Report token usage and command output by phase and source. See [Setup](SETUP.md#global-settings) and [Benchmark](features/results-benchmark.md).
