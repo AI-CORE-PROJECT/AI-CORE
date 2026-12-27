@@ -6,6 +6,6 @@ Both platform launchers use the same [terminal setup wizard](../tools/setup.ps1)
 
 ## Project website
 
-The [static site](../../docs/index.html) uses the project logo's silver and gold on a dark background, with Space Grotesk and a system font fallback. The main action jumps to the platform setup commands. The layout stacks the setup panels on narrow screens.
+The [static site](../../docs/index.html) uses the project logo's silver and gold on a dark background, with Space Grotesk and a system font fallback. The main action jumps to the platform setup commands. The layout uses a keyboard-accessible mobile navigation disclosure. A native radio group selects Windows, macOS, or Linux and reveals the matching setup commands with a copy button. Inline Lucide SVGs provide the interface icons.
 
 GitHub Pages publishes the files in the root `/docs` directory. In repository settings, select **Pages**, choose **Deploy from a branch**, and set the source to **main** and **/docs**. Preview locally with `python -m http.server --directory docs` from the repository root.

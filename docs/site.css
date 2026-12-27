@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: dark;
   --background: #101114;
   --surface: #181a20;
@@ -20,7 +20,7 @@ a:focus-visible, pre:focus-visible { outline: 2px solid var(--gold); outline-off
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.4rem; margin-block: 1.2rem; }
 nav a { text-decoration: none; }
 nav a:hover, footer a:hover { color: var(--gold); }
-.brand { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-weight: 700; }
+.brand { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-size: clamp(1.35rem, 3vw, 1.65rem); font-weight: 700; }
 .nav-setup { color: var(--gold); padding: .5rem .85rem; border: 1px solid #6d5a28; border-radius: 999px; }
 .hero {
   position: relative;
@@ -34,7 +34,7 @@ nav a:hover, footer a:hover { color: var(--gold); }
   border-radius: 2rem;
   background: radial-gradient(ellipse at 79% 63%, #4c3b19 0, #222329 35%, transparent 64%), #141519;
 }
-.hero-logo { width: min(112%, 31rem); height: auto; justify-self: center; filter: drop-shadow(0 1.5rem 2rem #08090ac0); }
+.hero-image { width: min(112%, 31rem); height: auto; justify-self: center; filter: drop-shadow(0 1.5rem 2rem #08090ac0); }
 h1, h2, h3 { margin: 0; }
 h1 { font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: .96; letter-spacing: -.075em; }
 h1 em { color: var(--gold); font-style: normal; }
@@ -44,9 +44,7 @@ p { max-width: 62ch; line-height: 1.6; color: var(--muted); }
 .hero p { font-size: 1.15rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .button { display: inline-flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 1px solid #555b66; border-radius: 999px; text-decoration: none; font-weight: 600; }
-.button:hover { border-color: var(--gold); }
 .primary { background: var(--gold); color: #191300; border-color: var(--gold); }
-.primary:hover { background: #ffe279; }
 .panel { padding: clamp(1.35rem, 5vw, 3.5rem); margin-block: 1.25rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--surface); }
 .setup { background: linear-gradient(140deg, #332912, #181a20 60%); border-color: #786331; }
 .setup h2 { color: var(--gold); }
@@ -57,15 +55,137 @@ pre { margin-bottom: 0; padding: .85rem; overflow-x: auto; border: 1px solid var
 code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
 .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-top: 1.5rem; }
 .guides a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .9rem; border-bottom: 1px solid var(--line); text-decoration: none; }
-.guides a:hover, .guides span { color: var(--gold); }
+.guides a:hover { color: var(--gold); }
 footer { display: flex; flex-wrap: wrap; gap: 1.2rem; padding-block: 1rem 2.5rem; color: var(--muted); }
 @media (max-width: 740px) {
   .shell { width: calc(100% - 1.5rem); }
   .hero { grid-template-columns: 1fr; min-height: auto; background: radial-gradient(ellipse at 50% 80%, #473719, transparent 56%), #141519; }
-  .hero-logo { width: min(75%, 18rem); }
+  .hero-image { width: min(75%, 18rem); }
   .pair, .guides { grid-template-columns: 1fr; }
 }
 @media (max-width: 370px) {
   nav { gap: .45rem .65rem; }
-  nav a { font-size: .875rem; }
+  .nav-links a { font-size: .875rem; }
 }
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[hidden] { display: none !important; }
+.nav-links, .nav-links a, .menu-toggle, .card h3 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.nav-links { gap: .9rem; }
+.nav-links a, .menu-toggle { min-height: 44px; padding: .6rem .9rem; border-radius: .75rem; }
+.nav-links a:hover, .nav-links a:focus-visible { background: #23252c; }
+.menu-toggle, .copy-button {
+  font: inherit;
+  color: var(--silver);
+  border: 1px solid #555b66;
+  background: #181a20;
+  cursor: pointer;
+}
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.menu-close, .menu-toggle[aria-expanded="true"] .menu-open,
+.copied-icon, .is-copied .copy-icon { display: none; }
+.menu-toggle[aria-expanded="true"] .menu-close, .is-copied .copied-icon { display: inline-block; }
+.actions { gap: .9rem 1rem; margin-top: 1.75rem; }
+.button {
+  gap: .65rem;
+  padding: .9rem 1.2rem;
+}
+.platform-icon, .guide-icon { color: var(--gold); }
+.command-block { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .75rem; background: #0c0d10; }
+.copy-button {
+  position: absolute;
+  inset-block-start: .4rem;
+  inset-inline-end: .4rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: .6rem;
+}
+.copy-button.is-copied { background: #322914; border-color: #8d7337; color: var(--gold); }
+.copy-button:focus-visible, .command-block pre:focus-visible { outline-offset: -3px; }
+.command-block pre { margin: 0; border: 0; border-radius: 0; }
+.copy-button:not([hidden]) + pre { padding-inline-end: calc(44px + .8rem); }
+.command-block pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy-status { margin: 0; }
+.copy-button.is-copied ~ .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.copy-button:not(.is-copied) ~ .copy-status:not(:empty) { padding: .2rem .85rem .75rem; font-size: .9rem; }
+.card a, footer a { display: inline-flex; align-items: center; gap: .4rem; text-decoration-color: #8e7846; text-underline-offset: .3em; }
+.link-arrow { color: var(--gold); }
+.guides a { display: grid; grid-template-columns: auto 1fr auto; transition: background-color 160ms ease; }
+.guides a:hover { background: #22242b; }
+footer > span { margin-right: auto; }
+@media (max-width: 740px) {
+  nav { gap: .6rem; }
+  .nav-links { width: 100%; flex-direction: column; align-items: stretch; gap: .25rem; padding: .45rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+  .nav-ready .menu-toggle[aria-expanded="false"] + .nav-links { display: none; }
+  .nav-links a { justify-content: flex-start; }
+  .actions { gap: .85rem; }
+}
+/* Button lighting uses the same silver and gold as the brand. */
+.button, .menu-toggle, .copy-button {
+  --hover-surface: #23262e;
+  --hover-border: #798391;
+  --hover-glow: rgb(192 205 224 / 13%);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.button.primary {
+  --hover-surface: #ffdc65;
+  --hover-border: #ffdc65;
+  --hover-glow: rgb(255 212 71 / 22%);
+}
+@media (hover: hover) {
+  .button:hover, .menu-toggle:hover, .copy-button:not(.is-copied):hover {
+    background-color: var(--hover-surface);
+    border-color: var(--hover-border);
+    box-shadow: 0 0 14px var(--hover-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button, .menu-toggle, .copy-button, .guides a { transition: none; }
+}
+
+.os-picker { min-width: 0; margin: 1.5rem 0 1rem; padding: 0; border: 0; }
+.os-picker legend { padding: 0; margin-bottom: .65rem; color: var(--muted); }
+.os-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.os-options label { position: relative; }
+.os-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.os-options span {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding-inline: .95rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  cursor: pointer;
+}
+.os-options input:checked + span { color: var(--gold); border-color: #9c7d30; background: #322914; }
+.os-options input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+.setup-platforms { display: grid; gap: 1rem; margin-block: 1rem 1.5rem; }
+.os-logo { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; }
+
+.workflow-title { margin-top: 1.75rem; }
+.workflow-steps { max-width: 67ch; padding-inline-start: 1.5rem; color: var(--muted); line-height: 1.6; }
+.workflow-steps li { padding-inline-start: .35rem; margin-block: .7rem; }
+.workflow-steps li::marker { color: var(--gold); }
+.workflow-steps strong { color: var(--silver); }
+.guide-group { margin-top: 2rem; }
+.guide-group .guides { margin-top: .65rem; padding: 0; list-style: none; }
+.guide-group .guides li { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
+.guide-group .guides a { border-bottom: 0; padding-block: .85rem .45rem; }
+.guide-group .guides p { margin: 0; }

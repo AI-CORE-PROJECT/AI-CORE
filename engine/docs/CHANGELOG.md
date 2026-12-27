@@ -2,6 +2,7 @@
 
 ## 1.0
 
+- Add copyable setup commands, Lucide icons, accessible mobile navigation, and author attribution to the project website.
 - Add a [project website](https://albertcastineira.github.io/ai-core/) with setup commands, a workflow example, and links to the technical guides.
 - Apply a mandatory [restrictions policy](../../restrictions/restrictions.md) in connected local clients regardless of workflow activation. Use synthetic data and fictional names in application mocks and tests.
 
