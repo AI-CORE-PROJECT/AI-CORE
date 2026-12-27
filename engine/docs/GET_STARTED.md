@@ -12,11 +12,15 @@ Start with the AI client you already use and the work you want to do. Each path 
 
 ## Try the workflow in chat
 
-Attach a short document you are allowed to share, or paste its text. Then paste this starter:
+Try the AI-CORE approach on one task without installing anything. In your usual AI chat, attach a short document you can share or paste its text. Then copy this prompt.
 
-> Help me work through the material I share. Start with the result I need and use the smallest amount of context that supports it. If a missing decision would change the result, ask one focused question. Use concrete evidence and tell me what you could verify. For this first task, summarize the material, explain the next action in plain language, and flag anything that needs my decision.
+> Help me decide what to do next based on the material I shared.
+>
+> 1. Summarize the main point and cite the parts of the material that support it.
+> 2. Suggest one concrete next step and explain why it follows from the material.
+> 3. Flag any decision I need to make and anything the material leaves uncertain. Ask one focused question if my answer could change the next step.
 
-This starter demonstrates the approach for one task. To enable the portable workflow, paste the complete [chat setup block](SETUP.md#chatgpt-web-or-desktop) into project instructions or a fresh conversation and set its inline switch to `true`. Attach project files when the task needs them.
+To use the portable workflow across tasks, paste the complete [chat setup block](SETUP.md#chatgpt-web-or-desktop) into your project instructions or a fresh chat. Set its activation switch to `true` and attach any project files the assistant needs.
 
 ## Connect one local client
 

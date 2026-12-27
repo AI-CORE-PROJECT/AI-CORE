@@ -2,6 +2,10 @@
 
 ## 1.0
 
+- Place the website setup instructions after the workflow and built-in features overview.
+
+- Describe the built-in AI-CORE features in all three website languages and link directly to the Core agent and skill directories.
+
 - Report benchmark results separately, clarify their limits, and fix the README navigation separator.
 
 - Remove the chat language override, clarify how AI-CORE permissions are applied, and remove retrospective estimates from the benchmark report.

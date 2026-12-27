@@ -20,6 +20,14 @@ navigation.classList.add("nav-ready");
 syncNavigation();
 mobile.addEventListener("change", syncNavigation);
 
+const hero = document.querySelector(".hero");
+function fitHeroToViewport() {
+  const headerSpace = hero.getBoundingClientRect().top + window.scrollY;
+  hero.style.setProperty("--header-space", `${headerSpace}px`);
+}
+fitHeroToViewport();
+new ResizeObserver(fitHeroToViewport).observe(navigation);
+
 menuButton.addEventListener("click", () => {
   setMenu(menuButton.getAttribute("aria-expanded") !== "true");
 });
@@ -35,7 +43,7 @@ menuLinks.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   if (link && mobile.matches && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     setMenu(false);
-    document.querySelector(link.hash)?.focus({ preventScroll: true });
+    menuButton.focus({ preventScroll: true });
   }
 });
 

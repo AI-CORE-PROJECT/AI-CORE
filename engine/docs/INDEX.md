@@ -13,6 +13,8 @@
 
 ## Features
 
+- [Built-in agents and skills](RESOURCES.md) for browsing Core and Library resources.
+
 - [Benchmark](features/results-benchmark.md) for measured results. Follow the [paired execution procedure](../core/skills/benchmark/SKILL.md#run) to compare a direct run with an AI-CORE run using task-relevant core and library resources.
 
 - [Client connection](features/client-connection.md) to connect or disconnect a local profile.
