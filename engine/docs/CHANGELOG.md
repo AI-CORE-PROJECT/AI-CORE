@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Give AI-CORE and the optional VS Code extension separate installation tabs and summarize the extension’s VSIX setup on the English, Spanish, and Simplified Chinese website pages.
+
 - Add [text integrity checks](../../ORCHESTRATOR.md#text-integrity) for translations, documentation, and other generated text.
 
 - Place the website setup instructions after the workflow and built-in features overview.

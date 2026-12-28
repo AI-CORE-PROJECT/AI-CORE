@@ -69,13 +69,47 @@ p { max-width: 62ch; line-height: 1.6; color: var(--muted); }
 .hero p { font-size: 1.15rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .button { display: inline-flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 1px solid #555b66; border-radius: var(--control-radius); text-decoration: none; font-weight: 600; }
-.primary { background: var(--gold); color: #191300; border-color: var(--gold); }
+.button.primary { background: var(--gold); color: #191300; border-color: var(--gold); }
 .panel { padding: clamp(1.35rem, 5vw, 3.5rem); margin-block: 1.25rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--surface); }
 .setup { background: linear-gradient(140deg, #332912, #181a20 60%); border-color: #786331; }
 #how, #features { padding-inline: 0; border: 0; background: transparent; }
 .panel h2 { display: flex; align-items: center; gap: .3em; }
 .panel h2 .icon { width: .72em; height: .72em; color: var(--gold); }
 .setup h2 { color: var(--gold); }
+.setup-tabs:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(.85rem, 3vw, 2rem);
+  margin-block: .9rem 1.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.setup-tabs [role="tab"] {
+  appearance: none;
+  min-height: 44px;
+  max-width: 100%;
+  margin-bottom: -1px;
+  padding: .65rem .15rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.setup-tabs [role="tab"]:hover { color: #fff; }
+.setup-tabs [aria-selected="true"] { border-bottom-color: var(--gold); color: var(--gold); }
+.extension-layout { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+.extension-layout h3 { margin-top: 0; }
+.extension-install ol { margin: 1rem 0 0; padding-inline-start: 1.45rem; color: var(--muted); line-height: 1.6; }
+.extension-install li + li { margin-top: .55rem; }
+.extension-install li::marker { color: var(--gold); font-weight: 600; }
+.extension-layout .button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (min-width: 760px) {
+  .extension-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.setup-tabs[hidden] ~ [role="tabpanel"] + [role="tabpanel"] { margin-top: 2rem; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 1.5rem; }
 .card { min-width: 0; border: 1px solid var(--line); border-radius: 1rem; background: #131419; padding: clamp(1rem, 3vw, 1.5rem); }
 #how .card, #features .card { background: var(--surface); }

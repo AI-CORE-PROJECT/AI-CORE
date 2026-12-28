@@ -79,6 +79,38 @@ const copyMessages = {
 };
 const copyMessage = copyMessages[document.documentElement.lang] ?? copyMessages.en;
 
+const setupTabList = document.querySelector(".setup-tabs");
+const setupTabs = Array.from(setupTabList.querySelectorAll('[role="tab"]'));
+
+function selectSetupTab(selected) {
+  for (const tab of setupTabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
+setupTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectSetupTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const last = setupTabs.length - 1;
+    let next;
+    switch (event.key) {
+      case "ArrowLeft": next = index === 0 ? last : index - 1; break;
+      case "ArrowRight": next = index === last ? 0 : index + 1; break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectSetupTab(setupTabs[next]);
+    setupTabs[next].focus();
+  });
+});
+selectSetupTab(setupTabs[0]);
+setupTabList.hidden = false;
+
 const osPicker = document.querySelector(".os-picker");
 const platforms = document.querySelectorAll("[data-platform]");
 
