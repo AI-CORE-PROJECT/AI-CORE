@@ -6,6 +6,8 @@ Initial onboarding can consume more tokens because AI-CORE inspects the project,
 
 AI-CORE applies [Lexicon terminology lookup](../../core/skills/lexical-grounding/SKILL.md#documentation-terminology) when it generates or supplements project documentation, including when `use_lexicon_enricher = false`. It checks terms against project evidence and records material discrepancies or unknowns.
 
+Follow the [text integrity checks](../../../ORCHESTRATOR.md#text-integrity) before delivering documentation to catch character corruption and broken Markdown.
+
 The [preflight](../../core/skills/project-documentation-setup/references/preflight.md) checks the setting and index markers on the documentation setup route. Routine implementation uses relevant references in place and updates affected documentation. Setup can also run when the user requests it or when a documentation gap blocks the work.
 
 ## Ongoing maintenance

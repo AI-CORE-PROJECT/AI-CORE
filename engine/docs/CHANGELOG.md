@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Add [text integrity checks](../../ORCHESTRATOR.md#text-integrity) for translations, documentation, and other generated text.
+
 - Place the website setup instructions after the workflow and built-in features overview.
 
 - Describe the built-in AI-CORE features in all three website languages and link directly to the Core agent and skill directories.

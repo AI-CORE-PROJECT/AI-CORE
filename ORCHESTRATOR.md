@@ -18,6 +18,11 @@
 - Identify the primary intent and any additional deliverables separately from the execution mode. If terminology could change the intent, route, or deliverable, apply [Lexicon Enricher](engine/core/agents/lexicon-enricher.md) before finalizing the route when `use_lexicon_enricher` is enabled. Break ties by exact intent, then narrower scope. Ask in one line if routing is still unclear.
 - Keep edits scoped. Use [documentation preflight](engine/core/skills/project-documentation-setup/references/preflight.md) when onboarding or scanning a project for documentation coverage, when the user requests setup, or when a required documentation gap blocks the task. Reuse existing project references for implementation and update affected documentation as needed. Missing completion markers alone leave setup pending during routine implementation. Apply [Lexical Grounding for documentation](engine/core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
 
+## Text integrity
+
+- When generating or editing translations, documentation, or other text, preserve accents, diacritics, punctuation, and other intended Unicode characters. Use UTF-8 for new text files unless the project requires another encoding. Read and write existing files using their established encoding.
+- Before delivery, review the final text for corrupted characters, including unexpected question marks or replacement characters. For files, read back the saved text with its intended encoding. For Markdown, check that opening and closing delimiters match, escapes appear only where literal characters are intended, and formatting renders as intended. For example, write `**Copiar código**` and `**Guardar código**` as **Copiar código** and **Guardar código**.
+
 ## Safety gate
 
 Connected local clients apply the mandatory [restrictions policy](restrictions/restrictions.md) independently of workflow activation. Before routing, delegating, or taking task actions, ensure the policy has been read and reread it if it changes. A prohibition here takes precedence over project overrides, local grants, and task requests. Apply the same restrictions to delegated work. If the policy cannot be read, report the issue and pause task execution. Read-only diagnosis of the policy path may continue.
