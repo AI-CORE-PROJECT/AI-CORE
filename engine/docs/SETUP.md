@@ -1,6 +1,11 @@
 # Set Up AI-CORE
 
-If you are choosing between chat, a local client, or a team rollout, start with the [getting started guide](GET_STARTED.md).
+If you are choosing how to connect a local client or start a team rollout, start with the [getting started guide](GET_STARTED.md).
+
+## Client compatibility warning
+
+> [!WARNING]
+> AI-CORE requires a [supported coding client](../../README.md#supported-clients). General-purpose ChatGPT and Claude chat and other clients that are not focused on coding are unsupported. For OpenAI and Anthropic, use Codex or Claude Code.
 
 ## Clone the repository
 
@@ -64,7 +69,7 @@ Open an assistant with terminal access to the checkout or give it the repository
 
 > Help me connect AI-CORE to the AI client I already use. Identify the client and tell me if a required capability is missing. Use the checkout at ~/.ai-core or clone the repository there. Follow engine/docs/SETUP.md, keep my existing resources in place, and verify the connection. If I ask to move resources, show me what would move and ask before applying the migration.
 
-1. Identify the current client and execution environment. Use the launcher's `-Mode Detect` when client selection is unclear. If the assistant has no local terminal access, provide the [chat-only starting path](GET_STARTED.md#try-the-workflow-in-chat) or the relevant local setup steps.
+1. Identify the current client and execution environment. Use the launcher's `-Mode Detect` when client selection is unclear. If the assistant has no local terminal access, provide the relevant local setup steps and explain that they must run in the environment where the supported client runs.
 2. Connect the identified client with `-Client <name> -SkipMigration`. Run `--doctor -Client <name>` for an automatically connected profile. For Cursor, provide the generated block and use the [Cursor verification steps](#verify-the-connection).
 3. If the user asks to migrate resources, run `-Mode Inventory -Client <name>` first. Show the candidate sources, destinations, and skipped items. Keep the reported plan fingerprint and request approval for those moves.
 4. After explicit approval, run `-Mode Migrate -Client <name> -MigrationApproval <fingerprint>`. If the plan changes, preview it and obtain fresh approval. Check the connection again after migration.
@@ -220,11 +225,3 @@ Kiro's default agent loads global steering. To use AI-CORE with a custom Kiro ag
 Vibe CLI may ask for permission to read the workflow outside the current project. Its user-level instructions point to the workflow entry file, which in turn points to the AI-CORE checkout. [Vibe instructions](https://docs.mistral.ai/vibe/code/cli/agents#agents-md-support) · [Vibe outside-directory permissions](https://docs.mistral.ai/vibe/code/safety-approvals-permissions)
 
 For manual setup, create `~/.project-workflow.md` with `# Project workflow entry point` on the first line and the absolute path to [`~/.ai-core/ORCHESTRATOR.md`](../../ORCHESTRATOR.md) on the second. In the client profile, instruct it to require an explicit top-level `ai_core_enabled = true` in valid checkout settings before following or reusing the entry. The installer can append a third line listing the connected clients so doctor can detect a deleted block. The checked-in files use portable repository paths. The generated user entry needs the machine-specific path so it works from other projects.
-
-## ChatGPT web or desktop
-
-Paste the complete [portable workflow](../templates/chat-activation.md) into project instructions, or supply it directly in a fresh conversation if the client has no saved instructions. Change its inline switch to `true` to opt in. This block is the sole source for portable activation and contains enough guidance to run a basic task. Project files and optional skill references can be attached as needed. Provide an explicit mapping when filenames alone cannot identify linked files. The portable setup does not require the full checkout or its routing catalog. [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)
-
-To migrate an existing chat project, replace the previous activation instructions with the complete block and remove the old switch attachment. If the client omits the block or supplies an incomplete copy, the assistant uses the usual client and project instructions. The portable switch is managed in the chat and is independent of the local checkout's switch.
-
-When live permission settings are unavailable, approval means that the assistant pauses before calling a tool that could carry out the action and waits for explicit authorization of the exact action and target. For example, a push needs the destination and branch. Client permissions still apply, and a client without a push tool cannot carry out a push after approval.

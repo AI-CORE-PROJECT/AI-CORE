@@ -1,5 +1,7 @@
 # Task routing
 
+For an underspecified request, review the full available conversation for relevant goals, decisions, and constraints before routing. Ask a focused question if a material ambiguity remains. See the [orchestrator context rules](../../../ORCHESTRATOR.md#priority-and-context).
+
 Connected local clients load the mandatory [checkout restrictions](../../../restrictions/restrictions.md) before any task action, including delegation, regardless of the workflow activation setting. The [safety gate](../../../ORCHESTRATOR.md#safety-gate) applies the policy during routing.
 
 The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instructions, existing features, available tools, and user resources before choosing a fallback. Filter by compact metadata before opening the selected files. Use covers to resolve clarification, execution or design, review, and verification separately. Apply core only to uncovered requirements and keep existing commands, tests, and features within the requested scope.

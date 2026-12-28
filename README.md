@@ -14,7 +14,6 @@ AI-CORE is a portable workflow hub for AI assistants. Keep your personal agents 
 
 ## Quickstart
 
-- **Chat.** [Try the workflow with one message](engine/docs/GET_STARTED.md#try-the-workflow-in-chat), or [enable the portable workflow](engine/docs/SETUP.md#chatgpt-web-or-desktop) with a single block of project instructions.
 - **Local clients.** Use the setup wizard to connect your installed clients to the shared orchestrator.
 
 [Clone AI-CORE into `~/.ai-core`](engine/docs/SETUP.md#clone-the-repository), or `%USERPROFILE%\.ai-core` on Windows. Run the launcher from that checkout. In the wizard, choose all detected clients, select individual clients, or add a client by its installation path.
@@ -42,7 +41,9 @@ The [benchmark results](engine/docs/features/results-benchmark.md) compare token
 
 - **Automatic setup:** Codex CLI and IDE, Claude Code, GitHub Copilot CLI and VS Code, Gemini CLI, Kiro IDE and CLI, and Vibe Code CLI.
 - **Cursor:** The wizard generates a block to paste into Cursor User Rules.
-- **ChatGPT and other compatible chat clients:** Use the [portable setup](engine/docs/SETUP.md#chatgpt-web-or-desktop).
+
+> [!WARNING]
+> AI-CORE requires a supported coding client. General-purpose ChatGPT and Claude chat and other clients that are not focused on coding are unsupported. See [client compatibility](engine/docs/SETUP.md#client-compatibility-warning).
 
 See the [migration guide](engine/docs/SETUP.md#migrate-personal-agents-and-skills) for clients whose agents or skills can be imported.
 

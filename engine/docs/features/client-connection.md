@@ -6,4 +6,4 @@ Installation can [migrate personal agents and skills](../SETUP.md#migrate-person
 
 Use the [global workflow switch](../SETUP.md#global-settings) to pause or resume AI-CORE for connected profiles without removing the connection.
 
-For ChatGPT or other chat clients, use the [portable activation setup](../SETUP.md#chatgpt-web-or-desktop) to keep the switch and basic workflow in the same instructions.
+Check the [client compatibility warning](../SETUP.md#client-compatibility-warning) before choosing a profile.

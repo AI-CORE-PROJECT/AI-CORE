@@ -11,7 +11,7 @@ covers: [verification]
 
 The requested action, its target, governing restrictions, and `config.toml` at the AI-CORE checkout root. Consult permission values only for a configured action or a permission request. Reuse them in the task and reread after edits.
 
-In chat clients without access to the checkout's live permission settings, use the approval behavior in the [portable workflow](../../../templates/chat-activation.md).
+When live permission settings are unavailable, assume no standing AI-CORE grants. Require explicit authorization for the exact action and target before invoking a tool that could perform a destructive, irreversible, or external action.
 
 ## Execution steps
 

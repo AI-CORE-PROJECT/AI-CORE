@@ -4,7 +4,6 @@ Start with the AI client you already use and the work you want to do. Each path 
 
 | Your situation | Start here | First result |
 | --- | --- | --- |
-| You use chat and are new to technical tools | [Try the workflow in chat](#try-the-workflow-in-chat). You can start with one message. | A short, evidence-based answer about material you shared. |
 | You want the assistant to connect a local client for you | [Use assisted setup](SETUP.md#ask-an-ai-to-install-it). The assistant needs terminal access in the environment where the client runs. | A verified connection and a clear report of any missing access. |
 | You use a local client and prefer to run setup yourself | [Connect one client](#connect-one-local-client). | A working client that uses the shared workflow in an ordinary project. |
 | You work independently as a developer | [Build a personal workflow](#build-a-personal-workflow). | A focused project change with a check you can reproduce. |
@@ -12,15 +11,13 @@ Start with the AI client you already use and the work you want to do. Each path 
 
 ## Try the workflow in chat
 
-Try the AI-CORE approach on one task without installing anything. In your usual AI chat, attach a short document you can share or paste its text. Then copy this prompt.
+This example illustrates how to ask for a result grounded in the material you share. See the [client compatibility warning](SETUP.md#client-compatibility-warning) before setting up AI-CORE. Attach a short document or paste its text, then copy this prompt.
 
 > Help me decide what to do next based on the material I shared.
 >
 > 1. Summarize the main point and cite the parts of the material that support it.
 > 2. Suggest one concrete next step and explain why it follows from the material.
 > 3. Flag any decision I need to make and anything the material leaves uncertain. Ask one focused question if my answer could change the next step.
-
-To use the portable workflow across tasks, paste the complete [chat setup block](SETUP.md#chatgpt-web-or-desktop) into your project instructions or a fresh chat. Set its activation switch to `true` and attach any project files the assistant needs.
 
 ## Connect one local client
 
