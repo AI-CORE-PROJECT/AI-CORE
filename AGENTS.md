@@ -1,6 +1,6 @@
 # AI-CORE
 
-Read and apply [restrictions/restrictions.md](restrictions/restrictions.md) before task actions, even if the workflow is disabled or its configuration cannot be read. If the policy cannot be read, pause task execution and report the issue. Read-only diagnosis of the policy path may continue.
+Before task actions, verify and apply [restrictions/restrictions.md](restrictions/restrictions.md), even if the workflow is disabled or its configuration cannot be read. On first use in a session, read the full policy and record its SHA-256 fingerprint from the same bytes. For each new task, reuse the policy only if its full verified text is still in the current session context and the file's current fingerprint matches. Reread it when the text or fingerprint is missing, when the fingerprint changes, or after a known edit. If the file cannot be read, pause task execution and report the issue. Read-only diagnosis of the policy path may continue. Apply the same restrictions to delegated work.
 
 Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `config.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
 

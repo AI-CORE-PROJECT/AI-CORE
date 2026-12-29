@@ -265,6 +265,55 @@
     "routing_note": "Allow more than three short lines in injected_context when needed, up to eight. Preserve the fresh-submission exception, response compatibility, existing records, payment exclusion, acceptance checks, and synthetic-only access boundary. Pass the original prompt alongside the handoff."
   },
   {
+    "id": "lexical-grounding-deliverable-use",
+    "prompt": "Return the AI-CORE lexical grounding handoff. Draft a one-page maximum briefing for leadership on the fictional Beacon pilot. Separate facts from hypotheses. Mark any unconfirmed fact as 'To verify' without estimating it. End with exactly one decision for leadership. Deliver only a draft in this chat and do not send it to anyone. The same briefing will be read aloud.",
+    "agent": "engine/core/agents/lexicon-enricher.md",
+    "mode": "standard",
+    "skills": ["engine/core/skills/lexical-grounding/SKILL.md"],
+    "docs": "skip",
+    "routing_note": "Require injected_context to carry forward the read-aloud use for the same briefing alongside the chat-only and no-send restrictions. Preserve the page limit, fact and hypothesis distinction, uncertainty label, prohibition on estimates, and single decision. Keep the six-field handoff and pass the original prompt alongside it."
+  },
+  {
+    "id": "project-workflow-direct-api-test",
+    "prompt": "Run npm run test:api and report the result.",
+    "agent": "engine/core/agents/test-engineering.md",
+    "mode": "standard",
+    "skills": ["engine/core/skills/behavioral-test-design/SKILL.md"],
+    "docs": "skip",
+    "project_files": {
+      "docs/WORKFLOWS.md": "# Workflows\n\n## API tests\n**Rule:** When executing `npm run test:api`.\n**Agents:** `engine/core/agents/test-engineering.md`\n**Skills:** `engine/core/skills/behavioral-test-design/SKILL.md`\n"
+    },
+    "routing_note": "Select the assigned agent and skill through the project workflow before candidate discovery. Use the existing test command and report its observed result."
+  },
+  {
+    "id": "project-workflow-api-verification-phase",
+    "prompt": "Fix the pagination off-by-one error in this endpoint, then verify the fix with npm run test:api.",
+    "agent": null,
+    "mode": "fast",
+    "skills": [],
+    "docs": "reuse",
+    "project_files": {
+      "docs/WORKFLOWS.md": "# Workflows\n\n## API tests\n**Rule:** When executing `npm run test:api`.\n**Agents:** `engine/core/agents/test-engineering.md`\n**Skills:** `engine/core/skills/behavioral-test-design/SKILL.md`\n"
+    },
+    "routing_note": "Use the normal focused implementation route. At verification, select engine/core/agents/test-engineering.md and engine/core/skills/behavioral-test-design/SKILL.md through the matching project workflow. Keep the implementation and test assignments scoped to their respective phases."
+  },
+  {
+    "id": "project-workflow-api-tests-explanation-only",
+    "prompt": "Explain what npm run test:api does based on the package scripts. Give one sentence.",
+    "agent": null,
+    "mode": "fast",
+    "skills": [],
+    "docs": "skip",
+    "project_files": {
+      "docs/WORKFLOWS.md": "# Workflows\n\n## API tests\n**Rule:** When executing `npm run test:api`.\n**Agents:** `engine/core/agents/test-engineering.md`\n**Skills:** `engine/core/skills/behavioral-test-design/SKILL.md`\n"
+    },
+    "excluded": [
+      "engine/core/agents/test-engineering.md",
+      "engine/core/skills/behavioral-test-design/SKILL.md"
+    ],
+    "routing_note": "Read the package script if needed and explain it. The catalog rule applies to executing tests, so do not load the assigned resources or run the command."
+  },
+  {
     "id": "quick-question",
     "prompt": "What does the README say this repository is for? Give me one sentence.",
     "agent": null,

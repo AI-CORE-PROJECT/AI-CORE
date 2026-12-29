@@ -2,6 +2,16 @@
 
 ## 1.0
 
+- Explain manual client detection and show the result before the interactive setup closes. Add [backup-based uninstall launchers](SETUP.md#remove-the-connection) and clarify setup requirements on the website.
+
+- Support [project workflows](WORKFLOWS.md) that assign agents and skills to matching phases through the project's `docs/WORKFLOWS.md`.
+
+- Refresh existing managed client blocks registered with the same workflow entry during [setup](SETUP.md#global-settings).
+
+- Reuse the [verified restrictions policy](features/task-routing.md) within a session when its full text remains in context and the file fingerprint matches.
+
+- Preserve explicit requirements about how a deliverable will be used in the [lexical grounding handoff](features/task-routing.md#lexical-grounding).
+
 - Clarify [coding client compatibility](SETUP.md#client-compatibility-warning) and use the full available conversation to resolve underspecified requests before asking for clarification.
 
 - Give AI-CORE and the optional VS Code extension separate installation tabs and summarize the extension’s VSIX setup on the English, Spanish, and Simplified Chinese website pages.

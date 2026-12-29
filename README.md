@@ -25,9 +25,9 @@ AI-CORE is a portable workflow hub for AI assistants. Keep your personal agents 
 
 The wizard configures the clients you select. For Cursor, paste the generated block into User Rules. Open a new session in a project you know. Local activation requires an explicit `ai_core_enabled = true` in valid checkout settings. [Connection checks](engine/docs/SETUP.md#verify-the-connection) · [Global settings](engine/docs/SETUP.md#global-settings)
 
-Setup stores backups in `.ai-core-backups` alongside the checkout. Choose **R** in the wizard to [restore a backup](engine/docs/SETUP.md#restore-a-backup).
+Setup stores backups in `.ai-core-backups` alongside the checkout. Choose **R** in the wizard to [restore a backup](engine/docs/SETUP.md#restore-a-backup), or use the [uninstall launcher](engine/docs/SETUP.md#remove-the-connection) to undo a setup run.
 
-## Try a workflow
+## Try a sample task
 
 Choose a small change in your project and give your assistant a concrete success condition. For example, in a project with a CLI:
 

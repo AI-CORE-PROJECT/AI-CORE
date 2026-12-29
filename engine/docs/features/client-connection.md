@@ -6,4 +6,6 @@ Installation can [migrate personal agents and skills](../SETUP.md#migrate-person
 
 Use the [global workflow switch](../SETUP.md#global-settings) to pause or resume AI-CORE for connected profiles without removing the connection.
 
+Use the [uninstall launchers](../SETUP.md#remove-the-connection) to restore the previous setup state from a backup. The setup wizard offers a manual installation path when it cannot detect a supported client, and shows the connection result before closing.
+
 Check the [client compatibility warning](../SETUP.md#client-compatibility-warning) before choosing a profile.

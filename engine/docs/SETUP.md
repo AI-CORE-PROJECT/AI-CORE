@@ -80,7 +80,9 @@ Set the top-level `ai_core_enabled` switch at the start of `~/.ai-core/config.to
 
 Connected local clients apply the [mandatory restrictions](../../restrictions/restrictions.md) even when `ai_core_enabled` is false or unavailable. The switch controls workflow routing only.
 
-For an existing profile, rerun setup with `-SkipMigration` to refresh its managed block and pick up the mandatory policy path. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
+The managed client block verifies the policy before task actions. It can reuse the full policy within a session when the file's SHA-256 fingerprint matches. Install mode also refreshes existing managed blocks for automatically connected profiles registered with the same workflow entry. Open a new session to load the updated block. For Cursor, select it in setup to regenerate the User Rules block and replace the installed copy.
+
+Use `-SkipMigration` to refresh the connection without migrating personal resources. Setup preserves existing settings. Add `ai_core_enabled = true` if you previously relied on a missing key to enable AI-CORE. Open a fresh session after changing the value for a clean comparison, since a prior conversation can still contain AI-CORE instructions. Use separate profiles for a benchmark that excludes the managed activation check.
 
 Setup preserves an existing `~/.ai-core/config.toml`. If it is missing, setup carries forward a legacy `settings.toml` when present and otherwise uses the [initial config](../templates/config.toml). The root `config.toml` can be versioned. The legacy `settings.toml` is ignored by Git.
 
@@ -155,6 +157,7 @@ The setup backup directory is **`%USERPROFILE%\.ai-core-backups` on Windows** an
 | Snapshot folder | Contents |
 | --- | --- |
 | `profiles/` | Original bytes represented as UTF-8 text and a BOM flag, the original path, and the instructions written by setup. A record also indicates when no original file existed. |
+| `workflow/` and `configuration/` | Previous shared workflow entry and any checkout configuration file created by setup, when those files were changed. |
 | `settings/<client>/` | Copies of recognized settings files, such as `config.toml`, `settings.json`, and `mcp.json`, when present. Profile and desktop copies are kept separately. |
 | `resource-files/` and `resources/` | Verified copies of migrated agents and skill packages, plus their original paths and file hashes. |
 
@@ -187,6 +190,12 @@ For user resources with missing or incomplete headers, ask AI-CORE to run [Norma
 
 ## Remove the connection
 
+To restore the previous setup state, run [`uninstall.cmd`](../../uninstall.cmd) on Windows or `sh ./uninstall.sh` on macOS and Linux. Choose a dated backup and type `RESTORE` after reviewing the paths. If setup ran more than once, work from the newest relevant backup back to the first.
+
+The uninstaller restores the saved client instructions and shared entry, removes a checkout configuration created by that run if it is unchanged, and moves unchanged migrated resources back when their original paths are free. It keeps edits and reports any recovery it could not complete. Older snapshots may lack the shared entry or the migration destination. Use the saved originals and review the reported paths in that case. The checkout and backups remain available. Restore Cursor User Rules manually from your saved copy.
+
+### Disconnect without restoring a backup
+
 Run `./setup.cmd --uninstall` on Windows or `sh ./setup.sh --uninstall` on macOS or Linux from the required checkout. The command removes managed blocks that reference the selected workflow file, including supported legacy blocks. It preserves surrounding user instructions and retains the shared entry while any supported profile in the current environment still references it. When no such reference remains, it removes an entry pointing to this checkout. Other entry-file content is preserved. If the entry still points to an old checkout, run setup from `~/.ai-core` to update the entry before uninstalling.
 
 Use the same profile environment and `-WorkflowFile` value used at installation if you customized them. A custom profile in another environment must be handled from that environment.
@@ -205,6 +214,7 @@ For Cursor, remove the AI-CORE block from **Cursor Settings → Rules → User R
 | Select profiles in the wizard | Run the launcher without `-Client` |
 | Select profiles in a script | `-Client Codex` or `-Client Codex,Claude` |
 | Check without modifying files | `--doctor`, `--check`, or `-Mode Doctor` |
+| Restore the previous setup state from a backup | `./uninstall.cmd` or `sh ./uninstall.sh` |
 | Remove the connection | `--uninstall`, `-Mode Uninstall`, or `-Mode Remove` |
 | Select an alternate entry file | `-WorkflowFile` followed by its path |
 

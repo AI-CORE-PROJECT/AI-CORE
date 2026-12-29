@@ -240,6 +240,7 @@ function Invoke-UserResourceMigration($profiles, $checkoutPath, [switch]$Invento
             })
             Save-SetupRecord (Join-Path $backupRun 'resources') @{
                 Source = $move.Source
+                Destination = $move.Destination
                 Backup = $backupRelative
                 Directory = $move.Kind -eq 'skills'
                 Files = $files

@@ -2,7 +2,7 @@
 
 For an underspecified request, review the full available conversation for relevant goals, decisions, and constraints before routing. Ask a focused question if a material ambiguity remains. See the [orchestrator context rules](../../../ORCHESTRATOR.md#priority-and-context).
 
-Connected local clients load the mandatory [checkout restrictions](../../../restrictions/restrictions.md) before any task action, including delegation, regardless of the workflow activation setting. The [safety gate](../../../ORCHESTRATOR.md#safety-gate) applies the policy during routing.
+Connected local clients verify and apply the mandatory [checkout restrictions](../../../restrictions/restrictions.md) before task actions, including delegation, regardless of the workflow activation setting. The [checkout entry rules](../../../AGENTS.md) allow reuse when the full policy is still in session context and the file fingerprint matches. The [safety gate](../../../ORCHESTRATOR.md#safety-gate) applies the verified policy during routing.
 
 The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instructions, existing features, available tools, and user resources before choosing a fallback. Filter by compact metadata before opening the selected files. Use covers to resolve clarification, execution or design, review, and verification separately. Apply core only to uncovered requirements and keep existing commands, tests, and features within the requested scope.
 
@@ -20,7 +20,9 @@ See the [Black Friday stock discrepancy example](../../examples/black-friday-sto
 
 For work headed to review or release, include required project checks in the definition of done. Coverage added during the workflow can consume tokens upfront. If the same checks are deferred, their cost can appear later in follow-up prompts and fixes. Compare workflows through the same acceptance criteria, including any rework before acceptance. See the [benchmark discussion of delivery cost](results-benchmark.md#benchmark-1).
 
-Bind custom resources through the active project's override. Example files and human guides are outside default routing and execution.
+Use the active project's override for general project resource bindings. Example files and human guides are outside default routing and execution.
+
+Use the project's [`docs/WORKFLOWS.md`](../WORKFLOWS.md) to assign agents and skills to matching phases, such as API test execution during verification. Read the selected entry before candidate discovery for that phase.
 
 State access boundaries and non-goals when they help define the task. For example, “Use synthetic fixtures only. Preserve the existing export format. Deliver the patch and focused test results.” These constraints help AI-CORE select relevant sources, avoid extra deliverables, and verify what must stay intact. The [requirements skill](../../core/skills/requirements-and-design-direction/SKILL.md) handles unresolved scope decisions.
 
@@ -51,6 +53,8 @@ After classifying the task, the [orchestrator](../../../ORCHESTRATOR.md#priority
 For example, “save it only once if the same submission is retried” can map to idempotency and suggest verifying that a retry creates only one record. The original request still governs scope and implementation choices. Material uncertainties go through clarification before the affected work. Clear requests go directly to their usual route.
 
 Automatic enrichment before routing is enabled by default. Set `use_lexicon_enricher = false` in the [global settings](../SETUP.md#global-settings) to skip that step. The selected executor can confirm inferred terms against the project, and the verification route can use suggested checks that cover the original request. [Project documentation](project-documentation.md) always uses Lexicon when generating or supplementing content.
+
+The [handoff fidelity check](../../core/skills/lexical-grounding/SKILL.md#execution-steps) keeps explicit requirements about how the deliverable will be used visible to the executor, including details stated at the end of the prompt.
 
 ## User meta-orchestrators
 

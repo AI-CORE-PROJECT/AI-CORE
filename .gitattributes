@@ -1,3 +1,5 @@
 /setup.cmd text eol=crlf
 /setup.sh text eol=lf
+/uninstall.cmd text eol=crlf
+/uninstall.sh text eol=lf
 /engine/tools/setup.ps1 text eol=lf

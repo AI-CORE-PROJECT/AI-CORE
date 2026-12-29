@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Detect', 'Inventory', 'Install', 'Migrate', 'Remove', 'Doctor', 'Uninstall')]
+    [ValidateSet('Detect', 'Inventory', 'Install', 'Migrate', 'Remove', 'Doctor', 'Uninstall', 'Restore')]
     [string]$Mode = 'Install',
 
     [ValidatePattern('^(Codex|Claude|Copilot|Gemini|Kiro|Vibe|Cursor)(\s*,\s*(Codex|Claude|Copilot|Gemini|Kiro|Vibe|Cursor))*$')]
@@ -33,6 +33,20 @@ if ($MigrationApproval -and $Mode -ne 'Migrate') { throw 'Use -MigrationApproval
 if ($Client) {
     $Client = $Client -split '\s*,\s*'
 }
+$showSetupResult = $Mode -eq 'Install' -and -not $Client
+function Show-SetupResult($message) {
+    Write-Host ''
+    Write-Host $message
+    if (-not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected) {
+        Write-Host 'Press Enter to close setup.' -NoNewline
+        [void][Console]::ReadLine()
+    }
+}
+trap {
+    if (-not $showSetupResult) { break }
+    Show-SetupResult "Setup failed: $($_.Exception.Message)"
+    exit 1
+}
 $orchestratorPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../ORCHESTRATOR.md'))
 $pathComparison = if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
     [StringComparison]::OrdinalIgnoreCase
@@ -42,7 +56,8 @@ $pathComparison = if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
 $checkoutPath = Split-Path -LiteralPath $orchestratorPath
 $requiredCheckoutPath = [IO.Path]::GetFullPath((Join-Path $HOME '.ai-core'))
 if (-not [string]::Equals($checkoutPath, $requiredCheckoutPath, $pathComparison)) {
-    [Console]::Error.WriteLine("AI-CORE must be cloned at $requiredCheckoutPath. This checkout is at $checkoutPath. Run setup from the required checkout.")
+    $message = "AI-CORE must be cloned at $requiredCheckoutPath. This checkout is at $checkoutPath. Run setup from the required checkout."
+    if ($showSetupResult) { Show-SetupResult "Setup failed: $message" } else { [Console]::Error.WriteLine($message) }
     exit 1
 }
 $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
@@ -153,6 +168,11 @@ function Initialize-Settings($checkoutPath) {
     $legacy = Get-InstructionFile (Join-Path $checkoutPath 'settings.toml')
     $content = if ($legacy.Exists) { $legacy.Text } else { [IO.File]::ReadAllText($template) }
     try {
+        Save-SetupRecord (Join-Path $backupRun 'configuration') @{
+            Path = $target
+            Original = $original
+            Installed = $content
+        }
         Write-InstructionFile $target $original $content
         Write-Output "Created global configuration at $target"
     } catch {
@@ -170,6 +190,7 @@ function Set-WorkflowFile($original, [string[]]$clients) {
         $content += "Configured clients: $($clients -join ',')`n"
     }
     if ($original.Text -cne $content) {
+        if ($Mode -eq 'Install') { Save-WorkflowBackup $original $content }
         Write-InstructionFile $WorkflowFile $original $content
     }
 }
@@ -197,9 +218,11 @@ function New-ManagedBlock($clientName, $lineEnding, $entryPath = $WorkflowFile) 
     $restrictionsPath = Join-Path (Join-Path $checkoutPath 'restrictions') 'restrictions.md'
     @(
         $begin
+        "Before task actions, verify and apply the mandatory restrictions at $restrictionsPath regardless of the workflow activation setting."
+        'On first use in a session, read the full policy and record its SHA-256 fingerprint from the same bytes. For each new task, reuse the policy only if the full verified text is still in the current session context and the current file fingerprint matches. Reread the policy when the text or fingerprint is missing, when the fingerprint changes, or after a known edit.'
+        'Apply the same restrictions to delegated work. If the policy cannot be read, pause task execution and report the issue. Read-only diagnosis of the policy path may continue.'
         "Before following or reusing the AI-CORE workflow, read the current top-level ai_core_enabled boolean in $settingsPath."
         'Only an explicit top-level true in valid TOML enables AI-CORE. If the key or file is missing, false, invalid, or unreadable, use the client defaults and other applicable instructions without opening or reusing the workflow entry, orchestrator, or optional AI-CORE resources.'
-        "Before any task actions, read and apply the mandatory restrictions at $restrictionsPath regardless of the workflow activation setting. Apply them to delegated work. If the policy cannot be read, pause task execution and report the issue. Read-only diagnosis of the policy path may continue."
         if ($entryPath -ceq $WorkflowFile) {
             'Only when enabled, read the workflow path from the file below and follow it. Reuse it when already in context.'
         } else {
@@ -288,6 +311,11 @@ $profiles = @(
 . (Join-Path $PSScriptRoot 'migrate-user-resources.ps1')
 . (Join-Path $PSScriptRoot 'setup-backups.ps1')
 
+if ($Mode -eq 'Restore') {
+    if (Invoke-SetupRecovery -Uninstall) { exit 0 }
+    exit 1
+}
+
 if ($Mode -in 'Inventory', 'Migrate') {
     $failed = @()
     Invoke-UserResourceMigration @($profiles | Where-Object { -not $Client -or $_.Name -in $Client }) $checkoutPath -Inventory:($Mode -eq 'Inventory') -Approval $MigrationApproval
@@ -363,7 +391,9 @@ if ($Mode -eq 'Detect' -or ($Mode -eq 'Install' -and -not $Client)) {
                 Write-Host ($profile.Name + $note)
             }
         } else {
-            Write-Host '  |  No supported clients found.'
+            Write-Host '  |  No supported AI clients were detected.'
+            Write-Host '  |  If one is installed, choose P and enter its installation folder or executable.'
+            Write-Host '  |  Otherwise, install a supported AI client and run setup again.'
         }
         Write-Host '  |'
         Write-Host '  +-- Setup' @accent
@@ -384,9 +414,12 @@ if ($Mode -eq 'Detect' -or ($Mode -eq 'Install' -and -not $Client)) {
         Write-Host ''
         $prompt = if ($choices.Count) { '  > Select a number, list (1,3), or action: ' } else { '  > Select an action: ' }
         $selection = Read-SetupInput $prompt
-        if ($selection -eq '0') { exit 0 }
+        if ($selection -eq '0') {
+            Write-Output 'Setup closed without installing a client in this run.'
+            exit 0
+        }
         if ($selection -eq 'R') {
-            Invoke-SetupRecovery
+            [void](Invoke-SetupRecovery)
             continue
         }
         if ($selection -eq 'P') {
@@ -457,10 +490,29 @@ if ($Mode -eq 'Doctor') {
         throw "The workflow entry points to a different checkout. Run setup from $requiredCheckoutPath to update the entry before uninstalling."
     }
     $configuredClients = @(Get-WorkflowClients $workflow)
+} else {
+    $workflow = Get-InstructionFile $WorkflowFile
+    if (Test-WorkflowFile $workflow) {
+        $configuredClients = @(Get-WorkflowClients $workflow)
+    }
 }
 
 foreach ($profile in $profiles) {
-    if ($Client -and $profile.Name -notin $Client) { continue }
+    if ($Client -and $profile.Name -notin $Client) {
+        if ($Mode -eq 'Install' -and -not $profile.Manual -and $profile.Name -in $configuredClients) {
+            try {
+                foreach ($entry in (Get-ProfileEntries $profile)) {
+                    if ($entry.Block -and (Test-WorkflowReference $entry.Block.Value)) {
+                        Update-InstructionFile $entry $profile.Name $true
+                    }
+                }
+            } catch {
+                $failed += $profile.Name
+                Write-Warning ('{0} | {1}' -f $profile.Name, $_.Exception.Message)
+            }
+        }
+        continue
+    }
     try {
         if ($Mode -eq 'Install') { Save-ClientSettings $profile }
         if ($profile.Manual) {
@@ -574,10 +626,17 @@ if ($Mode -eq 'Install' -and $connectedProfiles.Count -and -not $failed.Count) {
 
 if ($failed.Count -gt 0) {
     Write-Warning "$Mode could not complete for $($failed -join ', ')."
+    if ($showSetupResult) {
+        $completed = @($connectedProfiles | Where-Object { -not $_.Manual })
+        if ($completed.Count) { Write-Host "Connected before the error: $($completed.Name -join ', ')." }
+        if (Test-Path -LiteralPath $backupRun) { Write-Host "Setup backup: $backupRun" }
+        Show-SetupResult "Setup incomplete for $($failed -join ', '). See the messages above for the cause."
+    }
     exit 1
 }
 if ($Mode -in 'Install', 'Doctor' -and $selectedCount -eq 0) {
     Write-Warning "No matching client profiles. Use -Client to select from $($profiles.Name -join ', ')."
+    if ($showSetupResult) { Show-SetupResult 'Setup failed: no client profile was selected for installation.' }
     exit 1
 }
 switch ($Mode) {
@@ -585,6 +644,15 @@ switch ($Mode) {
         if (Test-Path -LiteralPath $backupRun) { Write-Output "Setup backup: $backupRun" }
         if ($connectedProfiles | Where-Object { -not $_.Manual }) {
             Write-Output 'Setup complete for automatically connected profiles. Start a new session in your AI client.'
+        }
+        if ($showSetupResult) {
+            $completed = @($connectedProfiles | Where-Object { -not $_.Manual })
+            if ($completed.Count) { Write-Host "Connected: $($completed.Name -join ', ')." }
+            if ($connectedProfiles | Where-Object { $_.Manual }) {
+                Show-SetupResult 'Cursor setup is pending. Paste the generated block into Cursor User Rules, then start a new session.'
+            } else {
+                Show-SetupResult 'Setup succeeded. Start a new session in your connected AI client.'
+            }
         }
     }
     'Doctor' { Write-Output 'Doctor complete. No files changed.' }

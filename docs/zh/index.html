@@ -41,8 +41,8 @@
       </details>
     </nav>
   </header>
-  <main class="shell" id="main">
-    <section class="hero" aria-labelledby="headline">
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
       <div class="hero-copy">
         <h1 id="headline">你的工作流。<br><em>更完善，跨助手共享。</em></h1>
         <p>从内置的智能体、技能和验证步骤开始，加入自己的规则和偏好，在不同项目、设备和 AI 助手之间复用同一套工作流。</p>
@@ -57,7 +57,7 @@
       <a class="hero-scroll" href="#how" aria-label="向下滚动到工作原理"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a>
     </section>
 
-    <section class="panel" tabindex="-1" id="how" aria-labelledby="how-title">
+    <section class="panel shell" tabindex="-1" id="how" aria-labelledby="how-title">
       <h2 id="how-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2" /><path d="M7 11v4a2 2 0 0 0 2 2h4" /><rect width="8" height="8" x="13" y="13" rx="2" /></svg> 工作原理</h2>
       <p>AI-CORE 为你的助手提供一套共享工作流。连接受支持的编程客户端后，助手可以遵循项目规则，并复用你保存在 AI-CORE 中的智能体和技能。</p>
       <div class="workflow-example">
@@ -86,7 +86,7 @@
       </div>
     </section>
 
-    <section class="panel" tabindex="-1" id="features" aria-labelledby="features-title">
+    <section class="panel shell" tabindex="-1" id="features" aria-labelledby="features-title">
       <h2 id="features-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> 默认包含的功能</h2>
       <p>AI-CORE 内置以下功能。在已连接的客户端中启用工作流后，AI-CORE 会按任务加载相关的内置指引。</p>
       <div class="pair">
@@ -125,14 +125,15 @@
       </div>
     </section>
 
-    <section class="panel setup" tabindex="-1" id="setup" aria-labelledby="setup-title">
+    <section class="panel setup shell" tabindex="-1" id="setup" aria-labelledby="setup-title">
       <h2 id="setup-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> 安装</h2>
       <div class="setup-tabs" role="tablist" aria-labelledby="setup-title" hidden>
         <button type="button" role="tab" id="setup-core-tab" aria-controls="setup-core" aria-selected="true">AI-CORE</button>
         <button type="button" role="tab" id="setup-vscode-tab" aria-controls="setup-vscode" aria-selected="false" tabindex="-1">VS Code 扩展 (Full experience)</button>
       </div>
       <div id="setup-core" role="tabpanel" aria-labelledby="setup-core-tab" tabindex="0">
-        <p>将 AI-CORE 克隆到你的主目录，然后运行安装向导。向导会检测受支持的客户端，让你选择要连接的客户端。</p>
+        <h3>安装要求</h3>
+        <p>请至少安装一个受支持的 AI 客户端：Codex、Claude Code、GitHub Copilot、Gemini CLI、Kiro、Vibe Code CLI 或 Cursor。</p>
         <fieldset class="os-picker" hidden>
           <legend>操作系统</legend>
           <div class="os-options">
@@ -169,7 +170,7 @@ sh ./setup.sh</code></pre>
             </div>
           </div>
         </div>
-        <p>安装向导可以连接 Codex、Claude Code、GitHub Copilot、Gemini CLI、Kiro 和 Vibe Code CLI。对于 Cursor，向导会生成一段可粘贴到用户规则（User Rules）的指令。</p>
+        <p>如果未安装 Git，请<a href="https://github.com/albertcastineira/ai-core/archive/refs/heads/main.zip">从 GitHub 下载 AI-CORE 的 ZIP 文件</a>。将文件解压至主目录下的 <code>.ai-core</code> 文件夹，然后在该文件夹中运行上面的最后一条命令。</p>
         <p class="wizard-quickstart"><strong>快速安装.</strong> 在向导中输入 <kbd>A</kbd> 可连接列表中的所有客户端，也可以输入用逗号分隔的编号（例如 <kbd>1,3</kbd>）。按 <kbd>Enter</kbd> 键，然后按提示操作。</p>
         <p class="setup-reminder"><strong>提醒</strong> 安装完成后，确认 <code>config.toml</code> 中已设置 <code class="activation-setting">ai_core_enabled = true</code>，然后在客户端中开启新会话。</p>
         <div class="actions">
@@ -189,7 +190,7 @@ sh ./setup.sh</code></pre>
           </div>
           <div class="card extension-install">
             <h3>安装扩展</h3>
-            <p>需要桌面版 VS Code 1.100 或更高版本。</p>
+            <p><strong>安装要求：</strong> 请安装 Visual Studio Code 桌面版 1.100 或更高版本。</p>
             <ol>
               <li>从源代码生成 VSIX 文件，或使用已有的 VSIX 文件。</li>
               <li>在命令面板中运行 <strong>Extensions: Install from VSIX</strong> 并选择该文件。</li>
@@ -203,74 +204,76 @@ sh ./setup.sh</code></pre>
       </div>
     </section>
 
-    <section class="panel" tabindex="-1" id="guides" aria-labelledby="guides-title">
-      <h2 id="guides-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> 文档</h2>
-      <p>根据你的目标选择指南。每个链接都会打开 GitHub 上相应的英文文档。</p>
-      <div class="guide-groups">
-        <div class="guide-group">
-          <h3>入门</h3>
-          <ul class="guides" role="list">
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>选择入门方式</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>你可以连接受支持的编程客户端，或和团队一起试用 AI-CORE。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>安装并验证本地连接</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>查看系统要求，连接受支持的客户端，并确认它能加载 AI-CORE。指南还介绍如何恢复安装备份。</p>
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div class="guide-group">
-          <h3>创建和共享工作流</h3>
-          <ul class="guides" role="list">
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/AUTHORING.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg> <span>编写自己的智能体和技能</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>了解智能体和技能应包含哪些内容，以及个人资源和项目专用资源应存放在哪里。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/examples" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg> <span>浏览可改用的示例</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>从完整示例入手，根据项目中的任务和工具调整其中的指令。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/library" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg> <span>浏览可选资源库</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>查找适合特定任务的专业智能体和技能。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/FORKS.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> <span>与团队共享默认配置</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>为组织建立一个派生仓库，让团队共同对共享工作流和默认配置进行版本管理。</p>
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div class="guide-group">
-          <h3>了解和评估 AI-CORE</h3>
-          <ul class="guides" role="list">
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/task-routing.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>了解 AI-CORE 如何选择资源</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>了解项目指令、个人资源和内置指南如何决定助手采用的工作流。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/evals" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg> <span>了解如何评估任务路由</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>查看用于验证平台兼容性和客户端行为的检查，以及运行方法。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/results-benchmark.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> <span>阅读基准测试结果</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>查看同类任务在使用和不使用 AI-CORE 时的令牌用量和验收检查结果，并了解测试具体测量了什么。</p>
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/INDEX.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>打开完整文档索引</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-                <p>查找架构、配置、政策、开发检查及各项功能的技术参考资料。</p>
-              </a>
-            </li>
-          </ul>
+    <section class="documentation" tabindex="-1" id="guides" aria-labelledby="guides-title">
+      <div class="shell">
+        <h2 id="guides-title"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> 文档</h2>
+        <p>根据你的目标选择指南。每个链接都会打开 GitHub 上相应的英文文档。</p>
+        <div class="guide-groups">
+          <div class="guide-group">
+            <h3>入门</h3>
+            <ul class="guides" role="list">
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/GET_STARTED.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>选择入门方式</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>你可以连接受支持的编程客户端，或和团队一起试用 AI-CORE。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/SETUP.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>安装并验证本地连接</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>查看系统要求，连接受支持的客户端，并确认它能加载 AI-CORE。指南还介绍如何恢复安装备份。</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="guide-group">
+            <h3>创建和共享工作流</h3>
+            <ul class="guides" role="list">
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/AUTHORING.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg> <span>编写自己的智能体和技能</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>了解智能体和技能应包含哪些内容，以及个人资源和项目专用资源应存放在哪里。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/WORKFLOWS.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg> <span>定义项目工作流</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>在 <code>docs/WORKFLOWS.md</code> 中为 API 测试等任务指定智能体和技能。可参考模板和示例。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/library" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg> <span>浏览可选资源库</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>查找适合特定任务的专业智能体和技能。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/FORKS.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> <span>与团队共享默认配置</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>为组织建立一个派生仓库，让团队共同对共享工作流和默认配置进行版本管理。</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="guide-group">
+            <h3>了解和评估 AI-CORE</h3>
+            <ul class="guides" role="list">
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/task-routing.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>了解 AI-CORE 如何选择资源</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>了解项目指令、个人资源和内置指南如何决定助手采用的工作流。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/tree/main/engine/evals" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg> <span>了解如何评估任务路由</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>查看用于验证平台兼容性和客户端行为的检查，以及运行方法。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/features/results-benchmark.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> <span>阅读基准测试结果</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>查看同类任务在使用和不使用 AI-CORE 时的令牌用量和验收检查结果，并了解测试具体测量了什么。</p>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/albertcastineira/ai-core/blob/main/engine/docs/INDEX.md" hreflang="en" target="_blank" rel="noopener"><svg class="icon guide-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg> <span>打开完整文档索引</span> <svg class="icon link-arrow" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <p>查找架构、配置、政策、开发检查及各项功能的技术参考资料。</p>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>

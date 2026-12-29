@@ -7,3 +7,5 @@ The [installer](../tools/setup.ps1) connects client profiles to the [orchestrato
 For example, a project development skill can own implementation while [Behavioral Test Design](../core/skills/behavioral-test-design/SKILL.md) supplies only missing checks for an existing feature.
 
 The router can apply [lexical grounding](features/task-routing.md#lexical-grounding) between task classification and route resolution. The executor receives the original request and the YAML handoff.
+
+The active project's [workflow catalog](WORKFLOWS.md) can assign resources before candidate discovery for a specific phase. The router carries the chosen rule and paths with the task decision.

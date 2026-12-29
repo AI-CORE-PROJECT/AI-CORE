@@ -31,6 +31,8 @@ Return only a valid YAML block with the skill's six fields. Include only relevan
 
 The orchestrator uses the handoff internally alongside the original request, reuses it across phases, and shows the YAML to the user on request. Apply the [handoff length rule](../skills/lexical-grounding/SKILL.md#execution-steps) to preserve distinct requirements and exceptions in longer requests.
 
+Use the [final prompt comparison](../skills/lexical-grounding/SKILL.md#execution-steps) to catch deliverable-use requirements that could be lost during compression.
+
 - Pass blocking ambiguities to [Requirements and Design Direction](../skills/requirements-and-design-direction/SKILL.md) with the original wording so it can ask a focused question.
 - Pass supported mappings to the selected executor. For technical changes, [Software Engineering](software-engineering.md) can confirm inferred terms against the repository before acting.
 - Pass applicable behavioral checks to [Behavioral Test Design](../skills/behavioral-test-design/SKILL.md) when the selected workflow leaves a verification gap.

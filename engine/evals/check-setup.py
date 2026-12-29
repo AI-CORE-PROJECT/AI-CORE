@@ -15,7 +15,8 @@ def verify(base):
     user_dir = base / "user with spaces"
     checkout = user_dir / ".ai-core"
     launcher = "setup.cmd" if windows else "setup.sh"
-    for name in (launcher, "engine/tools/setup.ps1", "engine/tools/setup-backups.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/config.toml", "VERSION"):
+    uninstaller = "uninstall.cmd" if windows else "uninstall.sh"
+    for name in (launcher, uninstaller, "engine/tools/setup.ps1", "engine/tools/setup-backups.ps1", "engine/tools/migrate-user-resources.ps1", "ORCHESTRATOR.md", "engine/templates/config.toml", "VERSION"):
         target = checkout / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -48,13 +49,13 @@ def verify(base):
         "APPDATA": str(user_dir / "AppData" / "Roaming"),
     }
 
-    def run(*options, status=0, source=checkout, response=""):
-        script = str(source / launcher)
+    def run(*options, status=0, source=checkout, response="", program=launcher, process_env=env):
+        script = str(source / program)
         command = ["cmd.exe", "/d", "/c", "call", script] if windows else ["sh", script]
         result = subprocess.run(
             [*command, *options, "-WorkflowFile", str(entry)],
             cwd=base,
-            env=env,
+            env=process_env,
             capture_output=True,
             input=response,
             text=True,
@@ -91,6 +92,21 @@ def verify(base):
     assert all(f"{name} |" in detected for name in profiles)
     assert not entry.exists()
     assert not settings.exists()
+    empty_env = {
+        **env,
+        **{name: str(base / "undetected" / name) for name in (
+            "CODEX_HOME", "CLAUDE_CONFIG_DIR", "COPILOT_HOME", "GEMINI_CLI_HOME",
+            "KIRO_HOME", "VIBE_HOME", "XDG_CONFIG_HOME", "APPDATA",
+        )},
+    }
+    if windows:
+        empty_env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
+    undetected = run("-Mode", "Detect", process_env=empty_env)
+    if all("command on PATH: False | profile directory found: False" in line for line in undetected.splitlines()):
+        report = run(response="0\n", process_env=empty_env)
+        assert "No supported AI clients were detected." in report
+        assert "choose P and enter its installation folder or executable" in report
+        assert "Setup closed without installing a client" in report
     report = run(response="invalid\n0\n")
     assert "Setup Wizard" in report and "Choose a menu option" in report
     version = (checkout / "VERSION").read_text(encoding="utf-8").strip()
@@ -105,7 +121,8 @@ def verify(base):
         f"# Project workflow entry point\n{base / '.ai-core' / 'ORCHESTRATOR.md'}\n",
         encoding="utf-8",
     )
-    run("-SkipMigration", response="1,2,3,4\n")
+    report = run("-SkipMigration", response="1,2,3,4\n")
+    assert "Setup succeeded." in report and "Connected: Codex, Claude, Copilot, Gemini." in report
     assert {name: profiles[name].read_bytes() for name in ("Kiro", "Vibe")} == {
         name: before_install[name] for name in ("Kiro", "Vibe")
     }
@@ -137,6 +154,7 @@ def verify(base):
         assert "Could not find a Cursor executable" in report
         assert "7. Cursor (finish in Cursor settings)" in report
         assert "Cursor Settings > Rules > User Rules" in report
+        assert "Cursor setup is pending." in report
         assert str(checkout / "ORCHESTRATOR.md") in report
         assert "Cursor" not in entry.read_text(encoding="utf-8").splitlines()[2]
 
@@ -162,9 +180,21 @@ def verify(base):
         assert str(settings).encode() in content
         assert b"Only an explicit top-level true in valid TOML enables AI-CORE" in content
         assert b"If the key or file is missing, false, invalid, or unreadable" in content
-        assert content.index(str(checkout / "restrictions" / "restrictions.md").encode()) < content.index(str(entry).encode())
+        restriction_path = str(checkout / "restrictions" / "restrictions.md").encode()
+        assert content.index(restriction_path) < content.index(b"ai_core_enabled")
         assert b"regardless of the workflow activation setting" in content
+        assert b"SHA-256 fingerprint from the same bytes" in content
+        assert b"full verified text is still in the current session context and the current file fingerprint matches" in content
+        assert b"when the text or fingerprint is missing, when the fingerprint changes, or after a known edit" in content
+        assert b"If the policy cannot be read, pause task execution" in content
     run("-Client", ",".join(profiles))
+    claude = profiles["Claude"]
+    stale = installed["Claude"].replace(b"SHA-256 fingerprint", b"legacy fingerprint")
+    assert stale != installed["Claude"]
+    claude.write_bytes(stale)
+    report = run("-Client", "Codex", "-SkipMigration")
+    assert str(claude) in report, report
+    assert {name: path.read_bytes() for name, path in profiles.items()} == installed
     report = run("--doctor")
     assert all(f"{name} block OK" in report for name in profiles), report
     assert {name: path.read_bytes() for name, path in profiles.items()} == installed
@@ -295,6 +325,32 @@ def verify(base):
     run(response="R\n1\nRESTORE\n0\n")
     assert profiles["Codex"].read_bytes() == original["Codex"]
     assert (checkout / "agents/local/Codex/recoverable.toml").is_file()
+
+    before_uninstall = {name: path.read_bytes() for name, path in profiles.items()}
+    workflow_original = f"# Project workflow entry point\n{base / 'old checkout' / 'ORCHESTRATOR.md'}\n".encode()
+    entry.write_bytes(workflow_original)
+    settings.unlink()
+    roundtrip = profile_dirs["Codex"] / "agents" / "roundtrip.toml"
+    roundtrip.write_bytes(b"synthetic-agent")
+    partial = profiles["Claude"].read_bytes() + b"\n# >>> AI-CORE START >>>\n"
+    profiles["Claude"].write_bytes(partial)
+    report = run("-SkipMigration", response="1,2\n", status=1)
+    assert "Setup incomplete for Claude." in report and "ambiguous workflow markers" in report
+    profiles["Claude"].write_bytes(before_uninstall["Claude"])
+    run(program=uninstaller, response="1\nRESTORE\n")
+    assert entry.read_bytes() == workflow_original
+
+    run("-Client", "Codex,Claude", response="MOVE\n")
+    assert not roundtrip.exists()
+    assert settings.exists()
+    report = run(program=uninstaller, response="1\nRESTORE\n")
+    assert "Backup restored." in report
+    assert {name: path.read_bytes() for name, path in profiles.items()} == before_uninstall
+    assert entry.read_bytes() == workflow_original
+    assert not settings.exists()
+    assert roundtrip.read_bytes() == b"synthetic-agent"
+    assert not (checkout / "agents/local/Codex/roundtrip.toml").exists()
+    assert "Backup restored." in run(program=uninstaller, response="1\nRESTORE\n")
 
 
 if __name__ == "__main__":
