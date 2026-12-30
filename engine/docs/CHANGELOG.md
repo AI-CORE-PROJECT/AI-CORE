@@ -2,6 +2,16 @@
 
 ## 1.0
 
+- Add [first-use examples for `/scan` and `/bind`](GET_STARTED.md#map-personal-resources-to-a-project), including how to resolve duplicate names and check resource selection.
+
+- Use [`/bind`](features/task-routing.md#project-resource-map) to associate personal agents and skills with the active project across scans.
+
+- Add [`/scan`](features/task-routing.md#project-resource-map) to refresh a searchable map of personal resources in the user's cache for the active project.
+
+- Support [personal technology prefixes](features/task-routing.md#personal-technology-prefixes) to find relevant agents and skills across projects that share a stack.
+
+- Shorten the default context rules and document [tool selection and recovery](../core/skills/session-capabilities/references/context-budget.md#tool-selection-and-recovery) to avoid unnecessary discovery and duplicate actions after uncertain results.
+
 - Apply a shared [frontend and backend baseline](../core/skills/repository-changes/SKILL.md#frontend-and-backend-baseline) to implementation and review, including data boundaries, runtime behavior, and verification.
 
 - Apply [shared UI/UX rules](../core/skills/repository-changes/references/interface-visual-system.md#shared-uiux-rules) for layout, interaction states, accessible controls, and native field styling. Define an [icon library preference order](../core/skills/repository-changes/references/interface-visual-system.md#iconography) and when icons improve an interface.

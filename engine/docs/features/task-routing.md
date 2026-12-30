@@ -28,6 +28,8 @@ State access boundaries and non-goals when they help define the task. For exampl
 
 The [context budget guide](../../core/skills/session-capabilities/references/context-budget.md) covers noisy tools and long sessions. The default route uses focused reads, reuses unchanged evidence, and reports compact results with actual exit status. It keeps required checks in scope. Workspaces with usage telemetry can measure token and cache effects directly.
 
+When a known tool can complete the action within user and client requirements, use it directly. For a missing capability, search for the specific action or service. If a write returns an uncertain result, check the target before retrying. Follow [tool selection and recovery](../../core/skills/session-capabilities/references/context-budget.md#tool-selection-and-recovery) for these cases.
+
 For an existing, low-risk implementation with a known check and stable supported contracts, use the [fast implementation route](../../../ORCHESTRATOR.md#execution-modes). Keep project instructions and required checks in scope. Open deeper guidance when the change crosses a contract or integration boundary or when focused verification exposes an unresolved problem.
 
 Use [Application Migration](application-migration.md) for uncovered planning, implementation, or verification in a main stack upgrade or technology replacement. Project and personal resources keep their existing precedence.
@@ -35,6 +37,42 @@ Use [Application Migration](application-migration.md) for uncovered planning, im
 Use [Visual Reference Verification](../../core/skills/visual-reference-verification/SKILL.md) for uncovered icon and alignment checks when implementing or reviewing an interface from a screenshot or mockup. A visual pass requires comparison in a rendered view. If rendering is unavailable, deliver after feasible checks and treat the result as provisionally accepted unless the user asks for changes. Keep visual verification pending and continue with the user's next task.
 
 Run the [benchmark](results-benchmark.md) only on an explicit `/benchmark` invocation. It measures token use and outcomes in isolated trials. Ordinary tasks use the applicable project checks for verification.
+
+## Personal technology prefixes
+
+For a phase without an explicit assignment, identify relevant technologies from current project evidence. Start with the requested component and existing context. If needed, check its project rules, stack documentation, manifest, or framework configuration. In a repository with several stacks, use evidence from the component that owns the requested work.
+
+Look up the confirmed technology in [the personal agent index](../../../agents/README.md#technology-prefixes). A declared prefix narrows filename and skill directory discovery across the personal layers under [agents](../../../agents/README.md) and [skills](../../../skills/README.md), including their supported local and migrated folders. Filter matching resources by their header descriptions, triggers, and phase coverage before opening their bodies. Read the selected resource using the active client's capabilities.
+
+For example, with a personal mapping from Velquora to `vlq-`, a Velquora API change might select `vlq-api` for implementation and `vlq-api-checks` for verification if their metadata covers those phases. Use ordinary discovery for phases a prefix match leaves uncovered, or when technology evidence or a declared mapping is missing. Keep explicit assignments and project resource precedence.
+
+## Project resource map
+
+Use `/bind <resource> [purpose]` in the active project to associate an existing personal agent or skill with it, even before the first scan. Accept a filename stem, skill directory name, or exact checkout-relative resource file path. For example, `/bind session-checks verify session expiry` supplies a search cue. Confirm the project root and apply the same cache permission check as for a scan. Run the [resource-map tool](../../tools/resource-map.py) with each argument passed literally. Omit `--purpose` when absent.
+
+```text
+python <ai-core>/engine/tools/resource-map.py --project <project> bind session-checks --purpose "verify session expiry"
+```
+
+If several paths match, ask which path to bind. Report the verified path and project on success. Repeating the command with a purpose updates the existing cue. Bindings survive scans and are inactive while their file is missing. Clearing the cache removes manual associations. Prefer relevant bound candidates for unassigned phases and verify task fit before use.
+
+Run `/scan` in the project to refresh a searchable map of personal agents and skills. Confirm the active project root. Identify the stack from existing context or focused project documentation, manifest, and configuration reads. Use component-relative paths in a multi-stack project. Pass only confirmed technologies and declared personal prefixes. When technology evidence is missing, still index the resources for name and metadata search.
+
+Before writing the user cache, apply [Permission Rules](../../core/skills/permission-rules/SKILL.md) for `edit_outside_workspace`. The explicit command requests a refresh of that project's map. Run the [local resource-map tool](../../tools/resource-map.py) with the absolute project root. The following example illustrates repeatable `--stack` and optional `--prefix` arguments.
+
+```text
+python <ai-core>/engine/tools/resource-map.py --project <project> scan --stack apps/web ExampleFramework --prefix ExampleFramework exf-
+```
+
+The map is stored under `%LOCALAPPDATA%/AI-CORE/cache/projects/` on Windows, `~/Library/Caches/AI-CORE/projects/` on macOS, and `${XDG_CACHE_HOME:-~/.cache}/ai-core/projects/` on Linux. Each project has a directory keyed by its canonical path, containing `resource-map.json`. The scan reuses unchanged metadata and drops entries for removed resources. It uses filenames and available routing metadata without modifying resource files. Native TOML metadata requires Python 3.11 or later. On older supported versions those agents are indexed by filename. The map contains local paths and short metadata. Keep it local.
+
+For a phase without an explicit assignment, query an existing map when it can narrow personal resource discovery. Pass the affected component and a short query describing the task and phase. Use the results as candidates and read only the resources selected for the task. Confirm their relevance in their current definitions. Preserve project precedence and use ordinary discovery for gaps, an outdated map, or an unavailable tool. Reserve cache writes for explicit `/scan` and `/bind` requests.
+
+```text
+python <ai-core>/engine/tools/resource-map.py --project <project> find "session expiry verification" --component apps/web
+```
+
+Return the map location and resource count after a successful scan. Report missing stack evidence or execution limits when they affect the map. A cache entry can be regenerated by running `/scan` again.
 
 ## Task continuity and workflow diagnosis
 

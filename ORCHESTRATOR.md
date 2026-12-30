@@ -3,10 +3,9 @@
 ## Rule #0 · Token & Context Budget
 
 - Before routing, check the top-level `ai_core_enabled` if it was not checked for this task. Only an explicit `true` in valid TOML enables the workflow. Otherwise, use the client defaults and other applicable instructions.
-- **Reuse before reading.** Start from current context, including verified evidence from earlier runs when it is available, relevant, and current for this project. If it is sufficient, proceed directly. Consult project documentation only for a specific missing fact, convention, or required check. A new phase, follow-up, or handoff alone gives no reason to reload a source. Carry only the relevant fact, source location, and any freshness constraint forward.
-- **Load on demand.** Open a source only for a current decision, task step, or required check. Start with the requested paths, applicable override, and required project rules. Discover by index or bounded metadata, then open the smallest relevant section of the selected resource. Keep examples, adoption guides, manual tests, and troubleshooting on explicit request. Preserve scope, permissions, and required checks.
-- **Stop when the evidence is sufficient.** Treat context, model calls, and tool output as finite. Before expanding, identify the missing information and the decision or check it will support. Bound the result, stop discovery when you can proceed reliably, and run the checks required by the task.
-- **Refresh narrowly.** Reopen only when relevant content changed or may be stale, the earlier evidence is missing, or a new dependency or check needs information outside the previous read. Inspect the affected hunk or section first. Apply [context reuse and continuity](engine/core/skills/session-capabilities/references/context-budget.md) for handoffs, compaction, and large outputs.
+- **Reuse current evidence.** Carry the relevant fact, source, and freshness constraint across phases. Refresh only what changed, may be stale, or is missing. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for handoffs, compaction, and large outputs.
+- **Load on demand.** Start with requested paths, applicable overrides, and required rules. Use bounded metadata and focused reads for a specific decision or check. Keep examples, adoption guides, manual tests, and troubleshooting on explicit request. Stop discovery once the evidence supports the next step and complete required checks.
+- **Use the available route.** Follow user and client tool requirements. Use a known suitable tool directly. If a capability is missing or a failure leaves execution uncertain, apply [tool selection and recovery](engine/core/skills/session-capabilities/references/context-budget.md#tool-selection-and-recovery).
 
 ## Priority and context
 
@@ -52,5 +51,7 @@ Carry a compact routing decision in task context: intent, deliverables, mode, ap
 Before selecting resources for a required phase, including a verification phase identified later, check the active project's `docs/WORKFLOWS.md` if present. Reuse current entries or inspect headings and `Rule` lines before opening a matching entry. Apply the [project workflow contract](engine/docs/WORKFLOWS.md#selection-and-execution) to use its explicit assignments before searching for candidates. Keep the matched rule and resource paths in the routing decision. Use the usual route when no entry matches.
 
 Use the central [agents](agents/README.md) and [skills](skills/README.md) directories, including their local subdirectories and migrated profile folders. Discover native TOML or JSON agents by filename and bounded name and description fields, then use selected definitions within the active client's capabilities.
+
+For `/scan`, `/bind`, or cached personal resource discovery, use the [project resource map](engine/docs/features/task-routing.md#project-resource-map). Use [personal technology prefixes](engine/docs/features/task-routing.md#personal-technology-prefixes) when relevant.
 
 Provide a [routing trace or workflow diagnosis](engine/core/skills/session-capabilities/references/workflow-continuity.md#diagnose-the-workflow) on request.

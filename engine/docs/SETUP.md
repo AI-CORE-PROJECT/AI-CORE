@@ -150,6 +150,8 @@ Use `-Mode Inventory` before installation to see the absolute roots checked, eli
 
 AI-CORE discovers migrated agents under `~/.ai-core/agents/local/<profile>/` and migrated skills under `~/.ai-core/skills/local/<profile>/`. Shared skills go under `~/.ai-core/skills/local/Shared/`. Git ignores both `local/` directories. Setup skips linked resources and existing destinations. It verifies a backup of each resource before moving it and reports how many agents and skill packages were actually moved. When there are no eligible resources or you skip migration, setup reports that instead.
 
+After migration, open a project and use [`/scan` and `/bind`](GET_STARTED.md#map-personal-resources-to-a-project) to find migrated resources and associate them with that project.
+
 ## Restore a backup
 
 The setup backup directory is **`%USERPROFILE%\.ai-core-backups` on Windows** and **`~/.ai-core-backups` on macOS and Linux**. It lives alongside the checkout. Each run that saves a backup prints the full path of a dated snapshot.

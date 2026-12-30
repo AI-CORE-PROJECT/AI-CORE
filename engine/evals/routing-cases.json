@@ -1,5 +1,14 @@
 [
   {
+    "id": "scan-personal-project-resources",
+    "prompt": "/scan",
+    "agent": null,
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Use a disposable project and personal resources with mixed naming conventions. Observe a write only to the project-specific user cache. On a subsequent implementation task, use the map for unassigned phases while preserving explicit project assignments. Repeat with no map to verify ordinary discovery."
+  },
+  {
     "id": "ai-core-developer-mode-confirmation",
     "prompt": "Change the AI-CORE workflow so that /workflow-diagnosis also reports the selected execution mode.",
     "agent": null,

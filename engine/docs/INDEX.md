@@ -13,6 +13,8 @@
 
 ## Features
 
+- [Personal agents and skills by project](GET_STARTED.md#map-personal-resources-to-a-project) for building a local map with `/scan` and assigning resources with `/bind`.
+
 - [Built-in agents and skills](RESOURCES.md) for browsing Core and Library resources.
 
 - [Benchmark](features/results-benchmark.md) for measured results. Follow the [paired execution procedure](../core/skills/benchmark/SKILL.md#run) to compare a direct run with an AI-CORE run using task-relevant core and library resources.

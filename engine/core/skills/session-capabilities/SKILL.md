@@ -28,7 +28,7 @@ The active session context, required capabilities, and available tools and permi
 
 ### Tool choice and evidence
 
-Before relying on a capability, verify the one fact that could invalidate the plan. For example, check whether the active checkout is writable before scaffolding, whether the test runner is reachable before reporting tests, or whether the remote preview can reach the app before promising a browser check.
+Before relying on a capability, verify the one fact that could invalidate the plan. Use [tool selection and recovery](references/context-budget.md#tool-selection-and-recovery) for deferred discovery, recoverable failures, and operations with uncertain results.
 
 | Observation | Resulting choice |
 | --- | --- |

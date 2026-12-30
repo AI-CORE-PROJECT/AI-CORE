@@ -37,6 +37,14 @@ AI-CORE checks the project's instructions and selects relevant agents and skills
 
 The [benchmark results](engine/docs/features/results-benchmark.md) compare token use and acceptance checks on matched tasks and describe what the trials measured.
 
+## Use your own agents and skills
+
+Open the project in a connected coding client and send `/scan` in chat. AI-CORE builds a searchable map of your personal agents and skills for that project. The map lives in your user cache, outside the repository.
+
+If a resource is hard to find by name, give it a project-specific purpose. For example, if you have a skill named `session-checks`, send `/bind session-checks verify session expiry`. AI-CORE can then find it by that purpose. The association survives later scans.
+
+See [how to use `/scan` and `/bind`](engine/docs/GET_STARTED.md#map-personal-resources-to-a-project) for examples and requirements.
+
 ## Supported clients
 
 - **Automatic setup:** Codex CLI and IDE, Claude Code, GitHub Copilot CLI and VS Code, Gemini CLI, Kiro IDE and CLI, and Vibe Code CLI.

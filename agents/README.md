@@ -2,9 +2,15 @@
 
 Keep personal agents for use across projects in this directory. List active user agents by relative path and one activation cue. Use `local/` for files Git should ignore.
 
+Use [`/scan`](../engine/docs/features/task-routing.md#project-resource-map) from a project to index existing personal agents and skills with their available metadata.
+
 Use `/learn <user explanation>` to [check whether a successful practice needs a personal agent](../engine/core/agents/agent-skill-authoring.md).
 
 See [user-layer discovery](../ORCHESTRATOR.md#task-routing) when routing native client agents moved into AI-CORE.
+
+## Technology prefixes
+
+Declare shared prefixes here for both personal agents and [personal skills](../skills/README.md). Use one bullet per confirmed mapping in the form `- Technology → prefix-`. For example, `- Velquora → vlq-` illustrates the format. Follow [personal technology prefixes](../engine/docs/features/task-routing.md#personal-technology-prefixes) when choosing resources for a project.
 
 ## Routing header
 

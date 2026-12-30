@@ -37,6 +37,23 @@ For a first writable task, give the assistant one behavior to change and an obse
 
 If you also want a Git commit, include it in the request and ask the assistant to report the resulting subject and hash. Add the remote and destination branch when you want the change published. See [Git permissions and commit conventions](SETUP.md#global-permissions).
 
+### Map personal resources to a project
+
+With AI-CORE enabled, open the target project and send these commands in your coding assistant's chat. The map tool needs Python 3.9 or later and [permission to write the user cache](SETUP.md#global-permissions). It searches the [personal resource folders](SETUP.md#migrate-personal-agents-and-skills), including migrated profiles. Existing files and headers can stay as they are.
+
+| What you want to do | Example message |
+| --- | --- |
+| Create the map or refresh it after adding, editing, or removing resources | `/scan` |
+| Associate an existing agent with this project | `/bind api-reviewer` |
+| Help AI-CORE find a skill by the task it handles | `/bind session-checks verify session expiry` |
+| Pick a specific file when names overlap | `/bind skills/local/session-checks/SKILL.md verify session expiry` |
+
+Replace the example names with your agent's filename without its extension or your skill's directory name. File paths are relative to the AI-CORE installation. You can use `/bind` before the first scan. Repeat it with a new purpose to update the search cue.
+
+After `/scan`, check the reported resource count and map location. Try a related task such as “Check what happens when a session expires.” Ask `/workflow-diagnosis` to see which resources the assistant used. A binding helps rank candidates when they fit the task. Explicit project assignments take priority.
+
+Each project path has a separate [local map](features/task-routing.md#project-resource-map). Running `/scan` preserves manual bindings. Clearing the cache removes them, so you will need to repeat `/bind` to restore them.
+
 ## Start a team pilot
 
 Start with one project-owned workflow and one team-approved client. Where shared rules and default settings need their own version history, use the [organization fork guide](FORKS.md) for customizing and maintaining a fork under the MIT License. Keep branch protection, credentials, tool restrictions, and other enforceable controls in the systems that own them.

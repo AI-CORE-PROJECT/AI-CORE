@@ -1,6 +1,6 @@
 # Context Budget
 
-Apply [reuse before reading](../../../../../ORCHESTRATOR.md#rule-0--token--context-budget) at every phase. Keep the user's goal, permissions, and required checks in scope.
+Apply the [orchestrator's context rules](../../../../../ORCHESTRATOR.md#rule-0--token--context-budget) at every phase. Keep the user's goal, permissions, and required checks in scope.
 
 ## Context reuse
 
@@ -19,9 +19,14 @@ Apply [reuse before reading](../../../../../ORCHESTRATOR.md#rule-0--token--conte
 | Repository reads | Start with scoped paths, file lists, definitions, and line matches. Open the smallest section that establishes the behavior. Reuse the read until the relevant content changes. After an edit, inspect the diff and affected paths instead of reloading the same bodies. Expand the read when a caller, dependency, or failure crosses the first scope. |
 | Searches and diffs | Search the intended source directories first, with result and output limits. Exclude dependency trees, generated files, caches, and snapshots unless relevant. Use the diff summary and names first, then inspect hunks by path or behavior. Read lockfile sections only when the dependency question requires them. |
 | Tests and logs | Run the checks required by the task, choosing narrow tests first where they establish the behavior. Prefer a quiet or structured reporter. When full output is needed for diagnosis, capture it in authorized local temporary storage and return the command, true exit code, result counts, and the first actionable failures with locations. Preserve enough error context to explain the cause. Expand relevant failures on demand. |
-| Tools and connectors | Discover and load only the tools and resources needed for the action when the host supports deferred discovery. Use the smallest relevant query or result window. Treat schemas already injected by the host as a client capability, and avoid reprinting them in the conversation. |
 | Documents and images | Search headings, sections, and passages first. Read the directly relevant source and enough surrounding information to check meaning. Inspect the relevant frame or crop when it answers the question. Use the complete view for layout, cross-reference, or evidence that depends on the surrounding material. |
 | Code edits and output | Apply targeted changes in the workspace. Separate discovery from execution for tasks with material uncertainty. Show a patch or relevant excerpt when needed and provide the complete artifact when requested. |
+
+## Tool selection and recovery
+
+1. Identify the action and the result needed to proceed. Follow user and client tool requirements. If an available tool meets them, use it directly with a scoped request and bounded results. If a capability is missing, query available tool metadata for the action or named service and load only the matching tool definition. Reuse definitions already in context.
+2. Batch independent reads when the client supports it and keep dependent calls in order. Prefer one scoped operation when it provides all the evidence needed. Reuse its result for subsequent steps while it remains current.
+3. Use the reported failure to choose the next step. Retry when there is a specific recoverable cause. For a write or an external action with an uncertain result, check the target state before retrying or switching tools. Use an equivalent permitted fallback if the selected tool cannot complete the action. If access or authorization still blocks the task, report the exact missing capability and preserve completed work.
 
 ## Continuity
 
