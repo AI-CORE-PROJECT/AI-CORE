@@ -4,35 +4,53 @@ Apply the [orchestrator's context rules](../../../../../ORCHESTRATOR.md#rule-0--
 
 ## Context reuse
 
-1. **Keep the useful evidence.** For a fact needed later, retain the source path and section or symbol, the fact or short exact excerpt, and the relevant revision or change boundary when known. Carry permissions and unresolved choices separately. Keep this in current task context, with no separate file for ordinary work.
-2. **Check coverage first.** If current context answers the next question, proceed. This includes evidence from prior executions that is actually available and still applies to the same project and relevant version or files. For an answer or edit that can proceed on that basis, skip fresh documentation lookup. If the context leaves a gap, consult the specific project reference that can resolve it. Apply current project instructions and required checks. When a new question remains, identify what is missing and start with metadata, a heading, or a scoped search. Open a complete source only when the task needs the complete source or a smaller read cannot establish the result.
-3. **Refresh only what is stale or missing.** After a known edit, inspect the affected section or diff. If freshness is uncertain across sessions, compare relevant revisions or file fingerprints where available. If an exact rule, contract, or check result was lost during compaction, recover only that source section. Once the evidence is current, reuse it again.
+Keep the following evidence in task context across phases. Refresh only missing or stale facts, including after compaction.
+
+- **Route** retains intent, mode, deliverables, lexical handoff, selected rules and resources, and required checks. Revisit when scope, rules, or evidence changes.
+- **Sources** retain the path, section or symbol, relevant fact, and revision or change boundary. After edits, inspect the affected diff. If freshness is uncertain, compare fingerprints or revisions.
+- **Verification** retains the command, exit status, brief outcome, and covered inputs. Rerun affected checks if inputs or environment changed or freshness is uncertain. Keep trusted local [check receipts](../../../../docs/DEVELOPMENT.md) by path and let the checker compare inputs.
+
+## Batched discovery
+
+Use available client tools directly. Group independent reads, keeping prerequisites first. Start with metadata, symbols, or scoped paths. Exclude generated files, caches, dependencies, and snapshots unless relevant. Use complete sources when required, including the mandatory policy under the entry rules.
+
+For local Python reads, use [read-excerpts.py](../../../../tools/read-excerpts.py) with literal paths. Choose by what is already known.
+
+| Need | Command options |
+| --- | --- |
+| Known lines | Repeat `--read PATH START END` with inclusive one-based coordinates, up to 120 requested lines. Each file opens once. Add `--grouped` for nearby or overlapping ranges. |
+| Known text | Repeat `--file PATH` and `--search TEXT` for case-sensitive literal matches. Each distinct pattern gets five matches by default with two lines on either side. Adjust `--limit` (1-10) and `--context` (0-5) within 120 potential lines before merging. |
+| Repeated ranges | Start with `--fingerprints`. Use `--known PATH START END SHA256` only while the prior text remains in context. Mix with `--read` for new ranges. Matching ranges return `unchanged`, others return text and a new fingerprint. |
+
+Grouped output shares consecutive lines in `blocks` by file. Use each block's `start` and the inclusive `ranges` to recover excerpts. Multiple patterns automatically group matches and report `patterns` and `match_line`. Searches stop at their limits and omit unmatched files. Failed reads preserve other results and return a nonzero exit code.
+
+Short ranges indicate end of file. Inspect any material text beyond the 512-character display limit on `clipped_lines`. Fingerprints cover full decoded lines within the requested coordinates. Confirm locations after edits that can move headings or symbols.
 
 ## Stop conditions
 
-- A clear answer with current evidence can be delivered immediately. For a scoped change, stop discovery once the affected behavior, applicable constraints, and check are known. For complex work, expand only when a dependency, failure, or required check leaves a material gap.
-- Bound each query or tool result to the question it must answer. Keep relevant paths, commands, exit codes, and actionable evidence. If more analysis is needed, narrow the next read to the unresolved point. Reuse scoped excerpts and verified results rather than copying full outputs into plans or handoffs.
-- Completion depends on the requested outcome and applicable verification. When a resource limit blocks a required check, report the exact missing evidence and mark the result as unverified.
+Stop discovery when current evidence supports the next decision and required checks. Expand only for unresolved dependencies, failures, or verification gaps. Use relevant excerpts for text and crops or frames for local visual questions. Check the full view for layout or cross-references. Deliver complete artifacts when requested. Mark blocked verification and its missing evidence explicitly.
 
-| Context source | Working rule |
-| --- | --- |
-| Repository reads | Start with scoped paths, file lists, definitions, and line matches. Open the smallest section that establishes the behavior. Reuse the read until the relevant content changes. After an edit, inspect the diff and affected paths instead of reloading the same bodies. Expand the read when a caller, dependency, or failure crosses the first scope. |
-| Searches and diffs | Search the intended source directories first, with result and output limits. Exclude dependency trees, generated files, caches, and snapshots unless relevant. Use the diff summary and names first, then inspect hunks by path or behavior. Read lockfile sections only when the dependency question requires them. |
-| Tests and logs | Run the checks required by the task, choosing narrow tests first where they establish the behavior. Prefer a quiet or structured reporter. When full output is needed for diagnosis, capture it in authorized local temporary storage and return the command, true exit code, result counts, and the first actionable failures with locations. Preserve enough error context to explain the cause. Expand relevant failures on demand. |
-| Documents and images | Search headings, sections, and passages first. Read the directly relevant source and enough surrounding information to check meaning. Inspect the relevant frame or crop when it answers the question. Use the complete view for layout, cross-reference, or evidence that depends on the surrounding material. |
-| Code edits and output | Apply targeted changes in the workspace. Separate discovery from execution for tasks with material uncertainty. Show a patch or relevant excerpt when needed and provide the complete artifact when requested. |
+## Scoped Git changes
+
+For review or resumption, run [read-changes.py](../../../../tools/read-changes.py) from the repository root with `-- PATH ...`. It returns Git porcelain status, detected renames, and separate staged and unstaged previews. Read relevant untracked files separately. Git summarizes binaries. For `omitted_files` or `omitted_bytes`, narrow paths or raise `--max-files` (24) or `--max-bytes` (4096 per diff). Refresh affected paths after concurrent changes.
+
+## Batched checks
+
+Prefer quiet or structured output. For noisy independent checks, use [run-checks.py](../../../../tools/run-checks.py) with literal arguments. Use `--jobs` only for safe concurrency. Keep dependent or interactive checks separate.
+
+```sh
+python engine/tools/run-checks.py --jobs 2 -- python engine/evals/check.py --next git diff --check
+```
+
+Keep command, duration, exit status, available counts, and actionable failures with locations. The runner reports launch errors separately and exits on completion with the first failure status in command order. Open its local failure log only if the excerpt leaves a gap. Use authorized local storage and avoid exposing secrets.
 
 ## Tool selection and recovery
 
-1. Identify the action and the result needed to proceed. Follow user and client tool requirements. If an available tool meets them, use it directly with a scoped request and bounded results. If a capability is missing, query available tool metadata for the action or named service and load only the matching tool definition. Reuse definitions already in context.
-2. Batch independent reads when the client supports it and keep dependent calls in order. Prefer one scoped operation when it provides all the evidence needed. Reuse its result for subsequent steps while it remains current.
-3. Use the reported failure to choose the next step. Retry when there is a specific recoverable cause. For a write or an external action with an uncertain result, check the target state before retrying or switching tools. Use an equivalent permitted fallback if the selected tool cannot complete the action. If access or authorization still blocks the task, report the exact missing capability and preserve completed work.
+Follow user and client tool requirements. Reuse known capabilities. When one is missing, search tool metadata for the specific action and load only the matching definition. Retry recoverable failures after identifying the cause. Check the target after uncertain writes or external actions before retrying or switching tools. Use a permitted fallback or report the exact missing capability and preserve completed work.
 
 ## Continuity
 
-Before compaction or a planned handoff, keep a short record of the objective, accepted decisions, changed paths or revision, checks and their results, current blocker, and next step. Preserve open user decisions and relevant permissions. Keep source locations and relevant freshness information for decisions and checks still needed. Resume from that state after compaction and recover only evidence that is missing or needs refresh. Continue in the current session where it remains suitable. Use a new session only when the user's workflow or the host's limits make that necessary.
-
-Use [Workflow Continuity](workflow-continuity.md#save-a-task) when the user asks to save that state across sessions.
+Before compaction or handoff, supplement the [current evidence](#context-reuse) with accepted decisions, relevant permissions, open questions, blockers, and the next step. Resume from that state. Stay in the current session unless the user workflow or host requires another. Use [Workflow Continuity](workflow-continuity.md#save-a-task) for requested cross-session checkpoints.
 
 ## Client-controlled costs
 

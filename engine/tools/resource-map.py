@@ -7,13 +7,17 @@ import os
 import re
 import sys
 import tempfile
+from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from runpy import run_path
 
 CORE = Path(__file__).resolve().parents[2]
 SCHEMA = 1
 FIELDS = ("name", "description", "triggers", "covers", "role")
-read_header = run_path(str(Path(__file__).with_name("read-headers.py")))["read_header"]
+header_tools = run_path(str(Path(__file__).with_name("read-headers.py")))
+read_header = header_tools["read_header"]
+compact_resource = header_tools["compact_resource"]
 
 
 def cache_file(project):
@@ -48,10 +52,14 @@ def read_map(path, project):
             and isinstance(data["resources"], dict)
             and isinstance(data["stack"], list)
         ):
-            return data
-    except (FileNotFoundError, UnicodeError, ValueError, AttributeError, KeyError, TypeError):
-        pass
-    return {"schema": SCHEMA, "project": str(project), "resources": {}, "stack": []}
+            return data, "available"
+    except FileNotFoundError:
+        status = "missing"
+    except (UnicodeError, ValueError, AttributeError, KeyError, TypeError):
+        status = "invalid"
+    else:
+        status = "invalid"
+    return {"schema": SCHEMA, "project": str(project), "resources": {}, "stack": []}, status
 
 
 def candidates():
@@ -185,35 +193,105 @@ def bind(data, resource, purpose):
     return key
 
 
-def search(data, query, component, limit):
-    terms = tokens(query)
+def search(data, query, component, limit, *, discarded=None, tokenize=tokens):
+    terms = tokenize(query)
     scope = Path(component)
     technologies = {
         tech for directory, tech in data["stack"] if scope.is_relative_to(Path(directory))
     }
-    matches = []
+    bindings = data.get("bindings", {})
+    ranked = []
     for key, entry in data["resources"].items():
+        text = " ".join([key, *(entry.get(field, "") for field in FIELDS)])
+        purpose = bindings.get(key)
+        overlap = terms & tokenize(text + " " + (purpose or "")) if terms else terms
+        tech = technologies.intersection(entry["technologies"])
+        bound = purpose is not None
+        if overlap or tech or bound:
+            score = (bound and bool(overlap), len(overlap), bound, len(tech))
+            ranked.append((score, key, entry, purpose, overlap, tech))
+
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    matches = []
+    for _, key, entry, purpose, overlap, tech in ranked:
         path = (CORE / key).resolve()
         if not path.is_relative_to(CORE):
+            if discarded is not None:
+                discarded["outside_checkout"] += 1
             continue
         try:
             info = path.stat()
         except FileNotFoundError:
+            if discarded is not None:
+                discarded["missing"] += 1
             continue
         if entry["stamp"] != [info.st_mtime_ns, info.st_size]:
+            if discarded is not None:
+                discarded["changed"] += 1
             continue
-        text = " ".join([key, *(entry.get(field, "") for field in FIELDS)])
-        purpose = data.get("bindings", {}).get(key)
-        overlap = terms & tokens(text + " " + (purpose or ""))
-        tech = technologies.intersection(entry["technologies"])
-        if overlap or tech or purpose is not None:
-            score = (purpose is not None and bool(overlap), len(overlap), purpose is not None, len(tech))
-            result = {k: v for k, v in entry.items() if k != "stamp"}
-            if purpose is not None:
-                result.update(bound=True, purpose=purpose)
-            matches.append((score, key, {"path": str(path), **result}))
-    matches.sort(key=lambda item: item[0], reverse=True)
-    return [result for _, _, result in matches[:limit]]
+        result = {k: v for k, v in entry.items() if k != "stamp"}
+        if purpose is not None:
+            result.update(bound=True, purpose=purpose)
+        if discarded is not None:
+            result["match"] = {
+                "terms": sorted(overlap),
+                "technologies": sorted(tech),
+                "project_binding": purpose is not None,
+            }
+        matches.append({"path": str(path), **result})
+        if len(matches) == limit:
+            break
+    return matches
+
+
+def search_phases(data, map_status, phases, limit):
+    names = [name for name, _, _ in phases]
+    if len(names) != len(set(names)) or any(not name.strip() for name in names):
+        raise ValueError("Phase names must be nonempty and unique")
+    if any(not tokens(query) for _, query, _ in phases):
+        raise ValueError("Each phase needs a query with at least one search term")
+    tokenize = lru_cache(maxsize=None)(tokens)
+    results = []
+    for name, query, component in phases:
+        discarded = Counter()
+        candidates = search(data, query, component, limit, discarded=discarded, tokenize=tokenize)
+        if map_status != "available":
+            status = "map_unavailable"
+        elif discarded:
+            status = "discarded_candidates"
+        elif candidates:
+            status = "candidates"
+        else:
+            status = "no_matches"
+        results.append({
+            "phase": name,
+            "status": status,
+            "candidates": candidates,
+            "discarded": dict(discarded),
+        })
+    return {"map_status": map_status, "phases": results}
+
+
+def compact_phases(result):
+    resources = []
+    indexes = {}
+    for phase in result["phases"]:
+        references = []
+        for candidate in phase["candidates"]:
+            path = Path(candidate["path"]).relative_to(CORE)
+            resource = compact_resource(path, candidate)
+            key = tuple(resource.items())
+            if key not in indexes:
+                indexes[key] = len(resources)
+                resources.append(resource)
+            reference = {"resource": indexes[key]}
+            reference.update({field: value for field, value in candidate["match"].items() if value})
+            references.append(reference)
+        phase["candidates"] = references
+        if not phase["discarded"]:
+            del phase["discarded"]
+    result["resources"] = resources
+    return result
 
 
 def main():
@@ -230,13 +308,18 @@ def main():
     find.add_argument("query")
     find.add_argument("--component", default=".")
     find.add_argument("--limit", type=int, default=8, choices=range(1, 21), metavar="1-20")
+    phases = commands.add_parser("find-phases")
+    phases.add_argument("--phase", action="append", nargs=3, required=True,
+                        metavar=("NAME", "QUERY", "COMPONENT"))
+    phases.add_argument("--limit", type=int, default=3, choices=range(1, 21), metavar="1-20")
+    phases.add_argument("--compact", action="store_true", help="Share minimal candidate metadata across phases")
     args = parser.parse_args()
     try:
         project = args.project.resolve(strict=True)
         if not project.is_dir():
             raise ValueError("Project must be a directory")
         path = cache_file(project)
-        data = read_map(path, project)
+        data, map_status = read_map(path, project)
         if args.action == "bind":
             key = bind(data, args.resource, args.purpose)
             write_map(path, data)
@@ -252,11 +335,16 @@ def main():
             if updated != data or not path.is_file():
                 write_map(path, updated)
             result = {"map": str(path), "resources": len(updated["resources"]), "reused": reused}
-        else:
+        elif args.action == "find":
             result = search(data, args.query, args.component, args.limit)
+        else:
+            result = search_phases(data, map_status, args.phase, args.limit)
+            if args.compact:
+                result = compact_phases(result)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps(result, ensure_ascii=True))
+    separators = (",", ":") if args.action == "find-phases" and args.compact else None
+    print(json.dumps(result, ensure_ascii=True, separators=separators))
 
 
 if __name__ == "__main__":

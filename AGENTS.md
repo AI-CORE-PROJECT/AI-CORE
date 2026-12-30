@@ -4,6 +4,8 @@ Before task actions, verify and apply [restrictions/restrictions.md](restriction
 
 Before routing through AI-CORE, check the top-level `ai_core_enabled` boolean in local `config.toml`. Only an explicit `true` in valid TOML enables the workflow. Otherwise, continue under the other applicable project and client instructions. When enabled, route project work through [ORCHESTRATOR.md](ORCHESTRATOR.md). Reuse it when already in context. Write project files and setup messages in English.
 
+With Python 3.11 or later, [read-startup.py](engine/tools/read-startup.py) can combine these reads. Pass `--known-policy SHA256` only if the full verified policy is still in context and there has been no known edit. If the result includes policy text, apply it before loading the workflow or taking task actions. Use `--workflow-in-context` only when the installed entry and this checkout's workflow can be reused. Otherwise pass the installed entry via `--entry PATH` once the policy is verified. Use the regular reads if the helper is unavailable.
+
 ## Developer mode
 
 Before any requested change to AI-CORE itself, read the current top-level `ai_core_dev` from its checkout's `config.toml`. This gate covers changes to the checkout, its configuration, and installed AI-CORE workflow or activation instructions, including changes made through tools or delegation. It applies independently of workflow activation. Read-only work and ordinary changes to other projects do not require developer mode.

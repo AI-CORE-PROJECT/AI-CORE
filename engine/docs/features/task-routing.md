@@ -10,7 +10,7 @@ Classify the requested outcome before selecting resources. A request to document
 
 Try the current context first, including relevant, current evidence from earlier runs that is available to the client. Consult project documentation when this evidence leaves a specific gap or a required procedure calls for it. Load only the metadata or sections needed for the current phase and refresh the relevant part when evidence is stale or missing. See [Context Budget](../../core/skills/session-capabilities/references/context-budget.md#context-reuse).
 
-Keep a short routing decision in the task context. Carry the original request, selected intent and mode, deliverables, applicable checks, and any lexical handoff into later phases. Reuse prior reads and verify inferred terms where they affect behavior. Revise the decision when scope, evidence, or requirements materially change.
+Keep a short routing decision in the task context. Carry the original request, selected intent and mode, deliverables, applicable checks, and any lexical handoff into later phases. Use [batched discovery and phase evidence](../../core/skills/session-capabilities/references/context-budget.md#batched-discovery) for scoped reads and verification reuse. Verify inferred terms where they affect behavior. Revise the decision when scope, evidence, or requirements materially change.
 
 A [user meta-orchestrator](#user-meta-orchestrators) owns its internal routing.
 
@@ -37,6 +37,13 @@ Use [Application Migration](application-migration.md) for uncovered planning, im
 Use [Visual Reference Verification](../../core/skills/visual-reference-verification/SKILL.md) for uncovered icon and alignment checks when implementing or reviewing an interface from a screenshot or mockup. A visual pass requires comparison in a rendered view. If rendering is unavailable, deliver after feasible checks and treat the result as provisionally accepted unless the user asks for changes. Keep visual verification pending and continue with the user's next task.
 
 Run the [benchmark](results-benchmark.md) only on an explicit `/benchmark` invocation. It measures token use and outcomes in isolated trials. Ordinary tasks use the applicable project checks for verification.
+
+## Resource discovery and delivery
+
+- For named resources, search project, personal, then core. Personal resources include local subdirectories and migrated profile folders. For native TOML or JSON agents, start with filenames and bounded name and description fields, then use selected definitions within client capabilities. Use the [project resource map](#project-resource-map) for `/scan`, `/bind`, and cached personal discovery. Apply [technology prefixes](#personal-technology-prefixes) where relevant.
+- For onboarding, documentation coverage or setup, or a gap that blocks work, use [documentation preflight](../../core/skills/project-documentation-setup/references/preflight.md). Missing completion markers alone leave setup pending during routine implementation. Use [documentation terminology](../../core/skills/lexical-grounding/SKILL.md#documentation-terminology) for new or expanded documentation.
+- For frontend or backend code, apply the [frontend and backend baseline](../../core/skills/repository-changes/SKILL.md#frontend-and-backend-baseline) during implementation and review. For new or substantially expanded hand-written source, apply [source file organization](../../core/skills/repository-changes/SKILL.md#source-file-organization) in all implementation modes. For interface code, layouts, and component specifications, apply the [shared UI/UX rules](../../core/skills/repository-changes/references/interface-visual-system.md#shared-uiux-rules).
+- For complex work, split phases where intermediate results could change the next step. Carry forward only relevant results, evidence, and unresolved constraints. Update the plan when findings change it. For unresolved scope, use confirmed conventions and working examples after checking fit. Where evidence is sparse, state the applicability, trade-offs, and verification for the proposed pattern before resolving a material choice.
 
 ## Personal technology prefixes
 
@@ -71,6 +78,39 @@ For a phase without an explicit assignment, query an existing map when it can na
 ```text
 python <ai-core>/engine/tools/resource-map.py --project <project> find "session expiry verification" --component apps/web
 ```
+
+When several uncovered phases are already known, query them together with `find-phases`. Pass each phase name, query, and component as separate literal arguments. Use `.` for the project root. Confirm explicit project assignments first and omit those phases. Defer any phase whose scope depends on an earlier result.
+
+```text
+python <ai-core>/engine/tools/resource-map.py --project <project> find-phases --compact --phase review "session expiry review" apps/web --phase verify "session expiry tests" apps/web
+```
+
+The result groups the ranked candidates by phase and includes cached coverage, when present, as well as matched terms, technologies, and project binding status. The default limit is three per phase. A binding can surface a candidate even without a text or technology match. Use this evidence to select definitions to open and apply the existing discovery fallback for phases without a suitable candidate. The command reads the map without refreshing or writing it.
+
+Use `--compact` for routine routing. It lists each resource once with its checkout-relative path, type, coverage, and role when declared. Each phase refers to the zero-based index in `resources`, in the same ranked order, and lists nonempty match reasons. Empty discard counters are omitted. Omit the flag for full descriptions and metadata when needed.
+
+The batch reports `map_status` as `available`, `missing`, or `invalid`. Use the phase status to scope fallback discovery.
+
+| Phase status | Follow-up |
+| --- | --- |
+| `map_unavailable` | Use ordinary discovery for unassigned phases that need personal candidates. Repeating the map query within the same phase adds no evidence. |
+| `discarded_candidates` | Keep valid candidates, and use focused discovery for this phase if discarded entries could affect the selection. Counts distinguish changed files, missing files, and paths outside the checkout. |
+| `no_matches` | Continue through normal fallback sources for this phase. Expand personal discovery when an unindexed resource is plausible or required. |
+| `candidates` | Confirm coverage in the selected definitions. Keep this phase's evidence if another phase needs fallback. |
+
+Discard counts cover ranked entries inspected before reaching the result limit. They describe the query, so they cannot establish whether the full map is current or complete.
+
+For fallback discovery, collect candidate paths in the current lookup scope and pass them to the [bounded header reader](../../tools/read-headers.py). Use `--kind skill` for `SKILL.md` candidates or `--kind agent` for nominated agent Markdown files. Use `--covers` with an exact label from the single-line bracketed coverage list. Repeat it to accept alternative labels. The reader keeps candidate order and applies the limit after filtering. Combine these filters with `--match` when a topic cue is also known.
+
+```text
+python engine/tools/read-headers.py engine/core/skills/outcome-verification/SKILL.md engine/core/skills/code-change-review/SKILL.md --kind skill --covers verification --compact
+```
+
+The header reader's `--compact` prints only path, type, declared coverage or role, and any matched fields or coverage labels. Paths inside the working directory are relative to it. Omit the flag when descriptions or other full metadata are needed.
+
+Open the selected definitions to confirm scope and applicability. If a candidate lacks compatible metadata, continue the existing focused inspection when its name or other project evidence gives a concrete reason to consider it. Use the existing native metadata route for TOML and JSON resources.
+
+Search ranks cached metadata before checking files. It validates paths and freshness in rank order, skipping missing or changed resources until it fills the requested limit or runs out of matches.
 
 Return the map location and resource count after a successful scan. Report missing stack evidence or execution limits when they affect the map. A cache entry can be regenerated by running `/scan` again.
 

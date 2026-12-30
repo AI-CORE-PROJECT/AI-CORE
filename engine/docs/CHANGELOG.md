@@ -2,6 +2,40 @@
 
 ## 1.0
 
+- Consolidate [context reuse and discovery](../core/skills/session-capabilities/references/context-budget.md) and read search context ahead only at matches.
+
+- Search [several literal patterns](../core/skills/session-capabilities/references/context-budget.md#batched-discovery) in one file pass with per-pattern limits and shared context.
+
+- Read each file once per [excerpt request](../core/skills/session-capabilities/references/context-budget.md#batched-discovery) and share overlapping text in grouped output.
+
+- Recheck [fingerprinted excerpts](../core/skills/session-capabilities/references/context-budget.md#batched-discovery) without repeating unchanged text in the tool response.
+
+- Read [scoped Git status and diff previews](../core/skills/session-capabilities/references/context-budget.md#scoped-git-changes) in one call.
+
+- Run [independent checks](../core/skills/session-capabilities/references/context-budget.md#batched-checks) in one call with short results and local failure logs.
+
+- Combine [startup reads](DEVELOPMENT.md#startup-reads) and omit policy text when its verified copy is still current in the session.
+
+- Offer compact [resource routing output](features/task-routing.md#project-resource-map) with shared candidates across phases and concise header results.
+
+- Filter [fallback resource headers](features/task-routing.md#project-resource-map) by resource kind and declared coverage.
+
+- Report map availability and discarded candidates by phase to focus [resource discovery fallback](features/task-routing.md#project-resource-map).
+
+- Query [personal resource candidates for several phases](features/task-routing.md#project-resource-map) in one read-only command.
+
+- Reuse the links and routing groups independently when their [check inputs](DEVELOPMENT.md) remain current.
+
+- Reuse a successful [link and routing check](DEVELOPMENT.md) when its observed inputs still match a local receipt.
+
+- Return matches with surrounding lines in one [scoped text search](../core/skills/session-capabilities/references/context-budget.md#batched-discovery).
+
+- Batch [targeted file reads](../core/skills/session-capabilities/references/context-budget.md#batched-discovery) and reuse route, file, and verification evidence across phases.
+
+- Speed up [resource map searches](features/task-routing.md#project-resource-map) by checking the filesystem only for ranked candidates needed to fill the result.
+
+- Shorten the default workflow entry and load [resource discovery and delivery guidance](features/task-routing.md#resource-discovery-and-delivery) when the task needs it.
+
 - Add [first-use examples for `/scan` and `/bind`](GET_STARTED.md#map-personal-resources-to-a-project), including how to resolve duplicate names and check resource selection.
 
 - Use [`/bind`](features/task-routing.md#project-resource-map) to associate personal agents and skills with the active project across scans.
