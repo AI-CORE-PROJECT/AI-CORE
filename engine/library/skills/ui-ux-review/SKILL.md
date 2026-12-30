@@ -11,6 +11,8 @@ The target interface and user task, approved direction, and available preview or
 
 ## Execution steps
 
+Apply the [shared UI/UX rules](../../../core/skills/repository-changes/references/interface-visual-system.md#shared-uiux-rules) to the components and states in scope.
+
 1. Pick a representative user goal and starting state. Walk through the actual flow on the available interface. Look for unnecessary decisions and steps, confusing information groups, and hidden routes to completion. Check whether users can find the primary action, understand inputs, recognize progress, recover from mistakes, and identify success.
 2. Compare the rendered result with the approved style, the relevant rules in `docs/DESIGN.md` when available, and the project components. Identify precise mismatches such as wrong emphasis, unrelated content blocks, generic labels, hidden state, missing feedback, or inconsistency between screen sizes. Explain how each issue affects the task.
 3. Separate observed behavior, heuristic judgment, and findings from real participants. When participant testing is in scope, give representative users a realistic task and a success criterion without revealing the path. Record hesitation, backtracking, errors, assistance, abandonment, and completion. Internal opinions and aggregate analytics can suggest where to investigate. Confirm participant findings only from observed sessions and report the scope of the study.

@@ -4,6 +4,15 @@ Use this reference for new interfaces and material changes to typography, spacin
 
 When a project or benchmark has no established visual identity and the task calls for building or redesigning the interface, establish and apply an original theme as part of the implementation. Use the brief and actual content to decide the palette, typefaces, scale, spacing, and component treatment. Use a named set of tokens and carry the theme through primary and secondary sections. Proceed on reversible visual choices within the brief. Ask only when a material product or brand decision blocks the work.
 
+## Shared UI/UX rules
+
+- Prioritize task completion, scanability, and domain fit. Use compact layouts for consoles, tables, and editors, and more generous reading layouts for editorial content. Use concrete actions and realistic data shapes. Avoid filler copy, default bento grids, equal-height card walls, per-value cards, stock purple, blue, or cyan gradients, neon glows, heavy glass effects, and generic hero-plus-three-card layouts.
+- Keep layout structure, component behavior, and visual tokens distinct. Reuse semantic CSS variables or design-system props for shared values. When assumptions or tokens are missing, state the material choices briefly before presenting or writing code.
+- Use one spacing scale. For a new scale, use 4, 8, 12, 16, 24, 32, 48, and 64 px tokens. Keep spacing within a group tighter than the gap between groups. Use typography and surface contrast to establish hierarchy. For a new type scale, start with weights 400, 500, and 600, heading line heights of 1.1–1.25, body line heights of 1.45–1.6, and prose measures of 55–75ch.
+- Use tabular numerals for comparable prices, metrics, timers, counters, and aligned columns. Left-align text and right-align numeric values, currency, and compact row actions in left-to-right layouts. Use sticky table headers inside bounded scroll containers.
+- Set `min-width: 0` on flex or grid children that contain text, tables, or truncated content so they can shrink. Check for document-level horizontal overflow at 375, 768, and 1280 px or wider, alongside supported project breakpoints. Keep necessary horizontal scrolling local to the component.
+- Specify, implement, and review applicable default, hover, focus-visible, active, selected, disabled, loading, empty, and error states. Preserve a visible keyboard focus indicator. Apply the [contrast](#palette-and-contrast), [native control](#native-control-review), and [visual quality](#visual-quality-checks) checks in scope. Report relevant untested cases such as clipping, long labels, empty data, and keyboard traps.
+
 ## Plan before styling
 
 Capture a compact plan for the main visual emphasis, the wide and narrow layout, and the roles below. Compare it with the brief before implementing. Reconsider visual treatments that could be copied to an unrelated product without changing their purpose.
@@ -33,7 +42,7 @@ Apply these defaults to original designs and to material visual changes within t
 
 | Area | Decisions to make |
 | --- | --- |
-| Typography | Choose one suitable family or a complementary second family with a distinct job. Check that the intended weights, language coverage, numerals, and fonts are available under the project's asset and dependency rules. Specify fallbacks and test their metrics. Define sizes, weights, line heights, and tracking by role, including headings, body copy, labels, and data. For prose, use a readable measure, usually under 80 characters per line. Use tabular numerals for comparable values such as prices when the font supports them. |
+| Typography | Choose one suitable family or a complementary second family with a distinct job. Check that the intended weights, language coverage, numerals, and fonts are available under the project's asset and dependency rules. Specify fallbacks and test their metrics. Define sizes, weights, line heights, and tracking by role, including headings, body copy, labels, and data. Apply the shared reading measure and tabular numeral defaults where the font supports them. |
 | Spacing and layout | Define a small spacing scale and assign roles to page gutters, section margins, component padding, and gaps within groups. Use a common grid, content width, and alignment for comparable information and actions. Specify how gutters, density, wrapping, and alignment change at narrow widths. |
 | Theme | Use the [palette checks](#palette-and-contrast) to choose colors grounded in the brief, assign semantic roles, and verify accessible combinations. |
 
@@ -64,6 +73,17 @@ Use color, strong typography, or composition to emphasize the main task. Add bor
 - For a dropdown, check the indicator's size, vertical alignment, inset, contrast, and clearance from the longest option. Verify the closed and open states where the platform allows inspection, and check reflow at the supported narrow widths. If the native popup cannot be styled, style the closed control within platform limits and preserve the usable popup.
 - Preserve native semantics, keyboard interaction, and platform behavior where the native element meets the task. If replacing a native indicator, verify its forced-colors treatment and ensure it never intercepts input. Test focus, disabled and invalid states where applicable, plus the interaction that opens or changes the control.
 
+- Use a visible, associated `<label>` for form fields. Keep field errors beside their inputs and associate the message with the control, for example with `aria-describedby` and `aria-invalid` where appropriate. Explain blocked submission and how to proceed. Use placeholders for examples or hints.
+- Choose a native `<select>` for straightforward value selection. Reuse an accessible project or library primitive for searchable comboboxes, action menus, or picker behavior that needs more control. Avoid building a dropdown from raw `<div>` state when a suitable primitive exists. For custom popups use the primitive's portal or a supported top layer, enable flip/shift collision handling and shared overlay layering, and test inside clipping ancestors and dialogs. Verify outside dismissal, selection behavior, keyboard focus and its restoration, and Arrow Up/Down, Enter, Space, and Escape according to the widget pattern. Preserve text editing keys in editable comboboxes.
+
+### Styling native fields and selects
+
+Browser styles and platform widgets set defaults such as fonts, borders, inset spacing, and picker indicators. Normalize the field shell with shared font, line-height, size, padding, surface, border, radius, and focus tokens. Keep the native field behavior and check autofill, invalid and disabled states where applicable.
+
+The traditional select arrow and its popup are drawn by the browser or platform. If the arrow clashes with the design, use `appearance: none` on the closed select and overlay the project's chevron with logical end positioning and `pointer-events: none`. Reserve end padding for the longest label, test right-to-left layouts when supported, and restore the native indicator in forced colors if the custom one cannot be made reliable. Keep the native popup and its interactions. Use `appearance: base-select`, `::picker(select)`, and `::picker-icon` only as progressive enhancements after checking the target browsers. Retain a usable conventional select for unsupported browsers.
+
+See [MDN on control appearance](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/appearance), [MDN on customizable selects](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select), and the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+
 ## Visual quality checks
 
 | Area | Inspect and correct |
@@ -84,11 +104,11 @@ Use color, strong typography, or composition to emphasize the main task. Add bor
 
 ### Iconography
 
-- Choose symbols by meaning first. An action or state should use a recognizable symbol for that action or state. An illustration or category mark should reflect the product's subject and vocabulary. Use a label when a symbol could mean several things. Omit an icon that adds neither information nor visual orientation.
-- Reuse the project's icon family and appropriate variants. Keep stroke weight, fill, corner treatment, and color roles consistent. Compare sibling symbols for apparent weight and center alignment. Give each role a consistent icon box and adjust the artwork within it where needed for optical balance.
+- During layout and component review, look for places where a recognizable icon can clarify an action or state, help users scan dense content, or improve visual hierarchy by anchoring a section or balancing a control. Check navigation, repeated row actions, field affordances, and feedback first. Use a label when a symbol could mean several things. Omit icons that add no clear benefit or compete with the primary action.
+- Reuse the established project icon library when it covers the task. When selecting a library, prefer **Lucide**, then **Material Symbols**, then **Font Awesome**, in that order. Move to the next option when coverage or project constraints require it. Keep one primary UI icon family and use standard library icons before considering a custom SVG. Use 16, 20, or 24 px icon boxes as defaults. Keep stroke weight, fill, corner treatment, and color roles consistent. Compare sibling symbols for apparent weight and center alignment. Give each role a consistent icon box and adjust the artwork within it where needed for optical balance.
 - Check optical centering and baselines in mixed content such as labels with icons, numbers with units, badges, and button contents. Compare strokes, glyph boxes, and chevrons with the surrounding type weight at each supported size. Recheck when labels wrap or the control changes density.
 - Choose size and spacing for the component and density. Check each icon next to its label or value, including the gap, edge inset, alignment, wrapping, and the space reserved for adjoining indicators. Keep small symbols legible and preserve the usable hit area around interactive controls.
-- Inspect icons at supported widths and in the applicable default, selected, disabled, and focus states. Keep decorative icons hidden from assistive technology and give icon-only controls an accessible name. Verify contrast where a glyph conveys an action or state. Keep labels and control dimensions stable when an icon changes.
+- Inspect icons at supported widths and in the applicable default, selected, disabled, and focus states. Use `aria-hidden="true"` on decorative icons. Give icon-only buttons an accessible name, using `aria-label` when needed, and a hit target of at least 40 by 40 CSS px. Verify contrast where a glyph conveys an action or state. Keep labels and control dimensions stable when an icon changes.
 
 ## Pricing comparison review
 

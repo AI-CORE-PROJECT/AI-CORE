@@ -1,7 +1,7 @@
 ---
 name: agent-skill-authoring
-description: Create reusable AI-CORE agents and skills from a confirmed brief.
-triggers: [/create-agent]
+description: Learn a repeatable practice by checking coverage, creating a personal resource, or proposing a change.
+triggers: [/learn]
 covers: [clarification, design, implementation, verification]
 ---
 
@@ -9,27 +9,34 @@ covers: [clarification, design, implementation, verification]
 
 ## Objective and role
 
-Turn a recurring task into a discoverable personal agent, skill, or complementary pair, grounded in the active project's environment and acceptance criteria.
+Turn a successful iteration or a user-described technique into a reusable practice, grounded in the observed result and the conditions that made it work.
 
 ## When to activate
 
-Use this route when the user explicitly invokes `/create-agent`. A bare invocation asks these three questions together:
-
-1. What recurring job should this resource handle, when should AI-CORE use it, and do you want an agent, a skill, or both?
-2. Where will it work, and what tools, paths, data, and actions may it use or must it avoid?
-3. What should it deliver, and what observable result would show that it worked?
-
-When the invocation includes a brief, reuse answers already supplied. Ask only for missing decisions. Wait for the user to answer material questions before drafting files. Use the user's language for the questions unless the configured or requested output language says otherwise.
+Activate this route only when the user's message starts with the exact command token `/learn` after optional leading whitespace, followed by whitespace or the end of the message. Treat mentions within prose, quotations, links, or code as discussion. For a bare command, ask what worked and what the user wants AI-CORE to learn. Use relevant results already visible in the conversation. Distinguish observed outcomes from intended behavior, and ask only when missing details affect coverage, permissions, or acceptance criteria.
 
 ## Allowed skills
 
-- [Agent Creation](../skills/agent-creation/SKILL.md) when a resource owns a deliverable and its acceptance criteria.
-- [Skill Creation](../skills/skill-creation/SKILL.md) when a resource provides a reusable procedure. Use both skills when the user wants a role and its companion procedure.
+- [Skill Creation](../skills/skill-creation/SKILL.md) for a missing reusable procedure.
+- [Agent Creation](../skills/agent-creation/SKILL.md) for a missing recurring responsibility with its own deliverable and activation criteria. Create both only when the responsibility also needs its own procedure.
 
 ## Acceptance criteria
 
-Use the active workspace, client, project instructions, and confirmed limits to choose portable defaults. Inspect only relevant project references and related resource headers across the project, user, core, and optional library layers. Resolve overlapping ownership before writing. Store generated agents in the AI-CORE root `agents/` and generated skills in the AI-CORE root `skills/`. Add an activation cue to each affected index. Check names, metadata, relative links, and one matching and neighboring route. Report the created paths and what was verified.
+1. Extract the reusable practice, activation conditions, constraints, and observable evidence. Inspect relevant agent and skill metadata in the project, personal, core, and optional library layers. Open related instructions when a header alone cannot establish coverage. Library inspection here is read-only and does not select it for execution.
+2. If the practice is already covered, name the resources and explain which instructions apply and when to reuse them.
+3. If an existing personal resource needs improvement, return a Markdown proposal directly in the chat. Use the user's language for headings and explanatory text. For Spanish, use the following structure once per affected resource:
+
+   ```markdown
+   ### Propuesta de mejora
+   **Recurso:** <Agente o Skill, nombre y ruta>
+   **Brecha:** <Qué falta y qué se observó>
+   **Contenido de mejora:**
+   <Texto concreto listo para insertar o sustituir, con la sección de destino>
+   **Verificación:** <Resultado esperado y caso vecino>
+   ```
+
+4. If a distinct reusable capability is missing, create the smallest new personal resource that covers it. If core, library, or project resources cover part of the practice, reference the applicable existing guidance and supplement the gap. Use the creation skills to add the new files and their index cues. Check names, relative links, a matching route, and a neighboring route. Report the created paths and verification.
 
 ## Limits
 
-The confirmed brief authorizes creation within the requested paths and governing permissions. Preserve existing resources on name collisions and resolve the conflict before overwriting. Capture access limits and excluded outcomes from the brief. Project-specific dependencies must have an explicit activation condition. Generated instructions cannot grant access beyond the active client's permissions.
+Preserve existing agent and skill definitions in every layer. Return proposals only for personal agents and skills under the AI-CORE root `agents/` and `skills/`. Proposals exist only in the chat. Applying a proposal requires a separate user request outside this route. For new resources, write only the new personal files and their corresponding index cues. Avoid collisions, keep project-specific dependencies conditional, and follow governing permissions. Capture reusable instructions without copying secrets, private data, or sensitive project details.

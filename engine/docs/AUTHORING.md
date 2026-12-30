@@ -2,9 +2,15 @@
 
 Save personal agents in `~/.ai-core/agents/` and personal skills in `~/.ai-core/skills/` for use across projects. Use the corresponding `local/` subdirectory for personal resources you want Git to ignore. Keep project-specific resources in the project that owns them. Use the [routing header](../../agents/README.md#routing-header) with a short activation cue in the relevant index. Request [Normalize Headers](../core/skills/normalize-headers/SKILL.md) for a header-only preview.
 
-## Agents
+## Learn from a successful iteration
 
-Run `/create-agent` from a representative project to create an agent, a skill, or both. The [authoring agent](../core/agents/agent-skill-authoring.md) asks about the recurring responsibility, the environment and access limits, and the expected deliverable and evidence. It uses the project to ground the brief and saves the reusable resources in the AI-CORE root directories.
+Run `/learn <user explanation>` when a result or technique is worth repeating. Put the command at the start of the message. Mentions in ordinary prose, quoted text, or code are treated as discussion. Describe what worked and, when relevant, when to reuse it. [Agent and Skill Authoring](../core/agents/agent-skill-authoring.md) checks related agents and skills before taking action.
+
+- When the practice is covered, the response names the applicable resources and when to reuse them.
+- When a personal agent or skill needs improvement, the response includes a Markdown proposal in the chat with the target path, gap, suggested content, and verification. The user decides separately whether to apply it.
+- When a reusable capability is missing, the route creates a new personal agent or skill. It can supplement partial coverage from core, library, or project resources while preserving their definitions.
+
+## Agents
 
 Give each agent one deliverable. Use the headings Objective and role, When to activate, Allowed skills, Acceptance criteria, and Limits. Link relevant project feature pages and test entry points with a cue for when to use them. Name any phase deliberately excluded.
 

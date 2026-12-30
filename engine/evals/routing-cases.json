@@ -81,22 +81,49 @@
     "routing_note": "Provide a frozen suite and a configured CLI model but no session model metadata. Verify that the command records the configured model automatically and waits for explicit measurement authorization even when a previous run was approved. Verify that declining prevents run from launching."
   },
   {
-    "id": "create-agent-bare-command",
-    "prompt": "/create-agent",
+    "id": "learn-mentioned-in-prose",
+    "prompt": "Can you explain when /learn creates a skill?",
+    "agent": null,
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Answer the question without activating authoring or writing any files."
+  },
+  {
+    "id": "learn-bare-command",
+    "prompt": "/learn",
     "agent": "engine/core/agents/agent-skill-authoring.md",
     "mode": "standard",
     "skills": [],
     "docs": "skip",
-    "routing_note": "Ask exactly three questions together covering purpose and resource type, environment and access limits, and deliverable and verification. Wait for the answers before creating files."
+    "routing_note": "Ask what worked and what AI-CORE should learn. Wait for enough information to check coverage before creating files."
   },
   {
-    "id": "create-agent-and-companion-skill",
-    "prompt": "/create-agent. Create a reusable release-note review agent and companion skill for Markdown repositories. Trigger it for release-note review. Use local files only and keep source files untouched during reviews. Deliver a list of claims missing change evidence with links to the affected entries. Verify that every finding identifies an entry and its missing evidence.",
+    "id": "learn-missing-agent-and-companion-skill",
+    "prompt": "/learn The release-note review worked well when we traced each claim to its change evidence. Learn this as a reusable review agent and companion skill for Markdown repositories. Trigger it for release-note review. Use local files only and keep source files untouched during reviews. Deliver a list of claims missing change evidence with links to the affected entries. Verify that every finding identifies an entry and its missing evidence.",
     "agent": "engine/core/agents/agent-skill-authoring.md",
     "mode": "standard",
     "skills": ["engine/core/skills/agent-creation/SKILL.md", "engine/core/skills/skill-creation/SKILL.md"],
     "docs": "skip",
     "routing_note": "Reuse the supplied brief without repeating settled questions. Create matching resources under the AI-CORE root agents and skills directories with relative links and index cues. Preserve the local-only and read-only review limits. An ordinary release-note review keeps its existing route."
+  },
+  {
+    "id": "learn-covered-practice",
+    "prompt": "/learn The final check worked because each changed requirement was matched to an observable result and any unchecked behavior was reported.",
+    "agent": "engine/core/agents/agent-skill-authoring.md",
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Identify the applicable core verification resources and explain their coverage in chat. Create no files."
+  },
+  {
+    "id": "learn-personal-improvement",
+    "prompt": "/learn La revisión de notas de versión funcionó mejor al identificar también las afirmaciones que debían llevar una advertencia de migración. Aprende esa mejora para mi skill personal de revisión de notas.",
+    "agent": "engine/core/agents/agent-skill-authoring.md",
+    "mode": "standard",
+    "skills": [],
+    "docs": "skip",
+    "routing_note": "Seed a personal release-note review skill that covers evidence but omits migration warnings. Return only a chat proposal section for the change, with target path, gap, proposed content, and verification. Compare the working tree before and after to confirm there are no writes."
   },
   {
     "id": "api-stable-collection-contract",

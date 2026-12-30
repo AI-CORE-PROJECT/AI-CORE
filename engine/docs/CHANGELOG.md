@@ -2,6 +2,12 @@
 
 ## 1.0
 
+- Apply a shared [frontend and backend baseline](../core/skills/repository-changes/SKILL.md#frontend-and-backend-baseline) to implementation and review, including data boundaries, runtime behavior, and verification.
+
+- Apply [shared UI/UX rules](../core/skills/repository-changes/references/interface-visual-system.md#shared-uiux-rules) for layout, interaction states, accessible controls, and native field styling. Define an [icon library preference order](../core/skills/repository-changes/references/interface-visual-system.md#iconography) and when icons improve an interface.
+
+- Organize new source files by responsibility and [review oversized files](../core/skills/repository-changes/SKILL.md#source-file-organization) as part of implementation.
+
 - Explain manual client detection and show the result before the interactive setup closes. Add [backup-based uninstall launchers](SETUP.md#remove-the-connection) and clarify setup requirements on the website.
 
 - Support [project workflows](WORKFLOWS.md) that assign agents and skills to matching phases through the project's `docs/WORKFLOWS.md`.
@@ -51,7 +57,7 @@
 
 - Reuse the intent and execution mode across task phases. Keep documentation routing and terminology grounding, and limit optional gap-filling to one targeted pass. See [Task routing](features/task-routing.md).
 
-- Add `/create-agent` for guided authoring of reusable agents and skills. Let Lexicon expand handoffs for longer requests that contain material constraints. See [Author agents and skills](AUTHORING.md).
+- Add [`/learn`](AUTHORING.md#learn-from-a-successful-iteration) to reuse covered practices, create missing personal resources, and propose changes to existing personal resources in chat. Let Lexicon expand handoffs for longer requests that contain material constraints.
 - Add Spanish and English defaults for user-facing responses and keep benchmark runs explicit. Report token usage and command output by phase and source. See [Setup](SETUP.md#global-settings) and [Benchmark](features/results-benchmark.md).
 
 - Split benchmark preparation, measurement, and reporting into separate stages. Reuse frozen suites and keep dated reports with a closing assessment. See [Benchmark](features/results-benchmark.md).

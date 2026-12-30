@@ -31,11 +31,15 @@ Apply the [developer mode gate](AGENTS.md#developer-mode) before editing AI-CORE
 
 Before a configured action, consult the checkout's `config.toml` using [Permission Rules](engine/core/skills/permission-rules/SKILL.md). Stop before destructive, irreversible, or external actions unless the user authorized the action and target this turn or an exact standing rule covers it. Apply the gate during pass-through. Governing tool permissions, project restrictions, and task scope always apply. Before creating any Git commit, including as the last step of another task, apply the [commit message check](engine/core/skills/git-workflow/SKILL.md#check-the-commit-message).
 
+Apply the [shared UI/UX rules](engine/core/skills/repository-changes/references/interface-visual-system.md#shared-uiux-rules) when creating, editing, or reviewing interface code, layouts, or component specifications.
+
 ## Execution modes
+
+Apply the [frontend and backend baseline](engine/core/skills/repository-changes/SKILL.md#frontend-and-backend-baseline) when creating, editing, or reviewing frontend or backend code. When creating or substantially expanding hand-written source files, apply the [source file organization rules](engine/core/skills/repository-changes/SKILL.md#source-file-organization) in every implementation mode.
 
 1. **Direct answer.** Answer a clear quick question directly.
 2. **Focused change.** Use fast for a clear, low-risk correction in one existing component with stable contracts and a known check. Read the relevant code, callers, and checks. Make the scoped edit and run the focused check plus any project-required checks. Use a fallback for an unresolved step. Switch to standard if the work crosses a contract or integration boundary or exposes higher risk.
-3. **Complex work.** Use standard by default for other project work and at least standard for authorization, schemas, migrations, APIs, security, and new modules. If a task has several substantive work items and goes beyond a quick, short change, plan after initial discovery and before executing the work. Share a brief plan with the intended outcome, ordered steps, material dependencies, and how you will verify completion. Continue authorized work once the plan is shared and update it if findings change the approach.
+3. **Complex work.** Use standard by default for other project work and at least standard for authorization, schemas, migrations, APIs, security, and new modules. If a task has several substantive work items and goes beyond a quick, short change, plan after initial discovery and before executing the work. Share a brief plan with the intended outcome, ordered steps, material dependencies, and how you will verify completion. Continue authorized work once the plan is shared and update it if findings change the approach. Split work at dependencies where checking an intermediate result could change the next step. Carry forward only the result, evidence, and unresolved constraints needed for the next step. Keep phases in the same turn unless user input is required.
 
 Explicit standard takes precedence over automatic fast. If project speed or scope conflicts with a core review, run only minimum non-destructive checks. Add reviews for uncovered risks on explicit strict request. Strict keeps edit scope and permission limits in force.
 
