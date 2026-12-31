@@ -77,20 +77,20 @@ def render(pairs, checkout):
         and pair["delta"]["metrics"]["uncached_total"]["difference"] is not None
     ]
     lines = [
-        "# AI-CORE benchmark report", "",
+        "# Workflow benchmark report", "",
         f"**Run summary** {len(pairs)} pairs · {len(results)} executions · "
         f"{results.count('PASS')} PASS · {results.count('FAIL')} FAIL · "
         f"{results.count('ENV_FAIL')} ENV_FAIL · {valid_pairs} descriptive pair deltas.",
         "",
-        f"**Uncached token direction** {sum(delta < 0 for delta in uncached_deltas)} lower with AI-CORE · "
+        f"**Uncached token direction** {sum(delta < 0 for delta in uncached_deltas)} lower in guided mode · "
         f"{sum(delta > 0 for delta in uncached_deltas)} higher · "
         f"{uncached_deltas.count(0)} tied across {len(uncached_deltas)} measured pairs.",
         "",
-        "Deltas are relative to the run without AI-CORE. A negative percentage means lower usage with AI-CORE.",
+        "Deltas are relative to the run in direct mode. A negative percentage means lower usage in guided mode.",
         "Cache share is cached input divided by input. Uncached total is input minus cached input plus output.",
         "Reasoning tokens are shown separately and are already included in output for Codex CLI. A dash means unavailable.",
         "",
-        "| Difficulty | Task | Model | With AI-CORE | Without AI-CORE | Paired token delta |",
+        "| Difficulty | Task | Model | Guided | Direct | Paired token delta |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for pair in pairs:
@@ -117,7 +117,7 @@ def render(pairs, checkout):
             f"**Paired delta** {cell(status_line(pair))}", "",
             *order,
             "**Prompt**", "", *prompt_lines(pair["prompt_ref"], checkout), "",
-            "| Run | Result | Model | Reasoning level | Client | AI-CORE revision | Seconds |",
+            "| Run | Result | Model | Reasoning level | Client | Workflow revision | Seconds |",
             "| --- | --- | --- | --- | --- | --- | ---: |",
         ])
         for arm in ARMS:
@@ -165,8 +165,8 @@ def render(pairs, checkout):
             points = pair["delta"]["cache_pct_points"]
             if points is not None:
                 change = f"{points:+.2f}" if abs(points) >= 0.005 else "0.00"
-                fell = " (lower with AI-CORE)" if points < 0 else ""
-                lines.extend(["", f"Cache share delta (AI-CORE minus baseline): {change} pp{fell}."])
+                fell = " (lower in guided mode)" if points < 0 else ""
+                lines.extend(["", f"Cache share delta (Workflow minus baseline): {change} pp{fell}."])
 
         lines.extend(["", "| Run | UTC start | Gap before second (s) | Retry signals | Commands | Instruction fingerprint |",
                       "| --- | --- | ---: | ---: | ---: | --- |"])
@@ -221,7 +221,7 @@ def protocol_lines(pairs):
     )
     lines = [
         "", "## Order and conditional verdict", "",
-        "A is AI-CORE and B is baseline. Fresh sessions and workspaces isolate local state. "
+        "A is Workflow and B is baseline. Fresh sessions and workspaces isolate local state. "
         "The provider cache can persist across sessions. A verdict requires both orders, passing outcomes, "
         "one measured turn per run and no observed retry signals in the eligibility window.",
         "",
@@ -252,7 +252,7 @@ def protocol_lines(pairs):
         "Compare median cache share for the **same arm** in first and second position. "
         "A shift supports an order hypothesis. It cannot establish the provider's cache lifetime.",
         "",
-        "| Task / model | AI-CORE first | AI-CORE second | Baseline first | Baseline second |",
+        "| Task / model | Workflow first | Workflow second | Baseline first | Baseline second |",
         "| --- | ---: | ---: | ---: | ---: |",
     ])
     for result in results:
@@ -354,7 +354,7 @@ def trace_table(traces):
     keys = set().union(*(trace.keys() for trace in traces.values() if trace is not None))
     if not keys:
         return ["No usable command traces were available."]
-    lines = ["| Phase | Source | With AI-CORE bytes | Without AI-CORE bytes |", "| --- | --- | ---: | ---: |"]
+    lines = ["| Phase | Source | Guided bytes | Direct bytes |", "| --- | --- | ---: | ---: |"]
     arms = [traces[arm] for arm in ARMS]
     subtotal = [sum(size for (phase, _), size in trace.items() if phase == INITIAL) if trace is not None else None
                 for trace in arms]
@@ -378,7 +378,7 @@ def token_summary(pairs):
         "Effective cost uses supplied per-model tariffs for ordinary input, cache reads, cache writes and output. "
         "Uncached total is the observed cold-workload proxy. It removes cache hits and includes output. "
         "A truly cold replay would process the full input again.",
-        "", "| Counter | With AI-CORE | Without AI-CORE | Difference |", "| --- | ---: | ---: | ---: |",
+        "", "| Counter | Guided | Direct | Difference |", "| --- | ---: | ---: | ---: |",
     ]
     differences = {}
     for metric in ("input", "cached_input", "uncached_input", "output", "uncached_total", "total"):

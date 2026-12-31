@@ -1,7 +1,7 @@
 ---
 name: benchmark
 description: Run three paired project tasks with the active model and explain token usage.
-triggers: [/benchmark, /benchmark create, /benchmark run, /benchmark summarize]
+triggers: [/benchmark, /benchmark create, /benchmark run, /benchmark summarize, /benchmark measure]
 covers: [benchmark design, measurement, outcome comparison]
 ---
 
@@ -21,6 +21,10 @@ An explicit `/benchmark create`, `/benchmark run`, or `/benchmark summarize` run
 
 For each invocation that reaches measurement, ask for one-time authorization for the selected suite before starting `run`. State the host execution context and any temporary use of the signed-in Codex session in isolated profiles. Wait for explicit approval for this invocation even if an earlier run was approved. Use [Permission Rules](../permission-rules/SKILL.md) when the run needs credential access. Create and summarize can run independently without measurement authorization. After approval, continue through the remaining stages without asking again if the approved scope stays the same.
 
+### measure
+
+For `/benchmark measure <trace.jsonl> [--since-sample N]`, run only the [runner](scripts/results-benchmark.py) with the same measure arguments. Follow the [counter rules](references/evidence.md#trace-audit). Report the observed scope, input, cache, output, reasoning, total and uncached workload. Do not start a trial or expose trace contents.
+
 ### create
 
 Run `create` first to discover a frozen suite. Use `--suite <id>` to select an existing suite explicitly. For a supplied project, select only a suite for that fixture. Reuse its prompts and independent acceptance checks, including from historical runs. Only when no suite exists for the selected project, prepare a snapshot and generate standalone low, mid and hard tasks. If discovery finds no reference and the active workspace is a local project, use it as the reference. Save the frozen prompts, checks, revision and fixture with the suite manifest. Return the suite manifest path. Leave all metric stores untouched.
@@ -39,7 +43,7 @@ Provision a new execution ID and fresh pair directories, workspaces and isolated
 
 For visual quality, score the rendered artifacts against the same predefined criteria with arm labels hidden from the reviewer. Separate visual judgments from functional checks. Evaluate repeated pairs in both orders before treating a difference as a workflow trend. Record cache usage separately from session isolation evidence.
 
-On Windows, if MXC passes only when launched directly from the host, use the authorized host context for the runner and retain the runner's sandbox for every measured arm. Check that the isolated profiles can authenticate from that context. If temporary credential material is required and explicitly approved, keep it outside task workspaces and evidence, and remove it when the run exits, including on failure. If host launch or authentication remains unavailable, report the blocker and the last completed stage.
+On Windows, let the runner initialize elevated sandbox state once per suite and refresh workspace access sequentially. Never prewarm individual profiles or run parallel setup helpers. Stop on cancellation or setup failure. Keep the existing sandbox level. Check that the isolated profiles can authenticate from that context. If temporary credential material is required and explicitly approved, keep it outside task workspaces and evidence, and remove it when the run exits, including on failure. If host launch or authentication remains unavailable, report the blocker and the last completed stage.
 
 Verify each workspace against the frozen acceptance checks. Use [Outcome Verification](../outcome-verification/SKILL.md) when evidence is missing. Persist verified arm records in the existing [evidence format](references/evidence.md), using the runner receipts for tokens, model, order and elapsed time. Return the execution ID used in the metrics log.
 

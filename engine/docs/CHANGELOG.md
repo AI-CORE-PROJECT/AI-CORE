@@ -2,6 +2,10 @@
 
 ## 1.0
 
+- Reuse elevated Windows sandbox setup across sequential benchmark trials and stop on setup cancellation.
+
+- Add [trace measurement](../core/skills/benchmark/references/evidence.md#trace-audit) and verify new trial receipts against raw counters before export.
+
 - Keep the workflow name out of [user-facing text](../../restrictions/restrictions.md) unless explicitly asked about it.
 
 - Consolidate [context reuse and discovery](../core/skills/session-capabilities/references/context-budget.md) and read search context ahead only at matches.

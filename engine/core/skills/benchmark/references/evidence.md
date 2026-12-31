@@ -1,5 +1,11 @@
 # Benchmark evidence
 
+## Trace audit
+
+Run `python -B engine/core/skills/benchmark/scripts/results-benchmark.py measure <trace.jsonl>` on one CLI turn or a local session file. Session snapshots are cumulative. The last available snapshot includes earlier work and can lag an active session. Save the returned sample count N before a task and repeat on the same append-only file with `--since-sample N` after completion to subtract that baseline. This includes all intervening activity in that file. Separate worker files are outside scope. Multiple CLI completions, decreasing counters and inconsistent totals invalidate measurement. New receipts include a trace digest checked during export. Historical records without receipts remain unaudited.
+
+## Trial records
+
 Use the client-reported input and output totals for each measured turn. Use a reported total when available or sum the two disjoint counters when the client confirms their meaning. Cached input is a subset of input and reasoning is a subset of output for Codex CLI. Use null for unavailable counters. Report preparation and evaluation separately if measured.
 
 Append each arm once to the Git-ignored `benchmarks/execution/benchmark.jsonl`. Use one writer and check for the same pair ID and arm before appending. Keep prompt files, raw traces, and artifacts local and keep credentials out of evidence.

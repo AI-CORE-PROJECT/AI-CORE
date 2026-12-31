@@ -10,7 +10,7 @@ from statistics import median
 
 
 ARMS = ("with_ai_core", "without_ai_core")
-LABELS = dict(zip(ARMS, ("With AI-CORE", "Without AI-CORE")))
+LABELS = dict(zip(ARMS, ("Guided", "Direct")))
 TOKEN_METRICS = ("cached_input", "uncached_input", "output", "reasoning", "uncached_total", "total")
 CHECKS = ("tests_passed", "build", "browser", "desktop_different_pixels", "mobile_different_pixels")
 CHECK_REFS = ("acceptance_log", "tests_log", "build_log")

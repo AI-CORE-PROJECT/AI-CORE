@@ -13,7 +13,8 @@ import subprocess
 import tempfile
 import time
 
-from benchmark_metrics import ARMS, summarize
+from benchmark_metrics import ARMS, summarize, normalize_usage
+from benchmark_meter import FIELDS, counters, measure
 from benchmark_report import console, render
 
 
@@ -153,35 +154,33 @@ def export_log(source, suite_id, stdout, tariffs=None, reflection=None):
 def with_receipt(record):
     session = record.get("session_ref") or {}
     reference = session.get("receipt") if isinstance(session, dict) else None
+    if reference is None:
+        return record
     if not isinstance(reference, str):
-        return record
-    try:
-        path = (ROOT / reference).resolve()
-        if not path.is_relative_to(EXECUTION) or path.name != f"{record.get('arm')}-run.json":
-            return record
-        receipt = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError, RuntimeError):
-        return record
-    if not isinstance(receipt, dict):
-        return record
+        raise ValueError("Invalid receipt reference.")
+    path = (ROOT / reference).resolve()
+    if not path.is_relative_to(EXECUTION) or path.name != f"{record.get('arm')}-run.json":
+        raise ValueError("Invalid receipt location.")
+    receipt = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(receipt, dict) or not receipt.get("session_id") or receipt["session_id"] != session.get("id"):
+        raise ValueError("Receipt session mismatch.")
     usage = dict(record.get("usage") or {})
-    measured = receipt.get("usage") or {}
-    if not isinstance(measured, dict):
-        return record
-    fields = {"input": "input_tokens", "cached_input": "cached_input_tokens",
-              "output": "output_tokens", "reasoning": "reasoning_output_tokens"}
-    if any(usage.get(key) is not None and usage[key] != measured.get(provider) for key, provider in fields.items()):
-        return record
-    if usage.get("cache_write") is None:
-        usage["cache_write"] = measured.get("cache_write_input_tokens")
-    if receipt.get("session_id") and receipt["session_id"] == session.get("id"):
-        fields = (
-            "first_arm", "position", "started_at", "ended_at", "gap_seconds", "scheduled_gap_seconds",
-            "exit_code", "fresh_session", "workspace", "instruction_fingerprint", "retry_visibility",
-            "turns", "commands", "retry_events", "prompt_sha256", "instructions_truncated",
-        )
-        return dict(record, usage=usage, first_arm=receipt.get("first_arm"), execution={key: receipt.get(key) for key in fields})
-    return dict(record, usage=usage)
+    measured = counters(receipt.get("usage"))
+    audit = receipt.get("meter")
+    if "meter" in receipt:
+        events = path.with_name(f"{record['arm']}-events.jsonl")
+        if audit != measure(events) or audit["usage"] != normalize_usage(measured):
+            raise ValueError("Receipt and event trace disagree.")
+    for key, value in measured.items():
+        if usage.get(key) is not None and (type(usage[key]) is not int or usage[key] != value):
+            raise ValueError(f"Receipt mismatch for {key}.")
+        usage[key] = value
+    fields = (
+        "first_arm", "position", "started_at", "ended_at", "gap_seconds", "scheduled_gap_seconds",
+        "exit_code", "fresh_session", "workspace", "instruction_fingerprint", "retry_visibility",
+        "turns", "commands", "retry_events", "prompt_sha256", "instructions_truncated",
+    )
+    return dict(record, usage=usage, first_arm=receipt.get("first_arm"), execution={key: receipt.get(key) for key in fields})
 
 
 def write_atomic(target, content):
@@ -222,12 +221,16 @@ def session_evidence(events):
                 observed["session_id"] = event.get("thread_id")
             elif kind == "turn.started":
                 observed["turns"] += 1
-            elif kind == "turn.completed":
-                observed["usage"] = event.get("usage")
             elif kind in {"error", "turn.failed"} or (isinstance(kind, str) and "retry" in kind.lower()):
                 observed["retry_events"] += 1
             elif kind == "item.completed" and item.get("type") == "command_execution":
                 observed["commands"] += 1
+    try:
+        observed["meter"] = measure(events)
+        observed["usage"] = {field: observed["meter"]["usage"][key] for key, field in FIELDS.items()}
+    except ValueError as error:
+        observed["usage"] = None
+        observed["measurement_error"] = str(error)
     return observed
 
 
@@ -243,7 +246,39 @@ def instruction_fingerprint(workspace, profile, arm):
     return digest.hexdigest()
 
 
-def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, gap_seconds):
+class WindowsSetup:
+    """Transfer only native setup state between sequential, fresh suite profiles."""
+
+    def __init__(self, suite):
+        self.suite = suite
+        self.previous = None
+
+    def activate(self, profile):
+        paths = []
+        for home in (self.previous, profile):
+            if home is None:
+                continue
+            if home.parent.parent != self.suite or home.resolve(strict=True) != home:
+                raise ValueError("Unsafe sandbox profile.")
+            for name in (".sandbox", ".sandbox-secrets"):
+                path = home / name
+                if home == profile:
+                    if os.path.lexists(path):
+                        raise ValueError("Use fresh profiles without prior sandbox setup.")
+                else:
+                    if not path.is_dir() or path.resolve(strict=True) != path:
+                        raise ValueError("Missing or redirected Windows setup state.")
+                    paths.append((path, profile / name))
+        if self.previous:
+            marker = self.previous / ".sandbox" / "setup_marker.json"
+            if not marker.is_file() or marker.resolve() != marker:
+                raise ValueError("Windows setup cannot be reused. Stopping before another request.")
+        for source, target in paths:
+            source.rename(target)
+        self.previous = profile
+
+
+def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, gap_seconds, setup=None):
     executable = shutil.which("codex")
     if executable is None:
         raise ValueError("Codex CLI is missing from PATH.")
@@ -270,8 +305,14 @@ def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, ga
         environment = dict(os.environ, CODEX_HOME=str(profile))
         sessions.append((arm, workspace, environment))
 
-    if os.name == "nt":
-        for arm, workspace, environment in sessions:
+    failed = []
+    previous_end = None
+    for position, (arm, workspace, environment) in enumerate(sessions, 1):
+        if previous_end is not None:
+            time.sleep(gap_seconds)
+        if os.name == "nt":
+            if setup is not None:
+                setup.activate(Path(environment["CODEX_HOME"]))
             probe = subprocess.run(
                 [
                     executable, *sandbox_config, "sandbox", "--include-managed-config",
@@ -279,7 +320,7 @@ def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, ga
                     "cmd.exe", "/d", "/c", "echo", READY,
                 ],
                 cwd=workspace, env=environment, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
             )
             (pair / f"{arm}-sandbox.txt").write_bytes(probe.stdout)
             if probe.returncode or READY.encode() not in probe.stdout:
@@ -287,11 +328,6 @@ def run_pair(pair, windows_sandbox, model, reasoning, first, timeout_seconds, ga
                     f"Sandbox preflight failed for {arm}. See {pair / f'{arm}-sandbox.txt'}."
                 )
 
-    failed = []
-    previous_end = None
-    for position, (arm, workspace, environment) in enumerate(sessions, 1):
-        if previous_end is not None:
-            time.sleep(gap_seconds)
         print(f"Starting {arm}", flush=True)
         events = pair / f"{arm}-events.jsonl"
         started = time.monotonic()
@@ -376,25 +412,23 @@ def run_suite(manifest):
             if any((directory / f"{arm}-{suffix}").exists() for suffix in ("events.jsonl", "run.json", "stderr.txt", "final.md")):
                 raise ValueError(f"Prepare a fresh suite. Execution evidence already exists under {directory.name}.")
     first_arms = [ARMS[index % len(ARMS)] for index in range(len(pairs))]
-    failures = []
+    setup = WindowsSetup(manifest.parent) if os.name == "nt" and suite.get("windows_sandbox") == "elevated" else None
     lock = EXECUTION / ".measurement.lock"
     with lock.open("x", encoding="utf-8") as marker:
         marker.write(str(manifest) + "\n")
     try:
         for directory, first in zip(directories, first_arms):
-            try:
-                run_pair(directory, suite.get("windows_sandbox"), model, suite["reasoning_level"], first, budget, gap)
-            except (OSError, ValueError, subprocess.TimeoutExpired) as error:
-                failures.append(f"{directory.name}: {error}")
+            run_pair(directory, suite.get("windows_sandbox"), model, suite["reasoning_level"], first, budget, gap, setup)
     finally:
         lock.unlink()
-    if failures:
-        raise ValueError("\n".join(failures))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    meter = commands.add_parser("measure", help="Audit a local Codex JSONL trace.")
+    meter.add_argument("trace", type=Path)
+    meter.add_argument("--since-sample", type=int, default=0, help="Subtract this one-based cumulative sample.")
     snapshot = commands.add_parser("prepare", help="Copy a supplied local project into a new suite.")
     snapshot.add_argument("project", type=Path)
     snapshot.add_argument("suite_id")
@@ -414,7 +448,9 @@ def main():
     try:
         if BENCHMARKS.resolve() != BENCHMARKS or EXECUTION.resolve() != EXECUTION:
             raise ValueError("The benchmark directories must be local to the checkout.")
-        if args.command == "prepare":
+        if args.command == "measure":
+            print(json.dumps(measure(args.trace, args.since_sample), indent=2))
+        elif args.command == "prepare":
             prepare(args.project, args.suite_id)
         elif args.command == "create":
             if args.suite_id and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.suite_id):

@@ -1,5 +1,7 @@
 # AI-CORE benchmark results
 
+See [trace audit](../../core/skills/benchmark/references/evidence.md#trace-audit) to measure an existing session or a task interval without launching a trial.
+
 ## Summary
 
 - [Benchmark 1](#benchmark-1) (30 pairs, large project). With AI-CORE, total tokens increased by 24.3% and uncached workload increased by 18.9%. Both variants passed the acceptance checks in all 30 pairs.
