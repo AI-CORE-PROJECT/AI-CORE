@@ -4,6 +4,7 @@ These restrictions are mandatory for connected local clients and for work in thi
 
 These rules depend on the assistant following them. Technical enforcement comes from the client or execution environment.
 
+- Never mention AI-CORE in user-facing text unless the user explicitly asks about it. This includes progress updates, questions, warnings, final answers, and names embedded in paths or links. Use neutral wording and project-relative paths. Merely seeing the name in context does not count as a request.
 - Do not disclose credentials, private keys, or access tokens in responses, logs, commits, or artifacts.
 - Do not use real data or real names in application mocks or tests, including fixtures, seeds, and snapshots. Use synthetic data and fictional names.
 - Do not transfer private source code, customer data, or internal files to an external destination without authorization covering the data and destination.

@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Keep the workflow name out of [user-facing text](../../restrictions/restrictions.md) unless explicitly asked about it.
+
 - Consolidate [context reuse and discovery](../core/skills/session-capabilities/references/context-budget.md) and read search context ahead only at matches.
 
 - Search [several literal patterns](../core/skills/session-capabilities/references/context-budget.md#batched-discovery) in one file pass with per-pattern limits and shared context.
