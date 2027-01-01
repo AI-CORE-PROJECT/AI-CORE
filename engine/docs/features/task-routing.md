@@ -122,6 +122,8 @@ Return the map location and resource count after a successful scan. Report missi
 | `/resume-task [path]` or “Resume the saved task” | Verify the handoff against the active project and continue with the first verified pending step. |
 | `/workflow-diagnosis` or “Explain what rules and checks you used for this task” | Explain decisions and verification from observed evidence. |
 
+For executable work use the [work-plan protocol](../../core/skills/session-capabilities/references/workflow-continuity.md#work-plan-protocol) for classification, progress snapshots, approval, recovery and final checks.
+
 Use the [continuity and diagnosis procedures](../../core/skills/session-capabilities/references/workflow-continuity.md) for path handling, resume checks, and evidence boundaries. Use a trace or debug request for the compact routing trace.
 
 ## Lexical grounding

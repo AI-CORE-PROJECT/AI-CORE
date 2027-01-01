@@ -2,6 +2,8 @@
 
 ## 1.0
 
+- Add [versioned work plans](features/task-routing.md#task-continuity-and-workflow-diagnosis) with dependency checks, approval gates and recovery of interrupted steps.
+
 - Reuse elevated Windows sandbox setup across sequential benchmark trials and stop on setup cancellation.
 
 - Add [trace measurement](../core/skills/benchmark/references/evidence.md#trace-audit) and verify new trial receipts against raw counters before export.

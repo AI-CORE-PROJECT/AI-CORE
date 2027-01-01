@@ -22,6 +22,8 @@ Use confirmed conversation and project evidence to resolve intent before routing
 
 Explicit standard overrides automatic fast. If project speed or scope conflicts with a core review, run minimum non-destructive checks. Add reviews for uncovered risks on explicit strict request. Keep scope and permissions in force.
 
+For executable tasks, classify automatically using the rules above and follow the [work-plan protocol](engine/core/skills/session-capabilities/references/workflow-continuity.md#work-plan-protocol) before implementation, on transitions and before delivery. Use one step for fast work. Keep direct answers and read-only workflow diagnosis lightweight.
+
 ## Task routing
 
 Carry intent, deliverables, mode, lexical handoff, resources, affected paths, and check results across phases. Before selecting resources for each required phase, check the active project's `docs/WORKFLOWS.md` if present and apply its [selection contract](engine/docs/WORKFLOWS.md#selection-and-execution). Reuse current entries or inspect headings and Rule lines before reading a match. Otherwise use project resources, then [personal agents](agents/README.md) and [skills](skills/README.md), then the [core catalog](engine/docs/features/task-routing.md#core-route-catalog) for uncovered work. Follow selected [user meta-orchestrators](engine/docs/features/task-routing.md#user-meta-orchestrators) and apply at most one [gap-filling pass](engine/docs/features/task-routing.md#automatic-gap-filling). Use `--compact` for [batched personal queries and fallback headers](engine/docs/features/task-routing.md#project-resource-map) unless full metadata is needed.
