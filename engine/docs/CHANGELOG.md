@@ -2,6 +2,10 @@
 
 ## 1.0
 
+- Add session controls for response size, scope, retries and approved preferences plus [behavior trace checks](../evals/README.md#behavior-traces).
+
+- Skip routine announcements and limit opening summaries to intended changes.
+
 - Publish work-plan revisions to an optional local client pipe while preserving JSON output.
 
 - Add [versioned work plans](features/task-routing.md#task-continuity-and-workflow-diagnosis) with dependency checks, approval gates and recovery of interrupted steps.

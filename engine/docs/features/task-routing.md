@@ -8,6 +8,8 @@ The [orchestrator](../../../ORCHESTRATOR.md#task-routing) checks project instruc
 
 Classify the requested outcome before selecting resources. A request to document an existing feature belongs to documentation. A request to change a feature and update its guide has implementation as its primary intent and documentation as a deliverable. A request to initialize or assess project-wide documentation uses documentation preflight. Use the execution mode to decide whether these tasks need a separate plan.
 
+Routine checks run silently unless the client requires an update. Opening summaries list only intended changes when required or requested. See [communication guidance](../../../ORCHESTRATOR.md).
+
 Try the current context first, including relevant, current evidence from earlier runs that is available to the client. Consult project documentation when this evidence leaves a specific gap or a required procedure calls for it. Load only the metadata or sections needed for the current phase and refresh the relevant part when evidence is stale or missing. See [Context Budget](../../core/skills/session-capabilities/references/context-budget.md#context-reuse).
 
 Keep a short routing decision in the task context. Carry the original request, selected intent and mode, deliverables, applicable checks, and any lexical handoff into later phases. Use [batched discovery and phase evidence](../../core/skills/session-capabilities/references/context-budget.md#batched-discovery) for scoped reads and verification reuse. Verify inferred terms where they affect behavior. Revise the decision when scope, evidence, or requirements materially change.

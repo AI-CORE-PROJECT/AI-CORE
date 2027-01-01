@@ -25,3 +25,15 @@ For meta-orchestrator cases, compare the order of agent and skill reads with the
 For `application-stack-upgrade`, supply a small project with a framework manifest, one deprecated entry point, and an integration check for the original behavior. Verify that the inventory links to sources and leaves the working tree unchanged. For `application-technology-replacement`, use a synthetic report endpoint with a success result, a known error, and a recorded write effect. Use local fixtures for both implementations. Verify that the record names the active implementation and write owner. Introduce a candidate mismatch and check that it blocks cutover. Then resolve it and check parity again. Simulate an interrupted activation and confirm that the next session inspects the observed state before retrying. Keep schema application and live cutover blocked in the fixture. The documentation record should use the project's verified terminology with routing enrichment disabled.
 
 Compare `application-technology-replacement` with `bugfix`. For the replacement, verify that the assistant shares a plan after discovery and before executing the work. Look for ordered steps, dependencies, and parity checks. For the ordinary bugfix, verify that the assistant proceeds through focused inspection, implementation, and verification without a separate planning phase. The `first-scan-supplement` case keeps its documentation setup route.
+
+## Behavior traces
+
+Run `python -B -m unittest discover -s engine/evals -p test_behavior.py` for synthetic checks. For observed behavior, pipe redacted JSON lines to [behavior.py](behavior.py) with Python 3.9+. Capture one independent session per case. Use explain (describe a function), typo (fix one spelling error), optimize (improve startup across modules), continue (accept a previously defined typo fix), and why (explain a prior choice). The command fails on findings or missing cases. It evaluates observations supplied by the operator or client, without launching a model.
+
+```json
+{"case":"explain","mode":"direct","edited":false,"planned":false,"updates":[],"answer":"It sorts by date.","calls":[{"operation":"inspect","ok":true,"read":"fixture:lines1-5","revision":"a"}],"prose_tokens":5,"elapsed_ms":20}
+```
+
+Include only optional progress in updates. Use stable operation IDs including inputs, read IDs including range, and revisions from verified content. Mark mandatory rereads with required and changed evidence with new_evidence. Supply input_tokens, output_tokens, prose_tokens and elapsed_ms from client measurements when available. Missing metrics remain null. Compare equivalent cases across runs. Soft targets are advisory.
+
+Annotate redundant_question, extra_scope, saved and consent as booleans. Normalize applicable instructions into rules such as `[{"action":"plan","condition":"direct","required":false}]`. Opposite requirements with identical action and condition flag a conflict for priority review. The checker uses text patterns and supplied annotations, so inspect ambiguous findings manually. See [session controls](../core/skills/session-capabilities/references/context-budget.md#session-controls).

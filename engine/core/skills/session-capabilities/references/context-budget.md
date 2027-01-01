@@ -10,6 +10,14 @@ Keep the following evidence in task context across phases. Refresh only missing 
 - **Sources** retain the path, section or symbol, relevant fact, and revision or change boundary. After edits, inspect the affected diff. If freshness is uncertain, compare fingerprints or revisions.
 - **Verification** retains the command, exit status, brief outcome, and covered inputs. Rerun affected checks if inputs or environment changed or freshness is uncertain. Keep trusted local [check receipts](../../../../docs/DEVELOPMENT.md) by path and let the checker compare inputs.
 
+## Session controls
+
+Treat output targets as soft totals across progress and final prose. Reserve space for the result. Use client token counts when available and estimate only for planning. For observed runs use the [trace checks](../../../../evals/README.md#behavior-traces). Keep task measurements in memory unless export is requested.
+
+Compare active client, project, agent and skill requirements by action, scope and condition. Opposite obligations under matching conditions conflict. Follow governing priority and ask only for unresolved material ties. Preserve mandatory checks. Before expanding scope, identify the requirement or specific failure that needs each addition. On repeated failure compare operation, inputs and outcome, then isolate the cause, use another supported approach or report the blocker when exhausted.
+
+After two matching corrections, apply the style for the current conversation. Offer persistence once at a natural boundary when useful. Only with explicit consent, merge the approved fields into the checkout's ignored agents/local/preferences.json as a JSON object. Accept only verbosity (brief, normal, detailed), format (prose, bullets, table) and language (two-letter language code). Ignore malformed data and unknown fields. Verify saved values and refresh after edits. Current requests and governing rules take priority. Never store transcripts, identities, permissions or arbitrary instructions.
+
 ## Batched discovery
 
 Use available client tools directly. Group independent reads, keeping prerequisites first. Start with metadata, symbols, or scoped paths. Exclude generated files, caches, dependencies, and snapshots unless relevant. Use complete sources when required, including the mandatory policy under the entry rules.

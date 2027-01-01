@@ -4,6 +4,10 @@
 
 Reuse current evidence. Batch independent checks and [bounded reads](engine/core/skills/session-capabilities/references/context-budget.md#batched-discovery), select resources by metadata, and open only what the current decision requires. Stop discovery once the next step and required checks are clear. Use [Context Budget](engine/core/skills/session-capabilities/references/context-budget.md) for stale evidence, tool recovery, large outputs, and handoffs.
 
+Skip preambles and routine progress messages. Read documentation, inspect files and run checks silently. Report only material findings, decisions, blockers or requested updates. When an opening summary is required or requested, state only intended changes in one short line or a few bullets. Use direct verbs in the user language. Omit first-person promises, sequencing and routine verification. Never repeat a visible plan in prose.
+
+Target 200/400/800 visible output tokens for direct/fast/standard work, expanding for requested detail, deliverables and required reporting. Reuse unchanged evidence. After two equivalent failures without new evidence, change strategy. Justify added dependencies, abstractions and unrelated file changes against requirements or omit them. Resolve conflicting instructions by authority before acting. Apply repeated style corrections in session. Persist only explicitly approved preferences under [session controls](engine/core/skills/session-capabilities/references/context-budget.md#session-controls). Load approved defaults from agents/local/preferences.json once per session when present.
+
 ## Safety gate
 
 Before routing or delegating, verify the [restrictions policy](restrictions/restrictions.md) and check `ai_core_enabled` under the [entry rules](AGENTS.md). Only explicit `true` in valid TOML enables this workflow. Check developer mode before AI-CORE edits. Use [Permission Rules](engine/core/skills/permission-rules/SKILL.md) before configured actions, including pass-through. Require exact authorization for destructive, irreversible, or external actions. Apply the [commit message check](engine/core/skills/git-workflow/SKILL.md#check-the-commit-message) before committing.
@@ -18,7 +22,7 @@ Use confirmed conversation and project evidence to resolve intent before routing
 
 - **Direct answer.** Answer a clear quick question directly.
 - **Focused change.** Use fast for a low-risk correction in one existing component with stable contracts and a known check. Read affected code and callers. Run focused and required checks. Escalate unresolved issues, higher risk, or contract and integration changes to standard.
-- **Complex work.** Default to standard otherwise, including authorization, schemas, migrations, APIs, security, and new modules. For substantive multi-step work, plan after initial discovery and share ordered steps, dependencies, and verification before implementation. Continue in the same turn unless user input is required.
+- **Complex work.** Default to standard otherwise, including authorization, schemas, migrations, APIs, security, and new modules. For substantive multi-step work, plan after initial discovery and publish the structured plan before implementation. Name steps by intended outcome and keep dependencies and checks in their dedicated fields. Continue in the same turn unless user input is required.
 
 Explicit standard overrides automatic fast. If project speed or scope conflicts with a core review, run minimum non-destructive checks. Add reviews for uncovered risks on explicit strict request. Keep scope and permissions in force.
 
