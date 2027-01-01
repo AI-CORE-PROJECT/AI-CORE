@@ -124,6 +124,8 @@ Return the map location and resource count after a successful scan. Report missi
 
 For executable work use the [work-plan protocol](../../core/skills/session-capabilities/references/workflow-continuity.md#work-plan-protocol) for classification, progress snapshots, approval, recovery and final checks.
 
+When a local client supplies `AI_CORE_PLAN_CHANNEL`, the [work-plan CLI](../../tools/work_plan.py) sends the same versioned snapshot to the inherited Windows named pipe or Unix socket before printing JSON. Use a unique plan ID for each scope. The client owns persistence. Local delivery is best effort and does not replace the required checkpoint or imply approval. The CLI continues to work without a listener.
+
 Use the [continuity and diagnosis procedures](../../core/skills/session-capabilities/references/workflow-continuity.md) for path handling, resume checks, and evidence boundaries. Use a trace or debug request for the compact routing trace.
 
 ## Lexical grounding

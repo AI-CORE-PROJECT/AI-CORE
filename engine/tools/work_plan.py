@@ -1,5 +1,7 @@
 """Provider-neutral work-plan reducer. One JSON request in, one full snapshot out."""
 import json
+import os
+import re
 import sys
 from copy import deepcopy
 
@@ -90,7 +92,38 @@ def advance(plan, event, target=None, evidence="", stale=None):
     return p
 
 
+def publish_local(payload):
+    """Send only to the local pipe or Unix socket created by the extension."""
+    endpoint = os.environ.get("AI_CORE_PLAN_CHANNEL", "")
+    # Match the extension's exact local namespace, including the root.
+    if os.name == "nt":
+        namespace = ["", "", ".", "pipe"]
+    else:
+        namespace = ["", "tmp"]
+    *parents, name = endpoint.split(os.sep)
+    if parents != namespace or not re.fullmatch(r"ai-core-plan-[a-f0-9]{48}", name):
+        return
+    data = (payload + "\n").encode("utf-8")
+    if len(data) > 1048576:
+        return
+    try:
+        if os.name == "nt":
+            with open(endpoint, "wb", buffering=0) as pipe:
+                pipe.write(data)
+        else:
+            import socket
+            with socket.socket(socket.AF_UNIX) as client:
+                client.settimeout(1)
+                client.connect(endpoint)
+                client.sendall(data)
+    except OSError:
+        # The CLI remains usable when the host closes or a sandbox denies IPC.
+        pass
+
+
 if __name__ == "__main__":
     request = json.load(sys.stdin.buffer)
     result = advance(**request) if "plan" in request else create(**request)
-    print(json.dumps(result, allow_nan=False))
+    payload = json.dumps(result, allow_nan=False)
+    publish_local(payload)
+    print(payload)
